@@ -35,7 +35,7 @@ import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.besideUnit
 import io.github.saltboard.core.ui.session.SessionMetric
 import io.github.saltboard.core.ui.session.metricUnit
-import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.data.repository.PartState
 
 /** Parts side by side under the strip; more continue on the next row. */
@@ -66,7 +66,7 @@ internal fun PartsStrip(model: ShareCardModel, large: Boolean) {
                         Modifier
                             .weight(width)
                             .height(STRIP_PX.dp)
-                            .clip(SaltboardTheme.corners.capsule)
+                            .clip(SaltboardCorners.Full)
                             .background(if (ready) color else color.copy(alpha = 0.35f)),
                     )
                 } else {
@@ -118,7 +118,7 @@ private fun RowScope.PartValues(
         Box(
             Modifier
                 .size(NUMBER_PX.dp)
-                .clip(SaltboardTheme.corners.capsule)
+                .clip(SaltboardCorners.Full)
                 .background(palette.parts.of(index)),
             contentAlignment = Alignment.Center,
         ) {

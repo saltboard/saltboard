@@ -100,9 +100,10 @@ class AppPreferences internal constructor(
     }
 
     /**
-     * Experimental "Smooth corners" (#42, android/docs/design.md §2.3): every rounded corner is
-     * drawn with continuous curvature instead of a circular arc. On by default
-     * ([DEFAULT_SMOOTH_CORNERS]); a stored choice, off included, is kept.
+     * Experimental "Smooth corners" (#42, android/docs/design.md §2.3): the corners of rounded
+     * rectangles are drawn with continuous curvature instead of a circular arc; fully rounded
+     * elements keep round ends. On by default ([DEFAULT_SMOOTH_CORNERS]); a stored choice, off
+     * included, is kept.
      */
     val useSmoothCorners: Flow<Boolean> =
         store.data.map { it[KEY_SMOOTH_CORNERS] ?: DEFAULT_SMOOTH_CORNERS }

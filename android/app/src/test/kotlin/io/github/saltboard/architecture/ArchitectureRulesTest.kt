@@ -40,7 +40,8 @@ import org.junit.Test
  *
  * Rounded corners come only from the corner source (#42, android/docs/design.md §2.3 "Smooth
  * corners"): no `RoundedCornerShape`, `CircleShape`, `drawRoundRect`, `RoundRect` or
- * `CornerRadius` outside [CORNER_SOURCE], so every rounded corner follows the corner style.
+ * `CornerRadius` outside [CORNER_SOURCE], so rounded rectangles follow the corner style and fully
+ * rounded elements have round ends.
  *
  * The experimental Material 3 Expressive APIs are opted into only in [EXPRESSIVE_FILES]
  * (android/AGENTS.md), so a change of such an API touches one file.
@@ -164,8 +165,8 @@ class ArchitectureRulesTest {
             cornerViolations(file.relativeTo(root).invariantSeparatorsPath, file.readText())
         }.toList()
         assertTrue(
-            "Build rounded shapes with SaltboardTheme.corners (SaltboardCorners), so they follow " +
-                "the corner style (android/docs/design.md §2.3):\n" +
+            "Build rounded rectangles with SaltboardTheme.corners, so they follow the corner " +
+                "style, and pills with SaltboardCorners.Full (android/docs/design.md §2.3):\n" +
                 found.joinToString("\n"),
             found.isEmpty(),
         )
@@ -574,7 +575,7 @@ class ArchitectureRulesTest {
             Path().apply { addRoundRect(RoundRect(rect)) }
             val outline = Outline.Rounded(roundRect)
             corners.fillRoundRect(this, color, radius = 4f)
-            Modifier.clip(SaltboardTheme.corners.capsule)
+            Modifier.clip(SaltboardCorners.Full)
             val radius = rememberDisplayCornerRadius()
             """.trimIndent()
 

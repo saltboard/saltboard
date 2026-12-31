@@ -19,17 +19,21 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import kotlin.math.sqrt
@@ -43,18 +47,19 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * "Smooth corners" on real components (#42, android/docs/design.md §2.3): a card with the theme's
- * `large` corners, a button with the app's button shapes and a canvas drawing through
- * [SaltboardCorners.fillRoundRect] (charts, the tab bar's lens) are drawn black on white at 6 px
- * per dp. Near each top-left corner a pixel lies between the circular arc and the smooth curve,
- * where the smooth corner (which bends earlier, up to about 3 % of the radius inside the arc) is
- * already outside: with the option on it is white, with it off black, as it was before.
+ * "Smooth corners" on real components (#42, android/docs/design.md §2.3), drawn black on white at
+ * 6 px per dp. Rounded rectangles are smooth with the option on: a card with the theme's `large`
+ * corners, a drawing through [SaltboardCorners.fillRoundRect] as in charts and a block with one
+ * corner right to left. Fully rounded elements are circular with it on and off: a button, a pill
+ * and a drawing. Near each top-left corner a pixel lies between the circular arc and the smooth
+ * curve, which bends earlier, up to about 3 % of the radius inside the arc: white where the corner
+ * is smooth, black where it is circular.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [35],
-    qualifiers = "w800dp-h1600dp-mdpi",
+    qualifiers = "w800dp-h2400dp-mdpi",
     application = android.app.Application::class,
 )
 class SmoothCornersRenderTest {
@@ -62,22 +67,23 @@ class SmoothCornersRenderTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun smoothCornersReachTheCardTheButtonAndTheCanvas() {
+    fun smoothCornersReachRoundedRectanglesAndNoRoundEnds() {
         val shapes = render(CornerStyle.Smooth)
         assertTrue(shapes.large is SmoothCornerShape)
-        PROBED.forEach { assertProbe(it, smooth = true) }
+        RECTANGLES.forEach { assertProbe(it, smooth = true) }
+        ROUND_ENDS.forEach { assertProbe(it, smooth = false) }
     }
 
     @Test
-    fun withTheOptionOffNothingChanges() {
+    fun withTheOptionOffEveryCornerIsCircular() {
         val shapes = render(CornerStyle.Circular)
         assertEquals(saltboardShapes(DISPLAY_CORNER.dp), shapes)
-        PROBED.forEach { assertProbe(it, smooth = false) }
+        (RECTANGLES + ROUND_ENDS).forEach { assertProbe(it, smooth = false) }
     }
 
     private lateinit var image: Bitmap
 
-    /** Renders the three components with [style]; returns the theme's shapes. */
+    /** Renders the components with [style]; returns the theme's shapes. */
     private fun render(style: CornerStyle): Shapes {
         lateinit var themeShapes: Shapes
         compose.setContent {
@@ -103,11 +109,7 @@ class SmoothCornersRenderTest {
                                 colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
                                 modifier = Modifier.size(WIDE.dp, BUTTON.dp).testTag(BUTTON_TAG),
                             ) {}
-                            Spacer(Modifier.height(GAP.dp))
-                            Canvas(Modifier.size(WIDE.dp, TALL.dp).testTag(CANVAS)) {
-                                val radius = CANVAS_RADIUS * SCALE
-                                corners.fillRoundRect(this, Color.Black, radius = radius)
-                            }
+                            CanvasAndPills(corners)
                         }
                     }
                 }
@@ -116,6 +118,39 @@ class SmoothCornersRenderTest {
         compose.waitForIdle()
         image = compose.onNodeWithTag(ROOT).captureToImage().asAndroidBitmap()
         return themeShapes
+    }
+
+    /** A rounded and a fully rounded drawing, a pill, and a block mirrored right to left. */
+    @Composable
+    private fun CanvasAndPills(corners: SaltboardCorners) {
+        Spacer(Modifier.height(GAP.dp))
+        Canvas(Modifier.size(WIDE.dp, TALL.dp).testTag(CANVAS)) {
+            val radius = CANVAS_RADIUS * SCALE
+            corners.fillRoundRect(this, Color.Black, radius = radius)
+        }
+        Spacer(Modifier.height(GAP.dp))
+        Canvas(Modifier.size(WIDE.dp, BUTTON.dp).testTag(CANVAS_PILL)) {
+            corners.fillRoundRect(this, Color.Black, radius = size.height / 2)
+        }
+        Spacer(Modifier.height(GAP.dp))
+        Box(
+            Modifier
+                .size(WIDE.dp, BUTTON.dp)
+                .testTag(PILL)
+                .clip(SaltboardCorners.Full)
+                .background(Color.Black),
+        )
+        Spacer(Modifier.height(GAP.dp))
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            val end = corners.shape(0.dp, CANVAS_RADIUS.dp, 0.dp, 0.dp)
+            Box(
+                Modifier
+                    .size(WIDE.dp, TALL.dp)
+                    .testTag(MIRRORED)
+                    .clip(end)
+                    .background(Color.Black),
+            )
+        }
     }
 
     /**
@@ -130,13 +165,15 @@ class SmoothCornersRenderTest {
         val r = minOf(probe.radiusDp * SCALE, minOf(w, h) / 2)
         val x = 0.75f * r
         val arc = r - sqrt(r * r - (r - x) * (r - x))
-        val curve = topEdgeAt(SmoothCorners.outline(w, h, RectRadii(r)), x, h)
+        // The curve of a corner with room on both sides, also where the element has none.
+        val tall = 4 * r
+        val curve = topEdgeAt(SmoothCorners.outline(w, tall, RectRadii(r)), x, tall)
         assertTrue("${probe.tag}: curve $curve not clearly inside the arc $arc", curve - arc >= 2f)
         val y = (arc + curve) / 2
         val pixel = image.getPixel((bounds.left + x).toInt(), (bounds.top + y).toInt())
         val white = android.graphics.Color.red(pixel) > HALF
         assertEquals("${probe.tag} at ($x, $y): smooth=$smooth", smooth, white)
-        // The middle of the shape is filled in both styles.
+        // The middle of the shape is filled.
         val middle = image.getPixel(bounds.center.x.toInt(), bounds.center.y.toInt())
         assertTrue("${probe.tag} is not drawn", android.graphics.Color.red(middle) < HALF)
     }
@@ -180,13 +217,18 @@ class SmoothCornersRenderTest {
         const val CARD = "card"
         const val BUTTON_TAG = "button"
         const val CANVAS = "canvas"
+        const val CANVAS_PILL = "canvas pill"
+        const val PILL = "pill"
+        const val MIRRORED = "mirrored"
 
-        val PROBED = listOf(
+        val RECTANGLES = listOf(
             // The theme's large step.
             Probe(CARD, DISPLAY_CORNER - 16f),
-            // A capsule: half the button's height.
-            Probe(BUTTON_TAG, BUTTON / 2f),
             Probe(CANVAS, CANVAS_RADIUS),
+            Probe(MIRRORED, CANVAS_RADIUS),
         )
+
+        /** Corners of half the height. */
+        val ROUND_ENDS = listOf(BUTTON_TAG, CANVAS_PILL, PILL).map { Probe(it, BUTTON / 2f) }
     }
 }

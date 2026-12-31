@@ -231,7 +231,7 @@ fun UpdateBanner(notice: UpdateNotice, onDismiss: () -> Unit, modifier: Modifier
                 Box(
                     Modifier
                         .size(BANNER_ICON_CIRCLE)
-                        .clip(SaltboardCorners.Circle)
+                        .clip(SaltboardCorners.Full)
                         .background(colors.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
                 ) {

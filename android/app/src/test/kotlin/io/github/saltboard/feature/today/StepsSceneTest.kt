@@ -15,7 +15,6 @@ import io.github.saltboard.core.ui.art.BeachScene
 import io.github.saltboard.core.ui.art.STEPS_BEACH_HEIGHT
 import io.github.saltboard.core.ui.art.StepsBeachScenes
 import io.github.saltboard.core.ui.art.StepsBeachShapes
-import io.github.saltboard.core.ui.theme.SaltboardCorners
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,8 +25,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The beach of the steps card in its window with a round top, by its geometry: the palm with every
- * leaf, the boards and all footprints are whole in both corner styles, and each footprint lies free
- * on the dry sand. The lights of every scene are whole too, and lie free in the sky.
+ * leaf, the boards and all footprints are whole, and each footprint lies free on the dry sand. The
+ * lights of every scene are whole too, and lie free in the sky.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -40,21 +39,19 @@ class StepsSceneTest {
 
     @Test
     fun theWindowCutsNoLeafNoBoardAndNoFootprint() {
-        windows { window, corners ->
-            (standing + prints).forEachIndexed { i, shape ->
-                assertTrue("$corners shape $i", shape.isInside(window))
-            }
+        val window = window()
+        (standing + prints).forEachIndexed { i, shape ->
+            assertTrue("shape $i", shape.isInside(window))
         }
     }
 
     @Test
     fun theSunTheMoonAndTheStarsAreWholeAndBesideThePalm() {
-        windows { window, corners ->
-            StepsBeachScenes.forEach { (scene, art) ->
-                art.lights.forEach { light ->
-                    assertTrue("$corners $scene", light.d.isInside(window))
-                    standing.forEach { assertTrue("$scene", !light.d.region(EDGE).meets(it)) }
-                }
+        val window = window()
+        StepsBeachScenes.forEach { (scene, art) ->
+            art.lights.forEach { light ->
+                assertTrue("$scene", light.d.isInside(window))
+                standing.forEach { assertTrue("$scene", !light.d.region(EDGE).meets(it)) }
             }
         }
     }
@@ -88,12 +85,9 @@ class StepsSceneTest {
     @Test
     fun theShadowsLieOnTheSandAndOnNoFootprint() {
         val dry = sand.region()
-        windows { window, corners ->
-            StepsBeachScenes.forEach { (scene, art) ->
-                assertTrue("$corners $scene", art.shadow.d.isInside(window))
-            }
-        }
+        val window = window()
         StepsBeachScenes.forEach { (scene, art) ->
+            assertTrue("$scene", art.shadow.d.isInside(window))
             assertTrue("$scene on the sand", art.shadow.d.isInside(dry))
             prints.forEachIndexed { i, print ->
                 val free = !art.shadow.d.region(EDGE).meets(print)
@@ -107,20 +101,16 @@ class StepsSceneTest {
         }
     }
 
-    /** Calls [check] with the window in both corner styles. */
-    private fun windows(check: (Region, String) -> Unit) {
+    /** The scene's window. */
+    private fun window(): Region {
         val density = Density(PX_PER_DP)
         val size = with(density) { StepsSceneSize.toSize() }
         val area = Region(0, 0, size.width.toInt(), size.height.toInt())
-        listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth).forEach { corners ->
-            // The window is symmetrical, so it cuts the mirrored scene of a right-to-left language
-            // alike.
-            val outline = stepsSceneWindow(corners)
-                .createOutline(size, LayoutDirection.Ltr, density)
-            val path = Path().apply { addOutline(outline) }.asAndroidPath()
-            val window = Region().apply { setPath(path, area) }
-            check(window, "${corners.style}")
-        }
+        // The window is symmetrical, so it cuts the mirrored scene of a right-to-left language
+        // alike.
+        val outline = StepsSceneWindow.createOutline(size, LayoutDirection.Ltr, density)
+        val path = Path().apply { addOutline(outline) }.asAndroidPath()
+        return Region().apply { setPath(path, area) }
     }
 
     @Test

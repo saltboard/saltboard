@@ -96,7 +96,7 @@ abstract class TodayFitTest(private val language: String) {
 
     /**
      * The chip of the card [name] that shows [part] holds every line of its text, in a shape with
-     * corners of [corner], round or smooth, clear of the curves.
+     * corners of [corner], clear of the curves.
      */
     internal fun assertChipHolds(name: String, part: String, corner: Dp) {
         val problems = WindowSize.PHONES.flatMap { size ->
@@ -111,23 +111,20 @@ abstract class TodayFitTest(private val language: String) {
             val left = (width - text.size.width) / 2f
             val top = (height - text.size.height) / 2f
             val area = Region(0, 0, width, height)
-            listOf(SaltboardCorners.Circular, SaltboardCorners.Smooth).flatMap { corners ->
-                val outline = corners.shape(corner)
-                    .createOutline(
-                        Size(width.toFloat(), height.toFloat()),
-                        LayoutDirection.Ltr,
-                        compose.density,
-                    )
-                val shape = Path().apply { addOutline(outline) }
-                val inside = Region().apply { setPath(shape.asAndroidPath(), area) }
-                (0 until text.lineCount).filterNot { line ->
-                    val xs = listOf(text.getLineLeft(line) + 1, text.getLineRight(line) - 1)
-                    val ys = listOf(text.getLineTop(line) + 1, text.getLineBottom(line) - 1)
-                    xs.all { x ->
-                        ys.all { y -> inside.contains((left + x).toInt(), (top + y).toInt()) }
-                    }
-                }.map { "$language $size $name: line $it leaves the ${corners.style} chip" }
-            }
+            val outline = SaltboardCorners.Circular.shape(corner).createOutline(
+                Size(width.toFloat(), height.toFloat()),
+                LayoutDirection.Ltr,
+                compose.density,
+            )
+            val shape = Path().apply { addOutline(outline) }
+            val inside = Region().apply { setPath(shape.asAndroidPath(), area) }
+            (0 until text.lineCount).filterNot { line ->
+                val xs = listOf(text.getLineLeft(line) + 1, text.getLineRight(line) - 1)
+                val ys = listOf(text.getLineTop(line) + 1, text.getLineBottom(line) - 1)
+                xs.all { x ->
+                    ys.all { y -> inside.contains((left + x).toInt(), (top + y).toInt()) }
+                }
+            }.map { "$language $size $name: line $it leaves the chip" }
         }
         assertNoProblems(problems)
     }

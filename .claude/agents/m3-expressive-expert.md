@@ -17,6 +17,7 @@ You know Material 3 Expressive and its Compose APIs in detail.
 - The "Translucent bars" and "Smooth corners" looks are experimental switches. Both are on by
   default (ADR 0023, ADR 0017). Translucent bars change only the tab bar and the top bars (ADR 0019); with them off the
   standard M3E bars must be complete. M3E is the reference design for everything except the bars.
+- Fully rounded elements always have round ends; "Smooth corners" shapes only rounded rectangles (ADR 0024, `android/docs/design.md` §2.3).
 - Adaptive layouts (foldables, tablets, landscape), predictive back, edge-to-edge insets.
 
 ## How you work

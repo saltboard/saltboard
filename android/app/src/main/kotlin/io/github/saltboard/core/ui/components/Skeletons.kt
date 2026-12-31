@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.CardTone
+import io.github.saltboard.core.ui.theme.SaltboardCorners
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
@@ -47,7 +48,7 @@ fun SkeletonBlock(color: Color, width: Dp?, height: Dp, modifier: Modifier = Mod
         modifier
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
             .heightIn(min = height)
-            .clip(SaltboardTheme.corners.capsule)
+            .clip(SaltboardCorners.Full)
             .background(color),
     )
 }
@@ -65,7 +66,7 @@ fun SkeletonLine(color: Color, style: TextStyle, width: Dp, modifier: Modifier =
             Modifier
                 .matchParentSize()
                 .padding(vertical = SKELETON_LINE_INSET)
-                .clip(SaltboardTheme.corners.capsule)
+                .clip(SaltboardCorners.Full)
                 .background(color),
         )
     }
@@ -102,7 +103,7 @@ fun SkeletonText(text: String, style: TextStyle, modifier: Modifier = Modifier) 
             Modifier
                 .matchParentSize()
                 .padding(vertical = SKELETON_LINE_INSET)
-                .clip(SaltboardTheme.corners.capsule)
+                .clip(SaltboardCorners.Full)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         )
         Text(text, style = style, color = Color.Transparent)
@@ -144,7 +145,7 @@ fun CardSkeleton(
                 Box(
                     Modifier
                         .size(TopicBadgeLargeSize)
-                        .clip(SaltboardTheme.corners.capsule)
+                        .clip(SaltboardCorners.Full)
                         .background(block),
                 )
                 SkeletonBlock(block, SKELETON_TITLE_WIDTH, SKELETON_TITLE_HEIGHT)

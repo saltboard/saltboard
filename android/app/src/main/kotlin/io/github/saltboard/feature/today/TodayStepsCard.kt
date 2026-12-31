@@ -140,7 +140,7 @@ internal fun StepsCard(
                         .align(Alignment.BottomEnd)
                         .padding(end = SaltboardSpacing.m)
                         .size(StepsSceneSize)
-                        .clip(stepsSceneWindow(SaltboardTheme.corners)),
+                        .clip(StepsSceneWindow),
                 )
             }
         }
@@ -291,16 +291,18 @@ internal fun StepsSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The scene's window of [StepsSceneSize]: straight sides under a round top, in the style of
- * [corners].
- */
-internal fun stepsSceneWindow(corners: SaltboardCorners): Shape = (StepsSceneSize.width / 2).let {
-    corners.shape(topStart = it, topEnd = it, bottomEnd = 0.dp, bottomStart = 0.dp)
-}
-
 /** The size of the scene beside the steps. */
 internal val StepsSceneSize = DpSize(STEPS_BEACH_WIDTH.dp, STEPS_BEACH_HEIGHT.dp)
+
+/** The scene's window of [StepsSceneSize]: straight sides under a half circle. */
+internal val StepsSceneWindow: Shape = (StepsSceneSize.width / 2).let {
+    SaltboardCorners.Circular.shape(
+        topStart = it,
+        topEnd = it,
+        bottomEnd = 0.dp,
+        bottomStart = 0.dp,
+    )
+}
 
 /** The smallest height of a tap target. */
 private val MIN_TARGET = 48.dp

@@ -118,7 +118,7 @@ fun SaltboardContainedLoadingIndicator(modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(48.dp)
-            .clip(SaltboardCorners.Circle)
+            .clip(SaltboardCorners.Full)
             .background(MaterialTheme.colorScheme.primaryContainer),
     ) {
         SurfWave(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -171,7 +171,7 @@ fun SaltboardPullToRefreshBox(
                     // below it.
                     .padding(top = indicatorTopPadding + chromeTop)
                     .size(width = 56.dp, height = 40.dp),
-                shape = SaltboardTheme.corners.capsule,
+                shape = SaltboardCorners.Full,
                 containerColor = PullToRefreshDefaults.loadingIndicatorContainerColor,
                 elevation = PullToRefreshDefaults.LoadingIndicatorElevation,
             ) {
@@ -248,7 +248,7 @@ fun saltboardShape(shape: SaltboardShape): Shape = when (shape) {
     SaltboardShape.Cookie9 -> MaterialShapes.Cookie9Sided.toShape()
     SaltboardShape.Cookie12 -> MaterialShapes.Cookie12Sided.toShape()
     SaltboardShape.Sunny -> MaterialShapes.Sunny.toShape()
-    SaltboardShape.Circle -> SaltboardCorners.Circle
+    SaltboardShape.Circle -> SaltboardCorners.Full
     SaltboardShape.Pill -> LyingPill.toShape()
     SaltboardShape.Arch -> MaterialShapes.Arch.toShape()
     SaltboardShape.Square -> MaterialShapes.Square.toShape()

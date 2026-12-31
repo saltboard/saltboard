@@ -76,11 +76,11 @@ import kotlinx.coroutines.launch
  * The selected tab lies on a *lens*: an opaque pill in `primary`
  * ([FloatingTabBarDefaults.InnerPadding] inside the bar, concentric) behind the whole button; its
  * icon is filled and its icon and label are `onPrimary`. The bar and the lens are flat (no sheen or
- * bevel). The capsule, the lens and the tabs' ripples always have circular corners, whatever the
- * corner style ([FloatingTabBarDefaults.Corners]). On a tab change the lens springs to the new tab:
- * its leading edge leaves first, so the pill stretches, overshoots up to the room before the next
- * label and settles ([SelectionLens], [LensMotion]); tabs switch to their selected look (filled
- * icon, colours) when the lens's centre crosses into a tab, so exactly one tab ever looks selected.
+ * bevel). The capsule, the lens and the tabs' ripples have round ends, as every fully rounded
+ * element. On a tab change the lens springs to the new tab: its leading edge leaves first, so the
+ * pill stretches, overshoots up to the room before the next label and settles ([SelectionLens],
+ * [LensMotion]); tabs switch to their selected look (filled icon, colours) when the lens's centre
+ * crosses into a tab, so exactly one tab ever looks selected.
  * A horizontal drag across the bar moves the lens with the finger ([lensDrag]). With animations
  * removed (reduced motion) the lens jumps. In RTL the lens is mirrored both when drawn and when
  * dragged.

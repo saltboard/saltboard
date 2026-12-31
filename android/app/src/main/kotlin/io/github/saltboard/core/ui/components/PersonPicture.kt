@@ -46,7 +46,7 @@ fun PersonPicture(modifier: Modifier = Modifier) {
     val water = SaltboardTheme.topics.of(Topic.Water).block
     val picture = LocalProfilePicture.current
     Box(
-        modifier.size(PICTURE_SIZE).clip(SaltboardCorners.Circle).background(water.container),
+        modifier.size(PICTURE_SIZE).clip(SaltboardCorners.Full).background(water.container),
         contentAlignment = Alignment.Center,
     ) {
         if (picture == null) {
@@ -71,7 +71,7 @@ fun PersonPicture(modifier: Modifier = Modifier) {
 @Composable
 fun PersonTabPicture(picture: ImageBitmap, size: Dp, ring: Color?) {
     val edge =
-        if (ring == null) Modifier else Modifier.border(RING, ring, SaltboardCorners.Circle)
+        if (ring == null) Modifier else Modifier.border(RING, ring, SaltboardCorners.Full)
     RoundPicture(picture, Modifier.size(size).then(edge))
 }
 
@@ -79,7 +79,7 @@ fun PersonTabPicture(picture: ImageBitmap, size: Dp, ring: Color?) {
 private fun RoundPicture(picture: ImageBitmap, modifier: Modifier) = Image(
     bitmap = picture,
     contentDescription = null,
-    modifier = modifier.clip(SaltboardCorners.Circle),
+    modifier = modifier.clip(SaltboardCorners.Full),
     contentScale = ContentScale.Crop,
     filterQuality = FilterQuality.Medium,
 )

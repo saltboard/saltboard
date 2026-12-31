@@ -1,7 +1,8 @@
 # 0017. Material 3 Expressive; translucent bars and smooth corners are on by default
 
 **Status:** Accepted; the part on translucent bars is superseded by [0019](0019-standard-bars-by-default.md),
-whose default is superseded by [0023](0023-translucent-bars-by-default.md)
+whose default is superseded by [0023](0023-translucent-bars-by-default.md); the part on smooth corners is narrowed to
+rounded rectangles by [0024](0024-round-ends-and-smooth-corners.md)
 
 **Date:** 2026-12-18
 

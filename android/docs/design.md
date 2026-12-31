@@ -372,9 +372,28 @@ never for body text.
   `MaterialShapes.Cookie9Sided` **[exp]** through `ActivityGlyph`; empty and error states put their icon in a `Cookie12Sided`
   (`SaltboardStateIcon`). Interactive controls use the `shapes = …` overloads with the app's shapes (`saltboardButtonShapes()`,
   `saltboardIconButtonShapes()`, `saltboardToggleButtonShapes()`, `saltboardConnectedButtonShapes(index, count)` in
-  `core/ui/components/ComponentShapes.kt`: the M3E defaults in the app's corner style) so they morph on press or check.
+  `core/ui/components/ComponentShapes.kt`: the M3E defaults, always with circular corners) so they morph on press or check.
+- **Round ends or smooth corners: by shape, not by size** (ADR 0024). A corner radius of half the shorter side is a
+  half circle, always. A smaller radius follows "Smooth corners", whose smoothing fades out over the last tenth before
+  that half, so a radius that grows into a half circle (the press morph of a settings row) never jumps.
+  - **Fully rounded, always round ends:** buttons, icon buttons, toggles, pill labels, badges, skeleton lines, bars and
+    tracks with round ends, the floating tab bar with its lens (concentric, so the lens's inset is even all the way round),
+    the round top of the beach on the steps card. On such an element smooth long sides make the ends look pointed and the
+    middle thick.
+  - **Rounded rectangles, follow the setting:** cards, tiles, sheets, dialogs, menus, the map, filter chips, tooltips,
+    chart bars whose corners are smaller than half their width. A low row whose radius reaches half its height is fully
+    round, by the rule: a 64 dp row on a phone with a display corner of 48 dp or more.
+  - **Mixed shapes**, such as an option at the end of a connected toggle or the first part of a stacked bar, have a half
+    circle outside and their small corners inside.
+  - **One kind of corner per element**, through press, selection and the morph between them. Material morphs only between
+    shapes of one kind and otherwise jumps halfway, and it takes the pressed and checked steps of buttons from the
+    theme's scale. So the steps of a button or toggle are circular, the small ones too.
+  - **In code:** `SaltboardCorners.Full` for a pill or a disc; `SaltboardCorners.Circular.shape(…)` for a pill whose
+    radius stays when it grows (`CardChip`, the tab bar); `ComponentShapes.kt` for buttons and toggles;
+    `SaltboardTheme.corners` for everything else. On a canvas `SaltboardTheme.corners` is right for both, because
+    `SmoothCorners` draws a corner of half the shorter side as a half circle.
 - **Smooth corners (experimental, #42):** a corner style (Settings → Appearance → "Smooth corners
-  (experimental)", DataStore `use_smooth_corners`, on by default, a stored off is kept, applied at once). With it on, every rounded corner keeps
+  (experimental)", DataStore `use_smooth_corners`, on by default, a stored off is kept, applied at once). With it on, every corner of a rounded rectangle keeps
   its radius but is drawn with continuous curvature (a "superellipse" corner): `CornerRounding(radius, 1.0)` of
   `androidx.graphics.shapes` (the library `MaterialShapes` is built on, already part of material3): two flanking curves
   ease from the straight sides towards the circle of the same radius and meet at the corner's middle, so the curvature
@@ -382,25 +401,18 @@ never for body text.
   radius smaller values barely show: at 0.6 the outline leaves the circular arc by under 1 % of the radius (a third of a
   pixel on a card), at 1 by up to about 3 %, most visible on sheets, dialogs, the hero card and the
   cards; the apex stays on the arc, so no corner looks sharper. Where a side is too short, the library gives up
-  smoothing before radius, so capsules keep round ends (only their long sides ease into them) and circles stay circles.
-  The setting does not apply to the floating tab bar (translucent-bars.md): its capsule (with its
-  shadow, edge and clip), the selection lens and the tabs' press ripple always have circular ends
-  (`FloatingTabBarDefaults.Corners`). On a capsule only 64 dp tall the smooth long sides make the middle of the bar read
-  thick, and the lens's 4 dp inset from the rim looks uneven where the two smooth outlines meet the ends; circular ends
-  keep the lens concentric with the bar and the inset even all the way round.
+  smoothing before radius.
   - **One source.** `SaltboardCorners` (`core/ui/theme/SaltboardCorners.kt`, read as `SaltboardTheme.corners`) builds every
-    rounded shape: the theme's scale (`follow(Shapes)`), `shape(radius)`, `capsule`,
-    `Circle`, component shapes (`follow(shape)` rebuilds an M3 default with the same corner sizes), and for canvases
-    `roundRectPath(rect, radii)` and `fillRoundRect(…)` (chart bars, tooltips, reference chips, the tab bar's lens, the
-    share image's map credit); the floating tab bar uses `SaltboardCorners.Circular` whatever the
-    setting. `ArchitectureRulesTest` fails on a `RoundedCornerShape`, `CircleShape`, `drawRoundRect`,
-    `RoundRect` or `CornerRadius` anywhere else. With the option off it returns exactly the circular shapes.
+    rounded shape: the theme's scale (`follow(Shapes)`), `shape(radius)`, `Full`, component shapes (`follow(shape)`
+    rebuilds an M3 default with the same corner sizes), and for canvases `roundRectPath(rect, radii)` and
+    `fillRoundRect(…)` (chart bars, tooltips, reference chips, the tab bar's lens, the share image's map credit). `ArchitectureRulesTest` fails on a `RoundedCornerShape`, `CircleShape`, `drawRoundRect`,
+    `RoundRect` or `CornerRadius` anywhere else, and `ButtonShapeRulesTest` on a button or toggle with
+    a shape of its own. With the option off it returns exactly the circular shapes.
   - **Smooth shapes are `CornerBasedShape`s** (`SmoothCornerShape`), so M3 can `copy` them (top-only sheet shapes,
-    segmented list items) and animate between their sizes (`lerp`: button press and toggle check morphs).
+    segmented list items) and animate between their sizes (`lerp`: the press morph of list items).
   - **Performance.** Outlines are cached by size and radii (256 entries, `SmoothCorners`); a shape is built once per size
     it is drawn at, then reused while scrolling.
-  - **Not covered:** the floating tab bar (always circular, above); M3 parts that take no shape and draw their own
-    capsule or circle (the `Switch` track and thumb, the radio button, `Badge`, the M3E navigation bar's indicator,
+  - **Not covered:** M3 parts that take no shape and draw their own round ends or circle, as the rule asks (the `Switch` track and thumb, the radio button, `Badge`, the M3E navigation bar's indicator,
     slider, progress indicators, date picker day cells), and `MaterialShapes` (cookie and burst shapes, which have no
     rectangle corners).
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48 dp. Screen gutter 16 (24 at medium width or wider). Card padding 16.
@@ -1111,7 +1123,7 @@ The release notes and the API dump disagree on two names; the dump wins:
    scale and shape, `*EffectsSpec` for alpha and colour. No `tween(…)`, no hand-written `spring(…)`. "Remove
    animations" snaps.
 2. **Shapes:** corners come from `MaterialTheme.shapes` or, for anything else rounded, from `SaltboardTheme.corners`
-   (§2.3 "Smooth corners"); `MaterialShapes` only through `SaltboardExpressive.kt` wrappers. Interactive controls use the
+   (§2.3), and fully rounded elements always have round ends; `MaterialShapes` only through `SaltboardExpressive.kt` wrappers. Interactive controls use the
    `shapes = …` overloads with `core/ui/components/ComponentShapes.kt`, so they morph on press or check.
 3. **Typography:** numbers use the `*Emphasized` roles + `tnum` (`metricNumber()`); card and bar titles may use
    `title*Emphasized`, body text never does. Units stay two steps smaller and regular weight (§2.2).

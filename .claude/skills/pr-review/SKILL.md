@@ -118,6 +118,8 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
   the only signal.
 - **Material 3 Expressive**: M3E components, shapes, motion, typography; experimental APIs only in
   `SaltboardExpressive.kt` and `TypeRoles.kt`; light/dark and dynamic colour; screenshots attached for UI changes.
+- **Round ends**: a fully rounded element (button, toggle, pill, bar with round ends) has half circles with "Smooth corners"
+  on and off, and one kind of corner through press and selection (`android/docs/design.md` §2.3).
 - **No visual state across navigation**: state that draws one screen's content into shared chrome (the
   translucent bars' backdrop sources and samples, snapshots, `remember` in the shell or outside the
   destination) is keyed to its destination (`LocalTranslucentScope`), so a new screen never shows the previous

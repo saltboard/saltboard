@@ -15,8 +15,12 @@ import androidx.graphics.shapes.RoundedPolygon
  * A corner of radius r and smoothing s starts (1 + s) · r from the vertex instead of r: two
  * flanking curves ease from the straight side towards the circle of the same radius, so the
  * curvature grows gradually instead of jumping from 0 to 1/r. When a side is too short for
- * both corners, the library first gives up smoothing and only then radius, so a capsule keeps its
- * full round ends and a square with half-size corners stays a circle.
+ * both corners, the library first gives up smoothing and only then radius.
+ *
+ * A corner of half the shorter side or more is a circular arc without smoothing: a pill has half
+ * circles at its ends, and the round end of a bar with small inner corners is one, too. Over the
+ * last tenth before that half the smoothing fades out, so an outline whose radius grows into a
+ * half circle (the press morph of a settings row) never jumps.
  *
  * Building a polygon allocates, so outlines are cached by size and radii ([outline]): a shape is
  * built once per size it is drawn at, not once per frame.
@@ -100,10 +104,16 @@ internal object SmoothCorners {
         smoothing: Float,
     ): FloatArray {
         if (width <= 0f || height <= 0f) return FloatArray(0)
+        val half = minOf(width, height) / 2
         val polygon = RoundedPolygon(
             vertices = floatArrayOf(0f, 0f, width, 0f, width, height, 0f, height),
             perVertexRounding = radii.map { r ->
-                if (r > 0f) CornerRounding(r, smoothing) else CornerRounding.Unrounded
+                if (r <= 0f) {
+                    CornerRounding.Unrounded
+                } else {
+                    val left = (half - FULL_TOLERANCE - r) / (half * FADE)
+                    CornerRounding(r, smoothing * left.coerceIn(0f, 1f))
+                }
             },
             centerX = width / 2,
             centerY = height / 2,
@@ -123,6 +133,12 @@ internal object SmoothCorners {
         }
         return out
     }
+
+    /** A radius this close (px) to half the shorter side is that half, up to pixel rounding. */
+    private const val FULL_TOLERANCE = 0.5f
+
+    /** The share of half the shorter side over which the smoothing fades out before it. */
+    private const val FADE = 0.1f
 
     private const val LOAD_FACTOR = 0.75f
 

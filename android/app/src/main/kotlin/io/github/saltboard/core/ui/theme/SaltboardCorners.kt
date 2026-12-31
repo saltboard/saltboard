@@ -34,10 +34,14 @@ enum class CornerStyle { Circular, Smooth }
 /**
  * The one source of rounded shapes in the app (android/docs/design.md §2.3 "Smooth corners"):
  * every rounded corner — the theme's shape scale, component shapes, clips, sheets, chart bars,
- * tooltips, the floating tab bar and the share image — is built here. The corner style follows
- * the setting everywhere except the floating tab bar, which always uses [Circular]
- * (`FloatingTabBarDefaults.Corners`, android/docs/design.md §2.3). Read it with
- * [LocalSaltboardCorners]; `ArchitectureRulesTest` forbids building rounded shapes anywhere else.
+ * tooltips, the floating tab bar and the share image — is built here. Read the style of the
+ * setting with [LocalSaltboardCorners]; `ArchitectureRulesTest` forbids building rounded shapes
+ * anywhere else.
+ *
+ * Only rounded rectangles follow the setting. What is fully rounded (buttons, toggles, pills, bars
+ * with round ends) always has half circles: [Full], or [Circular] where the radius is a fixed
+ * size or the element morphs. A corner of half the shorter side is a half circle in [Smooth], too
+ * ([SmoothCorners]).
  *
  * [Circular] returns exactly what the code drew without the option (`RoundedCornerShape`,
  * `drawRoundRect`), so with the switch off nothing changes. [Smooth] keeps every radius and builds
@@ -75,38 +79,29 @@ class SaltboardCorners private constructor(val style: CornerStyle) {
         CornerSize(radiusPx).let { shape(it, it, it, it) }
 
     /**
-     * A pill: corners half the shorter side. Circular: a stadium; smooth: the long sides ease
-     * into the round ends, which stay round (the library keeps no room for smoothing across the
-     * short side). On a square it is a circle in both styles.
+     * [shape] in this style: a rounded shape of the other style is rebuilt with the same corner
+     * sizes; any other shape (rectangles, `MaterialShapes`) is returned as is.
      */
-    val capsule: CornerBasedShape = CornerSize(CAPSULE_PERCENT).let { shape(it, it, it, it) }
-
-    /**
-     * [shape] in this style: a `RoundedCornerShape` (also `CircleShape` and the M3 defaults) is
-     * rebuilt with the same corner sizes; any other shape (rectangles, `MaterialShapes`) is
-     * returned as is.
-     */
-    fun follow(shape: Shape): Shape =
-        if (isSmooth && shape is RoundedCornerShape) followCorners(shape) else shape
-
-    /** Every step of [shapes] in this style ([follow]). */
-    fun follow(shapes: Shapes): Shapes = if (!isSmooth) {
-        shapes
-    } else {
-        Shapes(
-            extraSmall = followCorners(shapes.extraSmall),
-            small = followCorners(shapes.small),
-            medium = followCorners(shapes.medium),
-            large = followCorners(shapes.large),
-            extraLarge = followCorners(shapes.extraLarge),
-            largeIncreased = followCorners(shapes.largeIncreased),
-            extraLargeIncreased = followCorners(shapes.extraLargeIncreased),
-            extraExtraLarge = followCorners(shapes.extraExtraLarge),
-        )
+    fun follow(shape: Shape): Shape = when (shape) {
+        is RoundedCornerShape -> followCorners(shape)
+        is SmoothCornerShape -> followCorners(shape)
+        else -> shape
     }
 
+    /** Every step of [shapes] in this style ([follow]). */
+    fun follow(shapes: Shapes): Shapes = Shapes(
+        extraSmall = followCorners(shapes.extraSmall),
+        small = followCorners(shapes.small),
+        medium = followCorners(shapes.medium),
+        large = followCorners(shapes.large),
+        extraLarge = followCorners(shapes.extraLarge),
+        largeIncreased = followCorners(shapes.largeIncreased),
+        extraLargeIncreased = followCorners(shapes.extraLargeIncreased),
+        extraExtraLarge = followCorners(shapes.extraExtraLarge),
+    )
+
     private fun followCorners(source: CornerBasedShape): CornerBasedShape =
-        if (source is SmoothCornerShape) {
+        if ((source is SmoothCornerShape) == isSmooth) {
             source
         } else {
             shape(source.topStart, source.topEnd, source.bottomEnd, source.bottomStart)
@@ -166,12 +161,10 @@ class SaltboardCorners private constructor(val style: CornerStyle) {
         }
 
         /**
-         * A circle: discs, dots and round icon containers, which have no corner to smooth. Use
-         * [capsule] for pills, whose long sides do follow the style.
+         * Fully rounded, whatever the setting: a circle on a square (discs, dots, icon
+         * containers), else a pill with half circles at its ends.
          */
-        val Circle: Shape = CircleShape
-
-        private const val CAPSULE_PERCENT = 50
+        val Full: CornerBasedShape = CircleShape
     }
 }
 
@@ -181,7 +174,7 @@ val LocalSaltboardCorners = staticCompositionLocalOf { SaltboardCorners.Circular
 /**
  * A [CornerBasedShape] with smooth corners ([SmoothCorners]): the same corner sizes as a
  * `RoundedCornerShape`, so M3 components can `copy` it (top-only sheet shapes, segmented list
- * items) and animate between its sizes (button press morphs, through [lerp]).
+ * items) and animate between its sizes (the press morph of a list item, through [lerp]).
  */
 @Immutable
 class SmoothCornerShape(
