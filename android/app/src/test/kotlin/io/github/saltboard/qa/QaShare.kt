@@ -263,7 +263,8 @@ data class QaShare(
                     ?: throw unknown(SCENE, name, entries, DEFAULT_SCENE)
                 if (!has(setting)) {
                     throw QaInputException(
-                        "$SCENE=$name: ${sport?.key} has no such place, so the app does not offer it.",
+                        "$SCENE=$name: ${sport?.key} has no such place, " +
+                            "so the app does not offer it.",
                     )
                 }
                 setting

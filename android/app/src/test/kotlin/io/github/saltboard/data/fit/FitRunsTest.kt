@@ -152,7 +152,8 @@ class FitRunsTest {
         val device = "\"device\":{\"manufacturer\":1,\"product\":4536}"
         val stored = """{"runs":[{"number":1,"distanceMeters":412.35,"lats":[],"lons":[]}],
             "splitType":11,$device,"laps":[],"kmSplits":[],"mileSplits":[],"poolLengthMeters":22.86,
-            "poolUnit":"Yards","altitudeUnreliable":false,"trackLats":[],"trackLons":[],"version":9}"""
+            "poolUnit":"Yards","altitudeUnreliable":false,"trackLats":[],"trackLons":[],""" +
+            "\"version\":9}"
         val runs = ActivityRuns(
             runs = listOf(ActivityRun(number = 1, distanceMeters = 412.35)),
             splitType = 11,

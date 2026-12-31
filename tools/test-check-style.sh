@@ -100,7 +100,7 @@ check "a line over 100 columns fails" 1 "Exceeded max line length (100)" "$base"
 
 kotlin New.kt "// ${words% }
 fun new(a: Int) = a"
-check "a long comment line is not a finding of ktlint" 0 "no findings in 1 files" "$base"
+check "a comment line over 100 columns fails" 1 "New.kt:6:1: Line detected, which is longer" "$base"
 
 kotlin New.kt 'fun new(a: Int) = when {
     a > 1 -> throw Exception("a")

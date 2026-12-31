@@ -34,17 +34,24 @@ over the ktlint-gradle plugin because one plugin can also format `*.gradle.kts` 
 
 ### 1.1 Long lines
 
-No Kotlin line is longer than 100 columns. ktlint wraps what it can and reports the rest
-(`standard:max-line-length`): wrap those by hand, at arguments, operators and call chains. A finding also stops
-Spotless and `tools/check-style.sh` from comparing the rest of that file's formatting, so it is fixed first.
+No Kotlin line is longer than 100 columns. Two rules hold this together:
 
-ktlint accepts these longer lines:
+- **ktlint** (`standard:max-line-length`) wraps code where it can and reports the rest, but accepts comments on lines of
+  their own and a string literal alone on its line. A finding also stops Spotless and `tools/check-style.sh` from
+  comparing the rest of that file's formatting, so it is fixed first.
+- **detekt** (`MaxLineLength` in `config/detekt/detekt.yml`) reports what ktlint accepts: comments, KDoc and string
+  literals.
 
-- **a string literal alone on its line** and the lines of a multi-line raw string: leave them whole when a break would
-  change the text or make it harder to search for;
-- **`import` and `package` lines**;
-- **comments and KDoc on lines of their own**: ktlint says nothing, but they are wrapped at 100 columns by hand like
-  the code. A comment behind code counts as code: when the line gets too long, the comment goes above it.
+Wrap a finding by hand: code at arguments, operators and call chains, a long literal as `"…" +` with the rest on the next
+line, and a comment behind code goes above it.
+
+**Not checked**, so keep these within 100 columns yourself where it is possible:
+
+- comments and lone string literals in `*.gradle.kts` files and in the tests of `build-logic`, which detekt does not
+  read (ktlint checks their code);
+- a comment line that ends with a URL;
+- the lines of a multi-line raw string, except its last one;
+- `import` and `package` lines.
 
 ### 1.2 Kotlin compiler warnings
 

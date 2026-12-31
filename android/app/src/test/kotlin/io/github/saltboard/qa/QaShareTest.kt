@@ -51,7 +51,8 @@ class QaShareTest {
             case.share,
         )
         assertEquals(
-            "share-image_typical-day_loaded_en_fs100_1080x1920_light_at-run-time-of-day-story-map.png",
+            "share-image_typical-day_loaded_en_fs100_1080x1920_light_" +
+                "at-run-time-of-day-story-map.png",
             case.fileName,
         )
     }

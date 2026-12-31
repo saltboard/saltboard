@@ -176,7 +176,8 @@ class MeCardsTalkBackTest {
         assertEquals(
             listOf(
                 "VO2max, last 90 days 47.4, before 46.2, 1.2 higher",
-                "Intensity minutes, last 4 weeks 143 minutes a week, before 119 minutes, 20% higher",
+                "Intensity minutes, last 4 weeks 143 minutes a week, " +
+                    "before 119 minutes, 20% higher",
                 "Steps, last 28 days 10,180, before 8,950, 14% higher",
                 "Sleep, last 28 nights 6 hours 48 minutes, before 7 hours 10 minutes, " +
                     "22 minutes lower",
