@@ -142,7 +142,7 @@ on:
         type: string
         default: all
       system:
-        description: "Phone: font_scale, screen (WxH dp), density, theme, battery_saver, reduce_transparency, contrast, time, date (comma lists)"
+        description: "Phone: font_scale, screen (WxH dp), density, theme, battery_saver, reduce_transparency, contrast, time, date (lists)"
         type: string
         default: font_scale=1.0 screen=411x914 density=xxhdpi theme=light
       seed:
