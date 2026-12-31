@@ -8,8 +8,8 @@ import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.OutingsEdit
 
 /**
- * State of the Share screen: the activity's [content] (null while loading), the [options] and which secondary
- * metrics the user swapped in ([metricOrder], indexes into [ShareContent.metrics]).
+ * State of the Share screen: the activity's [content] (null while loading), the [options] and which
+ * secondary metrics the user swapped in ([metricOrder], indexes into [ShareContent.metrics]).
  */
 data class ShareUiState(
     val content: ShareContent? = null,

@@ -112,7 +112,9 @@ private fun ScopeNoun.entry(number: Int): String = stringResource(
 /** What the strong card says about its scope: two lines, and one text for TalkBack. */
 internal data class ScopeText(val title: String, val detail: String?, val spoken: String)
 
-/** "Whole run · 9 laps", or "Lap 3 of 9 · Fastest" with "7:12 – 7:19 AM" for the [selected] entry. */
+/**
+ * "Whole run · 9 laps", or "Lap 3 of 9 · Fastest" with "7:12 – 7:19 AM" for the [selected] entry.
+ */
 @Composable
 internal fun scopeText(scopes: ScopeSet, selected: RunScope?): ScopeText {
     val words = scopeWords(scopes)
@@ -146,10 +148,10 @@ internal fun scopeText(scopes: ScopeSet, selected: RunScope?): ScopeText {
 const val SCOPE_CHIPS_TAG = "scope-chips"
 
 /**
- * The one selector of a lap, wave, split or interval (docs/ux-activity-extras.md 2.3): a row of chips,
- * the whole activity, then 1 to n with a star on the longest wave or the fastest lap. The strong
- * card, the map, the charts and the marked row of the table follow it. The chosen chip is scrolled
- * into view and has a cross: a second tap shows the whole activity again.
+ * The one selector of a lap, wave, split or interval (docs/ux-activity-extras.md 2.3): a row of
+ * chips, the whole activity, then 1 to n with a star on the longest wave or the fastest lap. The
+ * strong card, the map, the charts and the marked row of the table follow it. The chosen chip is
+ * scrolled into view and has a cross: a second tap shows the whole activity again.
  */
 @Composable
 internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit) {

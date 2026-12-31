@@ -41,9 +41,9 @@ import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.unbroken
 
 /**
- * The waves, or the runs of a snow sport (both FIT runs), one under the other; the [selected] one is
- * marked. They are read here and chosen with the chips ([ScopeBar]); their count, the longest and
- * the fastest stand on the strong card.
+ * The waves, or the runs of a snow sport (both FIT runs), one under the other; the [selected] one
+ * is marked. They are read here and chosen with the chips ([ScopeBar]); their count, the longest
+ * and the fastest stand on the strong card.
  */
 @Composable
 internal fun RunsCard(runs: RunsUi, color: Color, selected: Int?, modifier: Modifier = Modifier) {
@@ -87,7 +87,9 @@ private enum class RowWords(
     }
 }
 
-/** "Wave 1, Longest, 1.20 kilometers, 2 minutes 32 seconds, average 28.1 kilometers per hour, …". */
+/**
+ * "Wave 1, Longest, 1.20 kilometers, 2 minutes 32 seconds, average 28.1 kilometers per hour, …".
+ */
 @Composable
 private fun runDescription(row: RunRow, words: RowWords): String = spokenParts(
     stringResource(words.number, row.number),

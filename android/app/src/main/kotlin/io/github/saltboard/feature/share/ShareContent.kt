@@ -25,14 +25,18 @@ import java.time.LocalDate
  * attribution. The start time is deliberately absent: date only (3.3).
  */
 data class ShareContent(
-    /** The activity's name, shown only on request; null when joined sessions have different ones. */
+    /**
+     * The activity's name, shown only on request; null when joined sessions have different ones.
+     */
     val name: String?,
     val typeKey: String,
     val sport: SessionSport,
     val date: LocalDate?,
     val place: String?,
     val hero: SessionMetric?,
-    /** Secondary metrics in default order: the first three are shown, the rest can be swapped in. */
+    /**
+     * Secondary metrics in default order: the first three are shown, the rest can be swapped in.
+     */
     val metrics: List<SessionMetric>,
     /** One GPS track per session, in the order of [parts]; one without GPS is empty. */
     val tracks: List<List<LatLon>>,
@@ -48,7 +52,9 @@ data class ShareContent(
      * phone from the start point, date and elevation; the coordinates never leave the device.
      */
     val sceneSetting: SceneSetting = SceneSetting.Tropical,
-    /** The light of the style "Time of day" ([shareLight]); the image never says the time itself. */
+    /**
+     * The light of the style "Time of day" ([shareLight]); the image never says the time itself.
+     */
     val timeOfDay: SceneLight = SceneLight.LowSun,
     /** The joined sessions, two or more; empty for one activity. */
     val parts: List<SharePart> = emptyList(),
@@ -105,8 +111,8 @@ private fun trackOf(details: ActivityDetails?, fit: ActivityRuns?): List<LatLon>
     }
 
 /**
- * The start point, else the track's first one; null without a position. What is no place on earth, such
- * as 0,0, does not hide a real one.
+ * The start point, else the track's first one; null without a position. What is no place on earth,
+ * such as 0,0, does not hide a real one.
  */
 internal fun startPlace(s: ActivitySummary, track: List<LatLon>): LatLon? {
     val start = s.startLatitude?.let { lat -> s.startLongitude?.let { lat to it } }

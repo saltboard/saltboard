@@ -115,8 +115,8 @@ data class ScopedCharts(val session: ActivityChartsUi, val byScope: Map<Int, Act
     fun forScope(number: Int?): ActivityChartsUi? = if (number == null) session else byScope[number]
 
     /**
-     * The pace and the speed chart of the whole activity name its average speed [mps] (m/s), the one
-     * its stats show, instead of the average of their points; without one nothing changes.
+     * The pace and the speed chart of the whole activity name its average speed [mps] (m/s), the
+     * one its stats show, instead of the average of their points; without one nothing changes.
      */
     fun withAverageSpeed(mps: Double?, units: UnitSystem): ScopedCharts {
         if (mps == null) return this
@@ -140,7 +140,9 @@ internal data class ChartPlan(
     val footCadence: Boolean,
 )
 
-/** Below this speed (m/s) someone on foot is standing, not moving: no pace (it would be ~40 min/km). */
+/**
+ * Below this speed (m/s) someone on foot is standing, not moving: no pace (it would be ~40 min/km).
+ */
 internal const val MIN_FOOT_SPEED_MPS = 0.4
 
 /** Below this speed (m/s) a bike is standing. */
@@ -503,7 +505,10 @@ fun fitHeartRateSeries(streams: ActivityStreams?): ChartSeries? {
     return ChartSeries(pairs.map { it.first }, pairs.map { it.second })
 }
 
-/** Speed (km/h or mph) against minutes from the start, from the FIT streams; like [fitHeartRateSeries]. */
+/**
+ * Speed (km/h or mph) against minutes from the start, from the FIT streams; like
+ * [fitHeartRateSeries].
+ */
 fun fitSpeedSeries(streams: ActivityStreams?, units: UnitSystem): ChartSeries? {
     val s = streams ?: return null
     val pairs = s.seconds.indices.mapNotNull { i ->
@@ -514,9 +519,9 @@ fun fitSpeedSeries(streams: ActivityStreams?, units: UnitSystem): ChartSeries? {
 }
 
 /**
- * The FIT [streams] stand-in for [windowSeries]: heart rate ([ActivityDetails.KEY_HEART_RATE]) or speed
- * ([ActivityDetails.KEY_SPEED]) inside [windowMs] (epoch ms), against minutes since its start, values times
- * [scale]. Null for any other key, without streams or below 2 points.
+ * The FIT [streams] stand-in for [windowSeries]: heart rate ([ActivityDetails.KEY_HEART_RATE]) or
+ * speed ([ActivityDetails.KEY_SPEED]) inside [windowMs] (epoch ms), against minutes since its
+ * start, values times [scale]. Null for any other key, without streams or below 2 points.
  */
 fun fitWindowSeries(
     streams: ActivityStreams?,

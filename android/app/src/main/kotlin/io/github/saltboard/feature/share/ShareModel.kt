@@ -25,8 +25,9 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 /*
- * Pure logic of the share image (docs/ux-activity-extras.md 3): formats, styles, the privacy trimming of the
- * track, the map camera and projection, and the file name. No Android dependencies: unit-tested on the JVM.
+ * Pure logic of the share image (docs/ux-activity-extras.md 3): formats, styles, the privacy
+ * trimming of the track, the map camera and projection, and the file name. No Android dependencies:
+ * unit-tested on the JVM.
  */
 
 /**
@@ -52,8 +53,8 @@ enum class ShareFormat(
 }
 
 /**
- * The styles to choose from, in the order of their chips: [TimeOfDay] follows the sun of the activity
- * and [MatchTheme] the phone's theme; the others are always the same ([light]).
+ * The styles to choose from, in the order of their chips: [TimeOfDay] follows the sun of the
+ * activity and [MatchTheme] the phone's theme; the others are always the same ([light]).
  */
 enum class ShareStyle {
     TimeOfDay,
@@ -98,7 +99,9 @@ data class ShareOptions(
         .joinToString("|")
 
     companion object {
-        /** The style saved as [name]; "Lagoon", which a phone may still have saved, reads as Day. */
+        /**
+         * The style saved as [name]; "Lagoon", which a phone may still have saved, reads as Day.
+         */
         private fun styleOf(name: String): ShareStyle? =
             if (name == "Lagoon") ShareStyle.Day else ShareStyle.entries.find { it.name == name }
 
@@ -166,8 +169,8 @@ fun shareScene(typeKey: String?, surfArt: Boolean): SportMotif? =
 /**
  * Whether the Share screen offers the "Surf mode" switch (docs/ux-art.md §4): only when a
  * sport scene is drawn and the activity's [auto] setting gives it a non-tropical look, so the
- * switch would change the image. Shown in both states, so it can be turned off again. A [place] that
- * the person chose is the same in both, so the switch is there with the automatic one only.
+ * switch would change the image. Shown in both states, so it can be turned off again. A [place]
+ * that the person chose is the same in both, so the switch is there with the automatic one only.
  */
 fun showSurfModeSwitch(scene: SportMotif?, auto: SceneSetting, place: ScenePlace?): Boolean =
     scene != null && sceneChanges(scene, auto) && placeSetting(scene, auto, place) == null
@@ -222,9 +225,9 @@ fun shownTracks(content: ShareContent, hideEnds: Boolean) = ShownTracks(
 )
 
 /**
- * The track with its ends cut off, measured along the track: 200 m from each end, or 10% of the length for tracks
- * shorter than 1 km (3.3). The cut points are interpolated, so the result starts exactly that far in. Empty when
- * fewer than 2 points remain.
+ * The track with its ends cut off, measured along the track: 200 m from each end, or 10% of the
+ * length for tracks shorter than 1 km (3.3). The cut points are interpolated, so the result starts
+ * exactly that far in. Empty when fewer than 2 points remain.
  */
 fun trimTrack(points: List<LatLon>, enabled: Boolean = true): List<LatLon> {
     if (!enabled || points.size < 2) return points
@@ -256,8 +259,9 @@ fun trimTrack(points: List<LatLon>, enabled: Boolean = true): List<LatLon> {
 }
 
 /**
- * Markers that may be drawn on a trimmed route (wakesurf run numbers): only those farther than the trim distance
- * (straight line) from both original ends, so no marker gives away where the track started or ended.
+ * Markers that may be drawn on a trimmed route (wakesurf run numbers): only those farther than the
+ * trim distance (straight line) from both original ends, so no marker gives away where the track
+ * started or ended.
  */
 fun markersOutsideTrim(markers: List<LatLon>, track: List<LatLon>, enabled: Boolean): List<Int> {
     if (track.size < 2) return emptyList()
@@ -272,9 +276,10 @@ fun markersOutsideTrim(markers: List<LatLon>, track: List<LatLon>, enabled: Bool
 }
 
 /**
- * Web Mercator camera that fits a track into a box (MapLibre: 512 px tiles). [zoom] and the camera centre
- * ([centerX], [centerY] in 0..1 world units); [project] maps a point to pixels of a [widthPx] x [heightPx] image.
- * The same projection draws the route on the map snapshot and on the plain backdrop, so both line up.
+ * Web Mercator camera that fits a track into a box (MapLibre: 512 px tiles). [zoom] and the camera
+ * centre ([centerX], [centerY] in 0..1 world units); [project] maps a point to pixels of a
+ * [widthPx] x [heightPx] image. The same projection draws the route on the map snapshot and on the
+ * plain backdrop, so both line up.
  */
 data class MapCamera(
     val zoom: Double,
@@ -310,9 +315,10 @@ data class MapCamera(
             Math.toDegrees(atan(kotlin.math.sinh(PI * (1 - 2 * y))))
 
         /**
-         * Fits [points] into the top [visibleHeightPx] of a [widthPx] x [heightPx] image with [padding] (fraction of
-         * each side, at least [minPaddingPx]) left free; rows below the visible part hold the credit or are cropped
-         * away later (the map's own attribution). The columns of [hiddenLeftPx] at the left stay free too. Null without at least 2 points.
+         * Fits [points] into the top [visibleHeightPx] of a [widthPx] x [heightPx] image with
+         * [padding] (fraction of each side, at least [minPaddingPx]) left free; rows below the
+         * visible part hold the credit or are cropped away later (the map's own attribution). The
+         * columns of [hiddenLeftPx] at the left stay free too. Null without at least 2 points.
          */
         fun fit(
             points: List<LatLon>,

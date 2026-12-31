@@ -141,8 +141,8 @@ internal fun sceneSettingLabel(setting: SceneSetting): Int = when (setting) {
 }
 
 /**
- * "Automatic | City | Forest | Park": the scene follows the activity ([selected] null) or is a place
- * that the person chooses, one of the [places] that the sport has.
+ * "Automatic | City | Forest | Park": the scene follows the activity ([selected] null) or is a
+ * place that the person chooses, one of the [places] that the sport has.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -173,7 +173,10 @@ private fun placeLabel(place: ScenePlace?): Int = when (place) {
     ScenePlace.Park -> R.string.share_scene_park
 }
 
-/** The name of [style]; for "Time of day" TalkBack also says which light the image has ([timeOfDay]). */
+/**
+ * The name of [style]; for "Time of day" TalkBack also says which light the image has
+ * ([timeOfDay]).
+ */
 @Composable
 internal fun StyleLabel(style: ShareStyle, timeOfDay: SceneLight) {
     val spoken = stringResource(

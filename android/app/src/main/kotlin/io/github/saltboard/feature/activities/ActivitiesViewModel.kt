@@ -92,15 +92,16 @@ object ActivityFilterMemory {
 }
 
 /**
- * Newest-first activity list with infinite scroll (`start`/`limit`, page 20), filtered by [ActivityFilter]:
- * the period's date range is sent to the search endpoint, types are matched on the client. With a type filter,
- * pages are fetched until a page's worth of matching rows has arrived (at most [MAX_PAGES_PER_LOAD] requests per
- * load), and a complete local index narrows the range to the span of matching activities. The
- * matching rows of each page show as it arrives, with the loading footer below them while the
- * later pages of the load continue ([showPartial]).
+ * Newest-first activity list with infinite scroll (`start`/`limit`, page 20), filtered by
+ * [ActivityFilter]: the period's date range is sent to the search endpoint, types are matched on
+ * the client. With a type filter, pages are fetched until a page's worth of matching rows has
+ * arrived (at most [MAX_PAGES_PER_LOAD] requests per load), and a complete local index narrows the
+ * range to the span of matching activities. The matching rows of each page show as it arrives, with
+ * the loading footer below them while the later pages of the load continue ([showPartial]).
  *
- * The local type/year index ([ActivityIndexStore]) feeds the chips, the filter options and every total; it is synced
- * incrementally on open, on pull-to-refresh and when the screen comes back after the list's 5-minute freshness.
+ * The local type/year index ([ActivityIndexStore]) feeds the chips, the filter options and every
+ * total; it is synced incrementally on open, on pull-to-refresh and when the screen comes back
+ * after the list's 5-minute freshness.
  *
  * Refresh-on-return ([refreshIfStale]) follows the cache policy like Today: the loaded list
  * remembers when its live data was fetched; a list whose range ends today (or the open-ended list)
@@ -111,8 +112,8 @@ object ActivityFilterMemory {
  * ([sessionRows]); the rows are built from the loaded activities on [compute], follow [outings],
  * and change neither the paging nor the counts.
  *
- * @param initialFilter the filter of a list pushed from Trends; null for the Activities tab, which starts
- *   with (and remembers) the last filter of the session.
+ * @param initialFilter the filter of a list pushed from Trends; null for the Activities tab, which
+ *   starts with (and remembers) the last filter of the session.
  * @param storeFilter stores the tab's filter for the next launch; called for the tab only,
  *   never for a pushed list. What is stored is decided by [ActivityFilterPersistence].
  */
@@ -139,7 +140,10 @@ class ActivitiesViewModel(
     )
     val state: StateFlow<ActivitiesUiState> = _state.asStateFlow()
 
-    /** Every loaded activity of [loadedRange] (before the type filter); its size is the next page's offset. */
+    /**
+     * Every loaded activity of [loadedRange] (before the type filter); its size is the next page's
+     * offset.
+     */
     private var raw: List<ActivityListItem> = emptyList()
 
     /** The request the loaded pages belong to. */
@@ -308,8 +312,8 @@ class ActivitiesViewModel(
                 return@launch
             }
             // A newly complete or updated index can narrow the request, prove that nothing matches,
-            // or hold a new activity of a sport that was over. A first load under way took its range
-            // from the index as it was, so it is compared once that load shows something.
+            // or hold a new activity of a sport that was over. A first load under way took its
+            // range from the index as it was, so it is compared once that load shows something.
             val current = _state.first { !it.isLoading }
             if (currentRequest(current.filter) != loadedRange) {
                 // In place of the load of a pull it is still what the user waits for.
@@ -407,7 +411,10 @@ class ActivitiesViewModel(
         }
     }
 
-    /** New activities at the top of the loaded list (first page again, through the cache), keeping the rest. */
+    /**
+     * New activities at the top of the loaded list (first page again, through the cache), keeping
+     * the rest.
+     */
     private fun topUp() {
         val request = loadedRange as? RequestRange.Range ?: return
         if (pageJob?.isActive == true) return

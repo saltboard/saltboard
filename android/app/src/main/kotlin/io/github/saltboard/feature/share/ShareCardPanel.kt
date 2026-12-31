@@ -304,7 +304,8 @@ internal fun AttributionPill(model: ShareCardModel) {
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
             )
-            // The adaptive foreground is drawn for a 108 unit canvas with a 72 unit visible part: zoom in 1.5x.
+            // The adaptive foreground is drawn for a 108 unit canvas with a 72 unit visible part:
+            // zoom in 1.5x.
             Image(
                 painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,

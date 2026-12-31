@@ -36,8 +36,8 @@ import java.time.LocalDateTime
 import kotlin.math.roundToLong
 
 /*
- * Pure display logic of the activity detail screen (health.md 5, product.md 5). No Android or Compose
- * dependencies besides R ids, so everything here is unit-tested on the JVM.
+ * Pure display logic of the activity detail screen (health.md 5, product.md 5). No Android or
+ * Compose dependencies besides R ids, so everything here is unit-tested on the JVM.
  */
 
 /**
@@ -64,7 +64,10 @@ data class ActivityDetailUi(
      */
     val metrics: SessionMetrics,
     val numbers: SessionNumbers,
-    /** Valid total/active/resting split for the full-width Calories tile; null = plain tile in [stats] or none. */
+    /**
+     * Valid total/active/resting split for the full-width Calories tile; null = plain tile in
+     * [stats] or none.
+     */
     val calories: CaloriesBreakdown?,
     val heartRate: ChartSeries?,
     val speed: ChartSeries?,
@@ -72,13 +75,22 @@ data class ActivityDetailUi(
     val distanceApprox: Boolean,
     val hrNotRecorded: Boolean,
     val hotSeasonRun: Boolean,
-    /** Recorded by a non-Garmin device or entered by hand: attributed to Garmin Connect, not a Garmin device. */
+    /**
+     * Recorded by a non-Garmin device or entered by hand: attributed to Garmin Connect, not a
+     * Garmin device.
+     */
     val notFromGarminDevice: Boolean = false,
     /** Garmin model that recorded it (from the FIT file), e.g. "fenix 8"; null = plain "Garmin". */
     val deviceModel: String? = null,
-    /** Garmin's sweat-loss estimate (ml, `waterEstimated`); null when missing or 0 (the tile is hidden). */
+    /**
+     * Garmin's sweat-loss estimate (ml, `waterEstimated`); null when missing or 0 (the tile is
+     * hidden).
+     */
     val sweatMl: Double? = null,
-    /** Laps, splits or intervals from the FIT file; null when the sport shows none or there are runs. */
+    /**
+     * Laps, splits or intervals from the FIT file; null when the sport shows none or there are
+     * runs.
+     */
     val laps: LapsUi? = null,
     /**
      * The elevation gain tile is shown but the watch recorded invalid altitude: the tile is dimmed,
@@ -129,10 +141,15 @@ data class ActivityDetailUi(
 }
 
 object ActivityFormat {
-    /** The elevation in the API's answer for water activities, which means "no data" (health.md 5). */
+    /**
+     * The elevation in the API's answer for water activities, which means "no data" (health.md 5).
+     */
     const val ELEVATION_SENTINEL = -500.0
 
-    /** Seconds -> `m:ss` (or `h:mm:ss`), rounding to whole seconds first so 59.6 s never prints as `0:60`. */
+    /**
+     * Seconds -> `m:ss` (or `h:mm:ss`), rounding to whole seconds first so 59.6 s never prints as
+     * `0:60`.
+     */
     fun minutesSeconds(seconds: Double): String = Format.clock(seconds.roundToLong())
 
     /**
@@ -195,7 +212,8 @@ object ActivityFormat {
 
     /**
      * Active calories: total minus the resting (BMR) part.
-     * Null when a value is missing or invalid (resting <= 0, resting > total, active <= 0): then only the total is shown.
+     * Null when a value is missing or invalid (resting <= 0, resting > total, active <= 0): then
+     * only the total is shown.
      */
     fun activeCalories(total: Double?, bmr: Double?): Double? =
         ActivityTotals.activeCalories(total, bmr)
@@ -209,7 +227,8 @@ object ActivityFormat {
 
 /**
  * Number of same-type activities that started on [day], and the position of [activityId] among them
- * in start order. Never less than 1 (the current activity counts even when the list does not contain it yet).
+ * in start order. Never less than 1 (the current activity counts even when the list does not
+ * contain it yet).
  */
 fun sessionsOnDay(
     activities: List<ActivityListItem>,
@@ -255,8 +274,8 @@ fun utcOffsetSeconds(summary: ActivitySummary): Long? {
 }
 
 /**
- * Builds the screen model. [sessions] is only shown for wakesurf/wakeboard; [runs] comes from the FIT file
- * (runs and the recording device, whose model [productNames] names).
+ * Builds the screen model. [sessions] is only shown for wakesurf/wakeboard; [runs] comes from the
+ * FIT file (runs and the recording device, whose model [productNames] names).
  */
 fun buildActivityDetailUi(
     activity: Activity,
@@ -340,7 +359,8 @@ fun buildActivityDetailUi(
         distanceApprox = openWater && (summary.distance ?: 0.0) > 0.0,
         hrNotRecorded = !hrRecorded,
         hotSeasonRun = kind == DetailKind.Run && start != null && start.month in HotSeason.MONTHS,
-        // Unknown maker = plain "Garmin" (the brand guidelines' fallback); only a named other maker changes it.
+        // Unknown maker = plain "Garmin" (the brand guidelines' fallback); only a named other maker
+        // changes it.
         notFromGarminDevice = notFromGarmin,
         // Never attribute another maker's data to a Garmin model (brand guidelines).
         deviceModel = if (notFromGarmin) null else runs?.device?.modelName(productNames),

@@ -92,11 +92,11 @@ fun ActivityDetailScreen(
 }
 
 /**
- * The activity detail from [state], without a ViewModel (previews and Compose tests): the numbers on
- * the strong card of the sport, the chips of the laps, waves or intervals, the map, the charts, the
- * table of the laps and every other number, on the page it shares with joined sessions
- * ([SessionPage]). [revalidating] = an automatic refresh runs behind the content. [joining] offers to
- * join the activity with other sessions of its day.
+ * The activity detail from [state], without a ViewModel (previews and Compose tests): the numbers
+ * on the strong card of the sport, the chips of the laps, waves or intervals, the map, the charts,
+ * the table of the laps and every other number, on the page it shares with joined sessions
+ * ([SessionPage]). [revalidating] = an automatic refresh runs behind the content. [joining] offers
+ * to join the activity with other sessions of its day.
  */
 @Composable
 fun ActivityDetailScreenContent(
@@ -195,9 +195,9 @@ private fun mapLook(ui: ActivityDetailUi) = DetailMapLook(
 )
 
 /**
- * The cards once the summary is in. [selected] is the number of the lap, wave, split or interval that
- * the chips show, null the whole activity: the strong card, the map, the charts and the other numbers
- * follow it, and its row in the table is marked.
+ * The cards once the summary is in. [selected] is the number of the lap, wave, split or interval
+ * that the chips show, null the whole activity: the strong card, the map, the charts and the other
+ * numbers follow it, and its row in the table is marked.
  */
 @Composable
 private fun SessionPageScope.DetailCards(

@@ -19,7 +19,9 @@ import java.time.ZoneOffset
  * activity, or of the whole outing when sessions are joined. Pure logic, unit-tested.
  */
 
-/** When a session began, in UTC and on the clock of its place, and its [seconds] with the pauses. */
+/**
+ * When a session began, in UTC and on the clock of its place, and its [seconds] with the pauses.
+ */
 internal data class ShareTime(
     val startUtc: LocalDateTime?,
     val startLocal: LocalDateTime?,

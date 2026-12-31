@@ -131,9 +131,9 @@ class ShareActions(
 )
 
 /**
- * The place chosen for the image of [activityId], null for the automatic one. It outlives a rotation and
- * the end of the process, but it is never remembered with the options: the next activity is
- * somewhere else.
+ * The place chosen for the image of [activityId], null for the automatic one. It outlives a
+ * rotation and the end of the process, but it is never remembered with the options: the next
+ * activity is somewhere else.
  */
 @Composable
 internal fun rememberSharePlace(activityId: Long): MutableState<ScenePlace?> =

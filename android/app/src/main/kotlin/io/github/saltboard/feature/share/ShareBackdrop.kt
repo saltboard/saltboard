@@ -25,9 +25,10 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Fixed palette of a light of the image (3.2): sky gradient, sun or moon, wave bands (back to front), foam,
- * the frosted panel and its ink. Never dynamic color, so the image looks the same on every phone. Ink contrast on the panel:
- * Sunset 12.3:1, Night 14.0:1; secondary ink at least 6.7:1.
+ * Fixed palette of a light of the image (3.2): sky gradient, sun or moon, wave bands (back to
+ * front), foam, the frosted panel and its ink. Never dynamic color, so the image looks the same on
+ * every phone. Ink contrast on the panel: Sunset 12.3:1, Night 14.0:1; secondary ink at least
+ * 6.7:1.
  */
 @Immutable
 data class SharePalette(
@@ -36,7 +37,9 @@ data class SharePalette(
     val disc: Pair<Color, Color>,
     val waves: List<Color>,
     val foam: Color,
-    /** What stands in the sky: the sun on the horizon or high above it, or the moon with the stars. */
+    /**
+     * What stands in the sky: the sun on the horizon or high above it, or the moon with the stars.
+     */
     val light: SceneLight,
     val panel: Color,
     val ink: Color,
@@ -95,9 +98,10 @@ data class SharePalette(
 }
 
 /**
- * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the horizon,
- * layered waves with foam dashes below; by day the sun high above it with [clouds], at night the moon and stars. Stars and foam stay out
- * from under the panel and the pill ([covers], read while drawing). Deterministic (no randomness), decorative only.
+ * The surf backdrop of the share image: sky over the top [horizon] fraction, the sun sitting on the
+ * horizon, layered waves with foam dashes below; by day the sun high above it with [clouds], at
+ * night the moon and stars. Stars and foam stay out from under the panel and the pill ([covers],
+ * read while drawing). Deterministic (no randomness), decorative only.
  */
 @Composable
 fun ShareBackdrop(
@@ -168,7 +172,10 @@ private fun DrawScope.drawBackdrop(
     }
 }
 
-/** What stands in the sky, clear of the [texts]: the sun on the horizon or high up, or the moon and stars. */
+/**
+ * What stands in the sky, clear of the [texts]: the sun on the horizon or high up, or the moon and
+ * stars.
+ */
 private fun DrawScope.drawSkyLight(p: SharePalette, horizonY: Float, texts: List<SceneBox>) {
     val w = size.width
     when (p.light) {
@@ -221,14 +228,20 @@ private fun DrawScope.drawHighSun(disc: Pair<Color, Color>, center: Offset, radi
     )
 }
 
-/** How high the sun of the day stands at most, as a share of the width, and how many radii its light reaches. */
+/**
+ * How high the sun of the day stands at most, as a share of the width, and how many radii its light
+ * reaches.
+ */
 private const val HIGH_SUN_MAX = 0.3f
 private const val HIGH_SUN_GLOW = 2.6f
 
 /** The light of the high sun in the air. */
 private val SUNLIGHT = Color(0xFFFFF6C4)
 
-/** The moon above the horizon: a crescent like the one of the sport scenes (design/sport-art/sky.py). */
+/**
+ * The moon above the horizon: a crescent like the one of the sport scenes
+ * (design/sport-art/sky.py).
+ */
 private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius: Float) {
     val (dark, lit) = disc
     val glow = radius * MOON_GLOW
@@ -259,7 +272,10 @@ private fun DrawScope.drawMoon(disc: Pair<Color, Color>, center: Offset, radius:
     rotate(MOON_TILT, center) { drawPath(crescent, lit) }
 }
 
-/** How much of the moon's width is lit, how far it leans (degrees) and how many radii its light reaches. */
+/**
+ * How much of the moon's width is lit, how far it leans (degrees) and how many radii its light
+ * reaches.
+ */
 private const val MOON_LIT = 0.36f
 private const val MOON_TILT = 32f
 private const val MOON_GLOW = 4f
@@ -268,8 +284,8 @@ private const val MOON_GLOW = 4f
 private val MOONLIGHT = Color(0xFFA9C1EA)
 
 /**
- * The stripes of moonlight on the water: how far below the horizon and half how wide, as shares of the
- * width of the image.
+ * The stripes of moonlight on the water: how far below the horizon and half how wide, as shares of
+ * the width of the image.
  */
 private val MOON_STRIPES = listOf(
     0.022f to 0.030f,
@@ -283,7 +299,10 @@ private val MOON_STRIPES = listOf(
 /** The same for the high sun: two short ones. */
 private val SUN_STRIPES = listOf(0.022f to 0.040f, 0.043f to 0.024f)
 
-/** The [stripes] of [light] on the water straight under the moon or the sun at [x], clear of the [texts]. */
+/**
+ * The [stripes] of [light] on the water straight under the moon or the sun at [x], clear of the
+ * [texts].
+ */
 private fun DrawScope.drawStripes(
     x: Float,
     horizonY: Float,

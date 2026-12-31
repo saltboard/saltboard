@@ -36,9 +36,9 @@ import io.github.saltboard.core.ui.art.sportSceneParts
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /*
- * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with a density of 1,
- * so 1 dp = 1 sp = 1 px of the 1080 px wide PNG on every phone. The same composable is the live preview (scaled
- * down by the screen) and the rendered file.
+ * The share image (docs/ux-activity-extras.md 3.2), laid out in image pixels: the content runs with
+ * a density of 1, so 1 dp = 1 sp = 1 px of the 1080 px wide PNG on every phone. The same composable
+ * is the live preview (scaled down by the screen) and the rendered file.
  */
 
 /** Test tags of the text panel and the attribution pill (the share-image previews measure them). */
@@ -59,8 +59,8 @@ fun ShareCard(
 ) {
     CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
         val f = model.format
-        // Where the panel and the pill are (px, in the image), measured by the layout and read while
-        // drawing: the scene keeps clear of them (shareScenePlacement).
+        // Where the panel and the pill are (px, in the image), measured by the layout and read
+        // while drawing: the scene keeps clear of them (shareScenePlacement).
         var cardCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
         var panelBox by remember { mutableStateOf<SceneBox?>(null) }
         var pillBox by remember { mutableStateOf<SceneBox?>(null) }
@@ -117,9 +117,10 @@ fun ShareCard(
 }
 
 /**
- * The map card or empty slot, the text panel and the pill, one below the other with [gapPx] between them.
- * The panel and the pill take the height they need: where their text is taller (Arabic letters, a title on
- * two lines) the first one gives way, never the attribution. [topHeight] is its height for the room left.
+ * The map card or empty slot, the text panel and the pill, one below the other with [gapPx] between
+ * them. The panel and the pill take the height they need: where their text is taller (Arabic
+ * letters, a title on two lines) the first one gives way, never the attribution. [topHeight] is its
+ * height for the room left.
  */
 @Composable
 private fun CardColumn(
@@ -142,8 +143,8 @@ private fun CardColumn(
 }
 
 /**
- * What lies behind the panel and the pill: the sport's own scene, or the generic surf backdrop. Both
- * keep their light details out from under the text ([covers], null until the first layout).
+ * What lies behind the panel and the pill: the sport's own scene, or the generic surf backdrop.
+ * Both keep their light details out from under the text ([covers], null until the first layout).
  */
 @Composable
 private fun CardBackdrop(model: ShareCardModel, covers: () -> ShareCovers?) {
@@ -190,8 +191,8 @@ private fun CardBackdrop(model: ShareCardModel, covers: () -> ShareCovers?) {
 }
 
 /**
- * The text panel's size: the story of joined sessions has room for a larger one without a map, as long
- * as the parts fit one row; a second row would leave no room for the scene.
+ * The text panel's size: the story of joined sessions has room for a larger one without a map, as
+ * long as the parts fit one row; a second row would leave no room for the scene.
  */
 private fun panelSize(model: ShareCardModel): SharePanelSize = when {
     model.format == ShareFormat.Post -> SharePanelSize.Compact

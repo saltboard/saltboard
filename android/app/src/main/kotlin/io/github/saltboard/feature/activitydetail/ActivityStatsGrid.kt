@@ -62,8 +62,8 @@ import io.github.saltboard.core.ui.windowWidthDp
 
 /**
  * The numbers that are not on the strong card, in a neutral card: a grid of stat tiles by the width
- * that text really has, three in a row, two, or one with very large text, and the calories across the
- * whole card at the end.
+ * that text really has, three in a row, two, or one with very large text, and the calories across
+ * the whole card at the end.
  */
 @Composable
 internal fun StatsGrid(
@@ -102,7 +102,10 @@ internal fun statColumns(width: Float): Int = when {
     else -> 3
 }
 
-/** Full-width Calories tile: the total, a bar of its active and resting parts and their legend (ux-activity-extras.md §6). */
+/**
+ * Full-width Calories tile: the total, a bar of its active and resting parts and their legend
+ * (ux-activity-extras.md §6).
+ */
 @Composable
 private fun CaloriesTile(calories: CaloriesBreakdown, activeColor: Color) {
     val active = calories.active ?: return
@@ -210,7 +213,8 @@ internal fun StatTile(item: StatItem, modifier: Modifier = Modifier, surfArt: Bo
             },
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.numberToLabel),
     ) {
-        // Dimmed (water-sport HR) values use onSurfaceVariant instead of alpha, so text keeps 4.5:1 contrast.
+        // Dimmed (water-sport HR) values use onSurfaceVariant instead of alpha, so text keeps 4.5:1
+        // contrast.
         val valueColor = if (item.dimmed) muted else MaterialTheme.colorScheme.onSurface
         // One line that shrinks rather than cut: a long unit ("/500 m") in a narrow tile keeps
         // its "m", never wrapped onto a hidden line (design.md 8).

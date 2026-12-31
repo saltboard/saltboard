@@ -31,7 +31,8 @@ import io.github.saltboard.core.ui.spokenParts
  * whole activity or of one lap, wave or interval, each once.
  *
  * @property metrics the strong card of the whole activity: what the share image chooses.
- * @property shown the strong card of one entry, which the share image does not know: its first stats.
+ * @property shown the strong card of one entry, which the share image does not know: its first
+ *   stats.
  * @property rest the other stats.
  */
 data class DetailNumbers(
@@ -89,9 +90,9 @@ private fun SessionMetricKind.statLabels(waves: Boolean): Set<Int> = when (this)
 }
 
 /**
- * The strong card of the activity, or of the entry of [scopes] that is [selected]. A number that has
- * an explanation (a heart rate in water, a climb in palms) opens it. Nothing for an activity without
- * any number.
+ * The strong card of the activity, or of the entry of [scopes] that is [selected]. A number that
+ * has an explanation (a heart rate in water, a climb in palms) opens it. Nothing for an activity
+ * without any number.
  */
 @Composable
 internal fun DetailHero(
@@ -165,8 +166,8 @@ private fun heroLabel(kind: SessionMetricKind, stat: StatItem?, waves: Boolean):
 }
 
 /**
- * The first lines of the strong card: the sport with "Whole run · 9 laps" under it, or "Lap 3 of 9 ·
- * Fastest" with its time of day. Both have two lines, so choosing moves nothing.
+ * The first lines of the strong card: the sport with "Whole run · 9 laps" under it, or "Lap 3 of 9
+ * · Fastest" with its time of day. Both have two lines, so choosing moves nothing.
  */
 @Composable
 private fun heroScope(ui: ActivityDetailUi, scopes: ScopeSet?, selected: RunScope?): HeroScope {

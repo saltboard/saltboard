@@ -26,7 +26,10 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.Style
 import org.maplibre.android.snapshotter.MapSnapshotter
 
-/** A basemap image for the map card and the camera it was taken with ([MapCamera.project] draws the route on it). */
+/**
+ * A basemap image for the map card and the camera it was taken with ([MapCamera.project] draws the
+ * route on it).
+ */
 class ShareMapImage(val bitmap: Bitmap, val camera: MapCamera)
 
 /**
@@ -62,17 +65,24 @@ internal fun rememberShareMap(card: ShareCardModel, heightPx: Int?): ShareMap {
     return map
 }
 
-/** Extra rows rendered below the card and cropped away: MapLibre draws its own attribution there (we print ours). */
+/**
+ * Extra rows rendered below the card and cropped away: MapLibre draws its own attribution there (we
+ * print ours).
+ */
 private const val CROP_FRACTION = 0.18
 
-/** Logical-to-image pixel ratio of the snapshot: tiles and labels at a readable size on a 1080 px image. */
+/**
+ * Logical-to-image pixel ratio of the snapshot: tiles and labels at a readable size on a 1080 px
+ * image.
+ */
 private const val PIXEL_RATIO = 2.0
 
 /**
- * A MapLibre snapshot of the OpenFreeMap style the app already uses (light or [dark]), fitted to [points], for a
- * [widthPx] x [heightPx] map card (docs/ux-activity-extras.md 3.2). Only tiles are fetched, from the same tile
- * host as the in-app map; nothing about the activity is sent. Null when the style or tiles fail (offline): the
- * screen then falls back to "Route only". Must be called on the main thread.
+ * A MapLibre snapshot of the OpenFreeMap style the app already uses (light or [dark]), fitted to
+ * [points], for a [widthPx] x [heightPx] map card (docs/ux-activity-extras.md 3.2). Only tiles are
+ * fetched, from the same tile host as the in-app map; nothing about the activity is sent. Null when
+ * the style or tiles fail (offline): the screen then falls back to "Route only". Must be called on
+ * the main thread.
  */
 suspend fun snapshotMap(
     context: Context,
@@ -114,8 +124,8 @@ suspend fun snapshotMap(
 
 /**
  * The camera of a [widthPx] x [heightPx] map card's snapshot: rendered [CROP_FRACTION] taller, the
- * tracks fitted into the visible part above the credit ([shareTrackHeight]), or in a low card beside it
- * ([shareTrackLeft]), with room for their numbers.
+ * tracks fitted into the visible part above the credit ([shareTrackHeight]), or in a low card
+ * beside it ([shareTrackLeft]), with room for their numbers.
  * Null without at least 2 points.
  */
 fun shareMapCamera(points: List<LatLon>, widthPx: Int, heightPx: Int): MapCamera? = MapCamera.fit(

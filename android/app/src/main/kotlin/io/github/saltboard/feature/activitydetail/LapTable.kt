@@ -43,9 +43,9 @@ import io.github.saltboard.core.ui.windowWidthDp
 internal data class Cell(val text: String, val weight: Float = 1f)
 
 /**
- * The pace column's header: "Pace /100 m" or "Pace /100 yd" for open-water swims (a pool's table has
- * no pace column) and "Split /500 m" for rowing (rowers call the pace per 500 m the split, and "pace"
- * reads as stroke rate to them in some languages), the meters in the locale's digits
+ * The pace column's header: "Pace /100 m" or "Pace /100 yd" for open-water swims (a pool's table
+ * has no pace column) and "Split /500 m" for rowing (rowers call the pace per 500 m the split, and
+ * "pace" reads as stroke rate to them in some languages), the meters in the locale's digits
  * ([LapAxis.per]), otherwise "Pace /km" or "Pace /mi" by the units.
  */
 @Composable
@@ -249,8 +249,9 @@ internal fun TableRow(modifier: Modifier, content: @Composable RowScope.() -> Un
 }
 
 /*
- * The laps card (docs/ux-activity-extras.md 2.4, 2.5): title, subtitle, the diverging bar chart around the average
- * and the adaptive table. They are read here; the chips ([ScopeBar]) choose a lap, and its bar and row are marked.
+ * The laps card (docs/ux-activity-extras.md 2.4, 2.5): title, subtitle, the diverging bar chart
+ * around the average and the adaptive table. They are read here; the chips ([ScopeBar]) choose a
+ * lap, and its bar and row are marked.
  */
 
 /** More rows than this collapse to the first [COLLAPSED_ROWS] and a "Show all" button. */
@@ -259,8 +260,8 @@ internal const val COLLAPSE_ABOVE = 12
 private const val COLLAPSED_ROWS = 10
 
 /**
- * Whether a row takes more than one line: where the columns would be too narrow for their words, with
- * large text or on a small phone.
+ * Whether a row takes more than one line: where the columns would be too narrow for their words,
+ * with large text or on a small phone.
  */
 @Composable
 internal fun wrapsRows(): Boolean {

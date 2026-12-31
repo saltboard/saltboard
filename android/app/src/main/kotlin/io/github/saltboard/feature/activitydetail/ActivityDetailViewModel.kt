@@ -283,8 +283,8 @@ class ActivityDetailViewModel(
 
     /**
      * The cached FIT extras of an activity about to be shown first, where the numbers of the strong
-     * card come from them: a pool swim opens in its pool's unit, a water sport with its waves. Null for
-     * other activities, whose summary does not wait for the file.
+     * card come from them: a pool swim opens in its pool's unit, a water sport with its waves. Null
+     * for other activities, whose summary does not wait for the file.
      */
     private suspend fun firstRuns(activity: Activity?): ActivityRuns? {
         if (activity == null || _state.value.data != null) return null

@@ -57,7 +57,10 @@ private val START_GREEN = Color(0xFF1A6B3C)
  */
 internal fun shareMapCredit(credit: String, licence: String): String = "$credit\n$licence"
 
-/** The credit of the map card: [shareMapCredit], or that of a QA render, whose map holds no map data. */
+/**
+ * The credit of the map card: [shareMapCredit], or that of a QA render, whose map holds no map
+ * data.
+ */
 @Composable
 internal fun imageMapCredit(): String = standInCredit()?.onImage ?: shareMapCredit(
     stringResource(R.string.share_map_credit),
@@ -74,7 +77,10 @@ internal val shareCreditStyle = TextStyle(
 /** Space (px) between the left edge of the map card and the text of its credit. */
 internal const val CREDIT_LEFT_PX = 30f
 
-/** Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit (required). */
+/**
+ * Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit
+ * (required).
+ */
 @Composable
 internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     val image = model.mapImage ?: return
@@ -94,8 +100,8 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
             drawRoutes(model, color, image.camera, scale, measurer)
             val pad = 8f
             val x = CREDIT_LEFT_PX
-            // Below the tracks (shareTrackHeight) or beside them (shareTrackLeft). Latin text: always left to right, wrapped inside
-            // the card if it gets too long.
+            // Below the tracks (shareTrackHeight) or beside them (shareTrackLeft). Latin text:
+            // always left to right, wrapped inside the card if it gets too long.
             val layout = measurer.measure(
                 credit,
                 shareCreditStyle,
@@ -114,7 +120,9 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     }
 }
 
-/** The route on the backdrop, no basemap: no street or coastline, so the place can't be recognised. */
+/**
+ * The route on the backdrop, no basemap: no street or coastline, so the place can't be recognised.
+ */
 @Composable
 internal fun RouteOnly(model: ShareCardModel, modifier: Modifier) {
     val color = activityColor(model)

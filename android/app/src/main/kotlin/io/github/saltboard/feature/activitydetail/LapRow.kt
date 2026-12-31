@@ -171,7 +171,11 @@ internal fun LapRow(
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = stringResource(
-                        if (expanded) R.string.act_laps_hide_lengths else R.string.act_laps_show_lengths,
+                        if (expanded) {
+                            R.string.act_laps_hide_lengths
+                        } else {
+                            R.string.act_laps_show_lengths
+                        },
                         rowName(model, seg),
                     ),
                 )
@@ -214,8 +218,8 @@ internal fun stepRoleName(role: SegmentRole): String = stringResource(
 
 /**
  * "Lap 8, Fastest, 1 kilometer, 7:41 per kilometer, 29 seconds faster than average, heart rate
- * 147 beats per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a duration,
- * and the value only its table shows ([columnFact]).
+ * 147 beats per minute" (docs/ux-activity-extras.md 2.5): every unit in words, a lap's time as a
+ * duration, and the value only its table shows ([columnFact]).
  */
 @Composable
 private fun rowDescription(model: LapsModel, seg: LapSegment): String {
