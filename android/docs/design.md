@@ -2,7 +2,7 @@
 
 Read with `docs/product.md` (IA and data are defined there). Target: Compose Material 3 **1.5.0**, Material 3
 Expressive. Why M3E and smooth corners: `docs/adr/0017-translucent-bars-and-smooth-corners-on-by-default.md`; why the
-standard bars are the default and the translucent ones an option: `docs/adr/0019-standard-bars-by-default.md`.
+bars are translucent by default and the standard ones the other choice: `docs/adr/0023-translucent-bars-by-default.md`.
 
 ## 0. Platform facts this spec relies on
 
@@ -477,7 +477,7 @@ never for body text.
 | Need | Compose API | Status |
 |---|---|---|
 | Theme | `MaterialExpressiveTheme`, `dynamicLight/DarkColorScheme` | stable |
-| App nav (Today · Trends · Activities · Me) | `NavigationSuite` + `NavigationSuiteItem` in the app's own `TabBarShell` (§4): short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1); or the floating tab bar (§11) | stable |
+| App nav (Today · Trends · Activities · Me) | `NavigationSuite` + `NavigationSuiteItem` in the app's own `TabBarShell` (§4): short navigation bar on phone, wide navigation rail ≥ 600 dp; filled icon when selected, outlined otherwise; every tab with its label (§4.1). By default the floating tab bar stands in their place at every width (§11) | stable |
 | Top bar (Today, Trends, Activities, Me; Day, Arrange Today and the list of all metrics, metric details, an activity and joined sessions with a back arrow, the last two with their own menu for `⚙`) | `SaltboardMainTopBar`: title with `arrow_drop_down` and the whole date under it, one button that opens the picker; then `‹` `›` with `saltboardIconButtonShapes()` (morph on press), and `⟲` off the current period where there is room. On Me the person's glyph before the title (40 dp, on the water block), and the channel badge and `⚙` at the end; with large text in a narrow window (effective width under 240 dp) the badge stands under the date, which needs the width. On the page's colour, no divider, no change of colour on scroll. Laid out in the app, not with M3's `TopAppBar`: its fixed height cuts large text, and it has no place for the arrows under the date. Three forms by effective width (§4.1). Title and date slide on a change of period (`fastSpatialSpec`, `defaultEffectsSpec`). Spec: `docs/ux-period-navigation.md` §1 | custom |
 | Top bar (Settings and its screens) | `SaltboardTopAppBar` in `SaltboardSubPage`: `MediumFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior` (large title collapsing on scroll), the channel badge (`ChannelBadge`) under the title | stable |
 | Period pickers | Day and Week: `DatePickerDialog` (+ "Today" / "This week"); Month: `SaltboardMonthPicker` (`AlertDialog`, year row + 3×4 grid of `ToggleButton`s; the selected month is checked and morphs). No in-content stepper | stable |
@@ -758,7 +758,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
     marker, value by value (`chartSteps`: `ChartCanvas` and the diverging bars of the laps).
   - Units are spelled out in descriptions ("beats per minute", not "bpm").
   - Every top app bar title is a heading (`SaltboardTopAppBar`), so heading navigation reaches each screen's title.
-- **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; on a wide window the rail comes first, as it
+- **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; with the standard bars on a wide window the rail comes first, as it
   stands at the start (`TabBarShell` places them in this order). It stays on the shown day, week or month: the other
   pages have the arrows of the top bar. A focused item scrolls clear of everything the page runs on behind: both tab
   bars, the translucent top bar, the chips of an activity and the header of a month (`ClearOfBars`, WCAG 2.4.11). Rows that
@@ -1021,9 +1021,10 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
 
 ## 11. Translucent bars (experimental)
 
-An experimental look of the bars, off by default (Settings → Appearance → "Translucent bars (experimental)", DataStore
-`use_translucent_bars`, only a stored choice counts and it is kept, applied at once): a translucent, blurred tab bar
-that floats above the content, and translucent top bars that content scrolls under. It changes nothing but the bars.
+The default look of the bars, marked experimental (Settings → Appearance → "Translucent bars (experimental)", DataStore
+`use_translucent_bars`, on by default, only a stored choice counts and it is kept, applied at once): a translucent, blurred tab bar
+that floats above the content, and translucent top bars that content scrolls under. It changes nothing but the bars;
+with it off the app has the standard M3E bars.
 Mapping, values and contrast numbers: `translucent-bars.md`.
 
 - **Navigation layer only.** The tab bar becomes a floating, milky capsule (inset 16 dp, 8 dp above the gesture bar) with

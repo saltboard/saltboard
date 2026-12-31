@@ -63,7 +63,8 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
 
     /**
      * Scrolls [list], a page of cards that are all composed ([pagePart]), until the part [key]
-     * stands at its top, under the chips where they stay there. False when the page has no parts; a
+     * stands at its top, clear of the top bar the page runs on behind and of the chips where they
+     * stay there. False when the page has no parts; a
      * part it does not show fails.
      */
     private fun scrollToPart(list: SemanticsNodeInteraction, key: String): Boolean {
@@ -82,7 +83,11 @@ class QaScroller(private val compose: ComposeTestRule, private val settle: (Int)
                 "${parts.keys.joinToString()}.",
         )
         val chips = parts["chips"]?.takeIf { it.positionInRoot.y < part.positionInRoot.y }
-        val top = list.fetchSemanticsNode().positionInRoot.y + (chips?.size?.height ?: 0)
+        // Where the first line of the page stands before any scroll.
+        val page = list.fetchSemanticsNode()
+        val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
+        val firstLine = page.children.minOf { it.positionInRoot.y } + scrolled
+        val top = firstLine + (chips?.size?.height ?: 0)
         val pixels = part.positionInRoot.y - top
         list.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
         return true

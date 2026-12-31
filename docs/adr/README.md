@@ -22,12 +22,13 @@ deleted but marked **Superseded by NNNN**.
 | [0014](0014-in-app-language-picker.md) | In-app language picker on the platform per-app language (Android 13+) | Accepted |
 | [0015](0015-four-tabs.md) | Four tabs; slow signals live on Week, Month and the metric details | Accepted; the four tabs superseded by [0020](0020-one-trends-tab.md), no tab for slow signals by [0021](0021-me-tab.md) |
 | [0016](0016-prefetch-metric-detail-neighbours.md) | Prefetch what the user looks at next, a metric detail's neighbouring days included; a 429 is the throttle | Accepted |
-| [0017](0017-translucent-bars-and-smooth-corners-on-by-default.md) | Material 3 Expressive; translucent bars and smooth corners are on by default | Accepted; the part on translucent bars superseded by [0019](0019-standard-bars-by-default.md) |
+| [0017](0017-translucent-bars-and-smooth-corners-on-by-default.md) | Material 3 Expressive; translucent bars and smooth corners are on by default | Accepted; the part on translucent bars superseded by [0019](0019-standard-bars-by-default.md), whose default is superseded by [0023](0023-translucent-bars-by-default.md) |
 | [0018](0018-joined-sessions-stay-on-the-phone.md) | Joined sessions, the first data a person creates in the app: ids only, on the phone, kept by "Clear saved data" and "Reset to defaults", deleted on sign-out | Accepted |
-| [0019](0019-standard-bars-by-default.md) | The standard tab bar by default, always in view with whole labels; the translucent look changes only the bars | Accepted |
+| [0019](0019-standard-bars-by-default.md) | The standard tab bar by default, always in view with whole labels; the translucent look changes only the bars | Accepted; the default superseded by [0023](0023-translucent-bars-by-default.md) |
 | [0020](0020-one-trends-tab.md) | One Trends tab for weeks and months | Accepted; the list of tabs superseded by [0021](0021-me-tab.md) |
 | [0021](0021-me-tab.md) | A Me tab for the years and the settings; Me loads when it is opened | Accepted |
 | [0022](0022-own-profile-picture-from-an-open-host.md) | The own Garmin profile picture, off by default: the one request without a fixed host | Accepted |
+| [0023](0023-translucent-bars-by-default.md) | The translucent bars by default; the standard bars as the other choice | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

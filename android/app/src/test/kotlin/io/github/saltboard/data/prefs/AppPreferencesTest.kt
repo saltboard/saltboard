@@ -148,13 +148,13 @@ class AppPreferencesTest {
     @Test
     fun theLookHoldsEveryStoredChoice() = runBlocking {
         val first = open()
-        assertEquals(LookSettings(false, ColorStyle.Calm, false, true), first.look.first())
+        assertEquals(LookSettings(false, ColorStyle.Calm, true, true), first.look.first())
         first.setUseDynamicColor(true)
         first.setColorStyle(ColorStyle.Vivid)
-        first.setUseTranslucentBars(true)
+        first.setUseTranslucentBars(false)
         first.setUseSmoothCorners(false)
         closeAll()
-        assertEquals(LookSettings(true, ColorStyle.Vivid, true, false), open().look.first())
+        assertEquals(LookSettings(true, ColorStyle.Vivid, false, false), open().look.first())
     }
 
     @Test
@@ -167,15 +167,16 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun translucentBarsAreOffUntilChosenAndEveryStoredChoiceIsKept() = runBlocking {
+    fun translucentBarsAreOnUntilTurnedOffAndEveryStoredChoiceIsKept() = runBlocking {
         val first = open()
-        assertFalse(first.useTranslucentBars.first())
-        first.setUseTranslucentBars(true)
+        assertTrue(first.useTranslucentBars.first())
+        first.setUseTranslucentBars(false)
         closeAll()
         val reopened = open()
-        assertTrue(reopened.useTranslucentBars.first())
-        reopened.setUseTranslucentBars(false)
         assertFalse(reopened.useTranslucentBars.first())
+        reopened.setUseTranslucentBars(true)
+        closeAll()
+        assertTrue(open().useTranslucentBars.first())
     }
 
     @Test

@@ -89,7 +89,7 @@ class ProfilePictureAppTest {
 
     @Test
     fun meShowsItInTheTopBarAndOnTheTab() {
-        open(ON)
+        open(STANDARD)
         val tab = seen(meTab())
         assertTrue("on the tab: $tab", tab > 150)
         val top = seen(Rect(0f, 0f, 80f, 120f))
@@ -106,7 +106,7 @@ class ProfilePictureAppTest {
     @Test
     @Config(qualifiers = "en-rUS-w840dp-h1200dp-mdpi")
     fun theRailShowsItToo() {
-        open(ON)
+        open(STANDARD)
         assertTrue(seen(meTab()) > 150)
     }
 
@@ -118,11 +118,11 @@ class ProfilePictureAppTest {
     }
 
     @Test
-    fun theStandardBarNeverDrawsARing() = assertRingWhenSelected(ON, expected = false)
+    fun theStandardBarNeverDrawsARing() = assertRingWhenSelected(STANDARD, expected = false)
 
     @Test
     @Config(qualifiers = "en-rUS-w840dp-h1200dp-mdpi")
-    fun theRailNeverDrawsARing() = assertRingWhenSelected(ON, expected = false)
+    fun theRailNeverDrawsARing() = assertRingWhenSelected(STANDARD, expected = false)
 
     @Test
     fun theFloatingBarDrawsARingOnItsDarkPill() =
@@ -168,6 +168,9 @@ class ProfilePictureAppTest {
 
     private companion object {
         const val ON = "show_profile_picture=on"
+
+        /** With the standard tab bar, a rail on a wide window. */
+        const val STANDARD = "$ON, use_translucent_bars=off"
         const val STEPS = 20
 
         /** A circle of 24 dp has 452 px, about 60 of them on its soft edge; a ring takes 138. */

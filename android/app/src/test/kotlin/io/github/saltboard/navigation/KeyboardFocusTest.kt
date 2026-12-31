@@ -47,8 +47,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The whole app with a keyboard (#342): the Tab key goes through the top bar, the page and the tab
- * bar, on a wide window through the rail first, and no item it stops at is under a bar, the chips
- * of an activity or the header of a month, forwards and backwards.
+ * bar, with the standard bars on a wide window through the rail first, and no item it stops at is
+ * under a bar, the chips of an activity or the header of a month, forwards and backwards.
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -68,14 +68,14 @@ class KeyboardFocusTest {
     private lateinit var inputMode: InputModeManager
 
     @Test
-    fun nothingHidesUnderTheStandardBar() = walkMe(settings = "")
+    fun nothingHidesUnderTheStandardBar() = walkMe("use_translucent_bars=off")
 
     @Test
     fun nothingHidesUnderTheTranslucentBars() = walkMe("use_translucent_bars=on")
 
     @Test
     @Config(fontScale = 2f)
-    fun nothingHidesUnderTheStandardBarWithLargeText() = walkMe(settings = "")
+    fun nothingHidesUnderTheStandardBarWithLargeText() = walkMe("use_translucent_bars=off")
 
     @Test
     @Config(fontScale = 2f)
@@ -96,7 +96,7 @@ class KeyboardFocusTest {
 
     /** The other days are beside the shown one, and the focus never goes there. */
     @Test
-    fun aPageOfDaysLeadsToTheTabBar() = walkToday(settings = "")
+    fun aPageOfDaysLeadsToTheTabBar() = walkToday("use_translucent_bars=off")
 
     @Test
     fun aPageOfDaysLeadsToTheTranslucentTabBar() {
@@ -114,14 +114,17 @@ class KeyboardFocusTest {
     @Test
     @Config(qualifiers = "en-rUS-w900dp-h1200dp-mdpi")
     fun aRailComesBeforeTheTopBar() {
-        open(TopLevelDestination.Today) { shows(string(R.string.today_steps_title)) }
+        open(TopLevelDestination.Today, "use_translucent_bars=off") {
+            shows(string(R.string.today_steps_title))
+        }
         val stops = round()
         assertEquals("the keyboard starts on the rail", Zone.Tabs, stops.first().zone)
         assertOrder(stops, Zone.Tabs, Zone.TopBar, Zone.Page)
     }
 
     @Test
-    fun aRowOfTheListStaysClearOfTheMonthsHeader() = walkActivities("", LIST_STOPS)
+    fun aRowOfTheListStaysClearOfTheMonthsHeader() =
+        walkActivities("use_translucent_bars=off", LIST_STOPS)
 
     @Test
     fun aRowOfTheListStaysClearOfTheTranslucentBars() =
@@ -134,7 +137,7 @@ class KeyboardFocusTest {
     }
 
     @Test
-    fun aCardStaysClearOfTheChipsOfTheLaps() = walkLaps(settings = "")
+    fun aCardStaysClearOfTheChipsOfTheLaps() = walkLaps("use_translucent_bars=off")
 
     @Test
     @Config(fontScale = 2f)
@@ -153,7 +156,7 @@ class KeyboardFocusTest {
 
     // ------------------------------------------------------------------ the app
 
-    private fun open(tab: TopLevelDestination, settings: String = "", loaded: () -> Boolean) =
+    private fun open(tab: TopLevelDestination, settings: String, loaded: () -> Boolean) =
         show(app(settings, tab), route = null, loaded)
 
     private fun app(

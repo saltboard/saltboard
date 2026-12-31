@@ -129,7 +129,7 @@ class ColorStyleAppTest {
     /** The cards between the bars keep their place, their colours and their corners. */
     @Test
     fun translucentBarsChangeOnlyTheBars() {
-        val app = open("")
+        val app = open("use_translucent_bars=off")
         runBlocking { app.readLook() }
         compose.settleUntil(STEPS, "the steps") { shows(card(ColorStyle.Calm, false)) }
         compose.settle(STEPS)
@@ -211,8 +211,12 @@ class ColorStyleAppTest {
     fun newColoursReachActivitiesInOneFrame() = assertInOneFrame()
 
     @Test
-    fun newColoursReachTheTranslucentBarsInOneFrame() =
-        assertInOneFrame(settings = "use_translucent_bars=on")
+    fun newColoursReachTheStandardBarsInOneFrame() =
+        assertInOneFrame(settings = "use_translucent_bars=off")
+
+    @Test
+    fun newColoursReachTheStandardTopBarOfSettingsInOneFrame() =
+        assertInOneFrame(SettingsRoute, "use_translucent_bars=off")
 
     /**
      * The colours change behind a page at rest, with its rows, chips and tabs: every frame shown is

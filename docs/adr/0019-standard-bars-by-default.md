@@ -1,6 +1,6 @@
 # 0019. The standard bars by default; the translucent look changes only the bars
 
-**Status:** Accepted
+**Status:** Accepted; the default is superseded by [0023](0023-translucent-bars-by-default.md)
 
 **Date:** 2026-12-24
 

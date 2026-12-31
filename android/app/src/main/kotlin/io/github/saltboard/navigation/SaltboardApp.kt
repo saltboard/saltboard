@@ -48,9 +48,9 @@ import io.github.saltboard.feature.trends.TrendsPeriod
 import kotlinx.coroutines.flow.first
 
 /**
- * Root composable: the NavHost and, over it on the tabs, the M3E short navigation bar or wide rail
- * ([StandardShell]), or the floating tab bar when the experimental translucent bars look is on
- * ([TranslucentBarsShell]). Either way the tabs always stay in view, with their labels.
+ * Root composable: the NavHost and, over it on the tabs, the floating tab bar of the translucent
+ * bars ([TranslucentBarsShell]), or with that look off the M3E short navigation bar or wide rail
+ * ([StandardShell]). Either way the tabs always stay in view, with their labels.
  * Login is shown whenever no key is stored (SessionManager.authState).
  *
  * A cold start opens the tab shown last, at its current period, with the stored length of Trends
