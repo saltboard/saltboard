@@ -115,7 +115,7 @@ in the last 12 months.
 - **The chart**: one dot per estimate and the typical value of each year as a line from its first to its last estimate,
   as in the detail. The values stand under it as a
   list of years, the same as in the detail (`Vo2YearList`), never on the dots. It starts at the
-  first estimate that is on the phone and needs more than 90 days of estimates. It is half as high as in the detail, so the
+  first estimate that is on the phone and needs more than 90 days of estimates. It is about half as high as in the detail, so the
   two tiles under the card are whole on the first screen of a usual phone, and its dots have the quieter text colour of the
   card, the lines the text colour: the typical value counts more than a single estimate. Up to 13 months the axis names
   months, above that years. Its axis spans at least 4 ml/kg/min (`health.md` §2.3). It is a picture: values are read off in the detail.
