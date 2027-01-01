@@ -79,7 +79,7 @@ class ThemeAppTest {
         compose.onNode(gear).performClick()
         compose.settleUntil(STEPS, "the settings") { exists(hasContentDescription(DARK)) }
         // The scroll of TalkBack: performScrollTo needs a clock that runs by itself.
-        page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL_PX) }
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLL_PX) }
         compose.settle(STEPS)
         val place = place()
         assertTrue("the page is scrolled", scrolled() > 0f)
