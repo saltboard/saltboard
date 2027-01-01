@@ -23,9 +23,9 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The one material of all bars keeps every text on it legible and the
- * selected tab's pill apart from the bar, whatever the content is, and the tab bar's edge a quiet
- * line (docs/translucent-bars.md 3).
+ * The one material of all bars keeps every text on it legible and the selected tab's pill apart
+ * from the bar, whatever the content is, and the tab bar's edge a quiet line
+ * (docs/translucent-bars.md 3).
  */
 class TranslucentMaterialTest {
     /** The colours on the bars, as 0xRRGGBB. */

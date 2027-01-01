@@ -96,7 +96,7 @@ class SessionPageBarTest {
             val end = if (shown.isTranslucentBars) window.bottom else barTop
             assertEquals("$shown: the page", end, page.bottom, SLACK)
             compose.onNode(PAGE).performSemanticsAction(SemanticsActions.ScrollBy) {
-                it(0f, FAR)
+                val _ = it(0f, FAR)
             }
             compose.waitForIdle()
             val last = compose.onNodeWithTag("card${CARDS - 1}").fetchSemanticsNode().wholeBounds

@@ -287,7 +287,9 @@ class ShareBottomBarRenderTest {
             .fetchSemanticsNodes().map { it.wholeBounds }.maxBy { it.height }
 
     private fun scrollToEnd() {
-        compose.onNode(LIST).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, FAR) }
+        compose.onNode(LIST).performSemanticsAction(SemanticsActions.ScrollBy) {
+            val _ = it(0f, FAR)
+        }
         compose.waitForIdle()
     }
 
