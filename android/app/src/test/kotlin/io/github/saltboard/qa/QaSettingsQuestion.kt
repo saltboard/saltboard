@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-FileCopyrightText: 2027 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
 package io.github.saltboard.qa
