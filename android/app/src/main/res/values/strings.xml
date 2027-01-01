@@ -95,7 +95,7 @@
     <string name="settings_key_note">Personal API keys expire after the period you chose when creating them (up to one year). Create a new one before yours expires.</string>
     <string name="settings_replace_key">Replace key</string>
     <string name="settings_replace_key_hint">Removes the current key, saved data and joined sessions, then opens sign-in</string>
-    <!-- Names everything a new key removes (docs/product.md "Settings"); "Automatic" is the app language's first choice. -->
+    <!-- Names what a person would miss after a new key (docs/product.md "Settings" has every item); "Automatic" is the app language's first choice. -->
     <string name="settings_replace_key_title">Replace your API key?</string>
     <string name="settings_replace_key_text">Have your new key ready. This removes the current key, all saved data and your joined sessions from this phone, then opens sign-in. The app language returns to Automatic, your choices for shared images are forgotten and your profile picture is turned off. Your activities stay in Garmin Connect.</string>
     <!-- Settings → API key: a switch, off by default (docs/adr/0022). "the address of the picture" is

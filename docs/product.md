@@ -147,8 +147,8 @@ app", unless the hint already names what opens ("Opens GitHub").
   of the picture." On, the picture takes the place of the glyph here, in the top bar of Me and on the Me tab, in
   the same size; until it is there, or without one, the glyph stays, without an error. Off deletes it. Signing out turns it off.
 - **Replace key** removes the same as Log out, then opens Login. It has a question of its own, "Replace your API key?", which
-  names everything that goes: the key, the saved data, the joined sessions, the app language, the choices for shared images
-  and the profile picture.
+  names what a person would miss: the key, the saved data, the joined sessions, the app language, the choices for shared
+  images and the profile picture. The table below has every item.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). Then, in every language, the AI note
