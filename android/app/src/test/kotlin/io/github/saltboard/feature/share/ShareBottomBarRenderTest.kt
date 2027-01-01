@@ -6,6 +6,7 @@ package io.github.saltboard.feature.share
 import android.graphics.Bitmap
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -42,6 +43,11 @@ import io.github.saltboard.core.ui.translucent.LocalTranslucentQuality
 import io.github.saltboard.core.ui.translucent.TranslucentBackdrop
 import io.github.saltboard.core.ui.translucent.TranslucentQuality
 import io.github.saltboard.testing.wholeBounds
+import io.github.saltboard.testing.settle
+import io.github.saltboard.testing.shows
+import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.layer.drawLayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -237,15 +243,35 @@ class ShareBottomBarRenderTest {
     }
 
     @Test
+    fun probeLayer() {
+        lateinit var layer: androidx.compose.ui.graphics.layer.GraphicsLayer
+        lateinit var scope: kotlinx.coroutines.CoroutineScope
+        compose.setContent {
+            layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+            scope = androidx.compose.runtime.rememberCoroutineScope()
+            androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.size(50.dp)) {
+                layer.record { drawRect(androidx.compose.ui.graphics.Color.Red) }
+                drawLayer(layer)
+            }
+        }
+        compose.waitForIdle()
+        var out: Result<Any>? = null
+        scope.launch { out = runCatching { layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false) } }
+        compose.settle(20)
+        throw AssertionError("probe: $out", out?.exceptionOrNull())
+    }
+
+    @Test
     fun theImageHandedOverIsTheSame() {
         show()
         for (shown in SaltboardLook.entries) {
             look = shown
             compose.waitForIdle()
             compose.onNode(hasText(string(R.string.share_save))).performClick()
-            compose.waitForIdle()
+            compose.settle(20)
+            println("probe images ${images.size} failed ${compose.shows(string(R.string.share_failed))}")
         }
-        assertEquals(SaltboardLook.entries.size, images.size)
+        assertEquals("failed ${compose.shows(string(R.string.share_failed))}", SaltboardLook.entries.size, images.size)
         val (standard, translucent) = images
         assertEquals(ShareFormat.Story.widthPx to ShareFormat.Story.heightPx, standard.size())
         assertTrue("not one colour", standard.pixels().distinct().size > COLOURS)
