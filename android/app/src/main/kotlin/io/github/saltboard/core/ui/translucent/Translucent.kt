@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
@@ -32,6 +32,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -52,8 +53,8 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.semantics
@@ -115,14 +116,24 @@ class TranslucentBackdrop {
 
 /**
  * One recorded content layer, the destination it belongs to ([scope], the key of
- * [LocalTranslucentScope]) and where it sits in the root (px), so chrome can draw it aligned.
+ * [LocalTranslucentScope]) and where it sits, so chrome can draw it aligned.
  */
 @Stable
 class TranslucentSource internal constructor(
     internal val layer: GraphicsLayer,
     internal val scope: Any?,
 ) {
-    internal var positionInRoot by mutableStateOf(Offset.Zero)
+    /** The same object after every move, so each one counts as a change and chrome draws again. */
+    internal var coordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
+
+    /**
+     * Where the layer starts for chrome at [chrome] (px), in the chrome's own pixels: a screen that
+     * a back gesture shrinks shrinks its bar and its content alike. Null before both are placed.
+     */
+    internal fun startIn(chrome: LayoutCoordinates?): Offset? {
+        val own = coordinates?.takeIf { it.isAttached } ?: return null
+        return chrome?.takeIf { it.isAttached }?.localPositionOf(own, Offset.Zero)
+    }
 }
 
 /**
@@ -177,7 +188,9 @@ fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
     val dark = surface.luminance() < 0.5f
     val blur = LocalTranslucentQuality.current == TranslucentQuality.Blur && backdrop != null
     val backdropLayer = rememberGraphicsLayer()
-    var origin by remember { mutableStateOf(Offset.Zero) }
+    var place by remember {
+        mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
+    }
     val tint = if (blur) surface.copy(alpha = TranslucentMaterial.TINT) else surface
     // Rebuilt only when the element's size changes.
     val density = LocalDensity.current
@@ -188,7 +201,7 @@ fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .onGloballyPositioned { origin = it.positionInRoot() }
+                    .onGloballyPositioned { place = it }
                     .drawBehind {
                         val effect = effects.get(size) {
                             translucentRenderEffect(
@@ -201,8 +214,9 @@ fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
                             // never shows through.
                             drawRect(surface)
                             backdrop.sourcesFor(scope).forEach { source ->
-                                val shift = source.positionInRoot - origin
-                                translate(shift.x, shift.y) { drawLayer(source.layer) }
+                                source.startIn(place)?.let { start ->
+                                    translate(start.x, start.y) { drawLayer(source.layer) }
+                                }
                             }
                         }
                         backdropLayer.clip = true
@@ -283,7 +297,7 @@ fun SaltboardScreenContent(
                 start = padding.calculateStartPadding(layoutDirection),
                 end = padding.calculateEndPadding(layoutDirection),
             )
-            .onGloballyPositioned { source.positionInRoot = it.positionInRoot() }
+            .onGloballyPositioned { source.coordinates = it }
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
                 drawLayer(layer)
@@ -370,9 +384,10 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
 /**
  * The bar of a screen whose actions stay in reach at the bottom, for its Scaffold's `bottomBar`: a
  * full-width band with [content] in its middle, [SaltboardSpacing.m] from every side. The band runs
- * on behind the system's navigation bar and the content stays above it, so a screen adds no inset
- * of its own. It is translucent with the translucent bars look and `surfaceContainer` with M3E; in
- * both it takes the touches beside its content, and TalkBack reads it after the page.
+ * on behind the system's navigation bar and a display cutout and the content stays clear of them,
+ * so a screen adds no inset of its own. It is translucent with the translucent bars look and
+ * `surfaceContainer` with M3E; in both it takes the touches beside its content, and TalkBack reads
+ * it after the page.
  */
 @Composable
 fun TranslucentBottomBarContainer(content: @Composable () -> Unit) {
@@ -394,7 +409,14 @@ fun TranslucentBottomBarContainer(content: @Composable () -> Unit) {
                 )
             }
             Box(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(SaltboardSpacing.m),
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(
+                        ScaffoldDefaults.contentWindowInsets.only(
+                            WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                        ),
+                    )
+                    .padding(SaltboardSpacing.m),
                 contentAlignment = Alignment.Center,
             ) { content() }
         }

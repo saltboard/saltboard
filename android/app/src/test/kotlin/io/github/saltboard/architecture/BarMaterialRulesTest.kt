@@ -65,12 +65,41 @@ class BarMaterialRulesTest {
         assertTrue(hasBarOfItsOwn("bottomBar = { if (shown) BottomAppBar { } },"))
         assertTrue(hasBarOfItsOwn("bottomBar = bar,"))
         assertTrue(hasBarOfItsOwn("bottomBar = { $BAND { } }\nbottomBar = { Surface { } }"))
+        assertTrue(hasBarOfItsOwn("bottomBar = { $BAND { }\n Surface { } },"))
+        assertTrue(hasBarOfItsOwn("bottomBar = { if (a) $BAND { } else Surface { } },"))
+        assertTrue(hasBarOfItsOwn("bottomBar = { if (a) { $BAND { }\n Surface { } } },"))
         assertFalse(hasBarOfItsOwn("bottomBar = { $BAND { Share() } },"))
-        assertFalse(hasBarOfItsOwn("bottomBar = {\n  if (a != null) {\n    $BAND {"))
+        assertFalse(hasBarOfItsOwn("bottomBar = { if (a) $BAND { Share() } },"))
+        assertFalse(hasBarOfItsOwn("bottomBar = {\n  if (a != null) {\n    $BAND { }\n  }\n},"))
     }
 
     private fun hasBarOfItsOwn(text: String): Boolean =
-        SLOT.findAll(text).count() != SHARED_SLOT.findAll(text).count()
+        SLOT.findAll(text).any { !isSharedBand(text.substring(it.range.last + 1)) }
+
+    /** Whether the slot at the start of [text] holds only the shared band, maybe after an `if`. */
+    private fun isSharedBand(text: String): Boolean {
+        val slot = block(text)?.first?.trim() ?: return false
+        val shown = slot.replaceFirst(CONDITION, "")
+        val bar = if (shown.startsWith("{")) onlyBlock(shown)?.trim().orEmpty() else shown
+        return bar.startsWith(BAND) && onlyBlock(bar.removePrefix(BAND)) != null
+    }
+
+    /** The inside of the `{ }` that [text] consists of; null when it is anything else. */
+    private fun onlyBlock(text: String): String? =
+        block(text)?.takeIf { (_, rest) -> rest.isBlank() }?.first
+
+    /** The inside of the `{ }` that [text] starts with, and what follows it; null without one. */
+    private fun block(text: String): Pair<String, String>? {
+        val start = text.trimStart()
+        if (!start.startsWith("{")) return null
+        var depth = 0
+        val end = start.indexOfFirst { char ->
+            if (char == '{') depth++
+            if (char == '}') depth--
+            depth == 0
+        }
+        return if (end < 0) null else start.substring(1, end) to start.substring(end + 1)
+    }
 
     private fun drawsMaterial(text: String): Boolean = text.lines().any { raw ->
         val line = raw.trim()
@@ -88,10 +117,9 @@ class BarMaterialRulesTest {
         val BACKGROUND = Regex("""fun TranslucentBackground\(([^)]*)\)""")
         const val BAND = "TranslucentBottomBarContainer"
 
-        /** The slot of a Scaffold, and the slot with the shared band first, maybe after an `if`. */
+        /** The slot of a Scaffold, and a condition at its start. */
         val SLOT = Regex("""\bbottomBar\s*=(?!=)""")
-        val SHARED_SLOT =
-            Regex("""\bbottomBar\s*=\s*\{\s*(if \([^)]*\)\s*\{?\s*)?$BAND\s*\{""")
+        val CONDITION = Regex("""^if \([^)]*\)\s*""")
         val PARAMETER = Regex("""(\w+)\s*:""")
     }
 }
