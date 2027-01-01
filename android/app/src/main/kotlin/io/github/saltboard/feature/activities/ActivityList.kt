@@ -3,7 +3,6 @@
 
 package io.github.saltboard.feature.activities
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -57,6 +58,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.ClearOfBars
+import io.github.saltboard.core.ui.translucent.StuckUnderTopBar
+import io.github.saltboard.core.ui.translucent.liftedOntoBar
 import io.github.saltboard.core.ui.unbroken
 import io.github.saltboard.data.model.ActivityListItem
 import io.github.saltboard.data.model.ActivityType
@@ -72,7 +75,9 @@ internal class ListActions(
 
 /**
  * The activities of [state], newest first: the totals of the whole list, then each month with its
- * own under a header that stays while its rows scroll by, and the end of the beach.
+ * own under a header that stays while its rows scroll by, and the end of the beach. With
+ * translucent bars the header is a part of the top bar while it stays, together with what is
+ * between the two, [above] px high.
  */
 @Composable
 internal fun ActivityList(
@@ -80,6 +85,7 @@ internal fun ActivityList(
     listState: LazyListState,
     padding: PaddingValues,
     actions: ListActions,
+    above: () -> Int,
 ) {
     // Short list: the end item grows to the bottom of the viewport, so the beach reaches the bottom
     // edge instead of stopping mid-screen.
@@ -95,11 +101,15 @@ internal fun ActivityList(
             )
         }
     }
+    val density = LocalDensity.current
+    val stuck = remember(listState, density) {
+        derivedStateOf { stuckMonths(listState.monthHeaders(), listState.top(), above(), density) }
+    }
+    StuckUnderTopBar(remember(stuck) { derivedStateOf { stuck.value.zone } })
     // Scrolling up, a focused row must not end under the header of its month, which stays on top.
     ClearOfBars(
         stuck = {
-            listState.layoutInfo.visibleItemsInfo.filter { it.contentType == MONTH_HEADER }
-                .maxOfOrNull { it.size } ?: 0
+            listState.monthHeaders().maxOfOrNull { it.size } ?: 0
         },
     ) {
         LazyColumn(
@@ -108,7 +118,9 @@ internal fun ActivityList(
             contentPadding = padding,
         ) {
             item(key = "summary", contentType = "summary") { Summary(state.facets?.summary) }
-            state.sections.forEach { month(it, state.facets?.months?.get(it.month), actions) }
+            state.sections.forEach { section ->
+                month(section, state.facets?.months?.get(section.month), actions) { stuck.value }
+            }
             if (state.isLoadingMore) {
                 item(key = "loading-more", contentType = "footer") { LoadingMore() }
             }
@@ -128,17 +140,35 @@ internal fun ActivityList(
     }
 }
 
+/** The headers that the list shows, from the top. */
+private fun LazyListState.monthHeaders(): List<HeaderPlace> = layoutInfo.visibleItemsInfo
+    .filter { it.contentType == MONTH_HEADER }
+    .sortedBy { it.index }
+    .map { HeaderPlace(it.index, it.key, it.offset, it.size) }
+
+private fun LazyListState.top() = ListTop(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+
 /**
- * The header and the rows of one month. The keys stay the same when a page, a newer activity or a
- * join comes, so the list keeps its place.
+ * The header and the rows of one month; [stuck] is read while the header is drawn. The keys stay
+ * the same when a page, a newer activity or a join comes, so the list keeps its place.
  */
 private fun LazyListScope.month(
     section: MonthSection,
     totals: ActivityTotals?,
     actions: ListActions,
+    stuck: () -> StuckMonths,
 ) {
-    stickyHeader(key = section.key, contentType = MONTH_HEADER) { _ ->
-        MonthHeader(section.month, totals)
+    val key = section.key
+    stickyHeader(key = key, contentType = MONTH_HEADER) { _ ->
+        MonthHeader(
+            section.month,
+            totals,
+            Modifier.liftedOntoBar(
+                solid = MaterialTheme.colorScheme.surface,
+                pushedOut = { stuck().pushedOut(key) },
+                lifted = { stuck().isLifted(key) },
+            ),
+        )
     }
     val rows = section.rows
     itemsIndexed(
@@ -236,7 +266,11 @@ internal fun monthLabel(month: YearMonth): String =
 
 /** "December 2026" with "13 activities, 13h 21m": the recorded activities, joined or not. */
 @Composable
-internal fun MonthHeader(month: YearMonth?, totals: ActivityTotals?) {
+internal fun MonthHeader(
+    month: YearMonth?,
+    totals: ActivityTotals?,
+    modifier: Modifier = Modifier,
+) {
     val title = month?.let(::monthLabel).orEmpty()
     val count = totals?.let {
         pluralStringResource(
@@ -261,8 +295,9 @@ internal fun MonthHeader(month: YearMonth?, totals: ActivityTotals?) {
                 )
             }
         },
-        modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface)
+        modifier = modifier
+            // A tap on it stays off the row that lies under it.
+            .pointerInput(Unit) {}
             .padding(horizontal = SaltboardSpacing.gutter, vertical = SaltboardSpacing.xs)
             .clearAndSetSemantics {
                 heading()

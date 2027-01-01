@@ -4,8 +4,10 @@
 package io.github.saltboard.core.ui.components
 
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import io.github.saltboard.core.ui.haptics.choosing
 
 /**
@@ -14,6 +16,7 @@ import io.github.saltboard.core.ui.haptics.choosing
  *
  * @param canUndo a tap on the [selected] chip takes the choice back; without it, it changes
  *   nothing.
+ * @param container the fill while it is not [selected]; unspecified: none.
  */
 @Composable
 fun ChoiceChip(
@@ -24,6 +27,7 @@ fun ChoiceChip(
     canUndo: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
+    container: Color = Color.Unspecified,
 ) = FilterChip(
     selected = selected,
     onClick = choosing(changes = canUndo || !selected, onClick),
@@ -31,4 +35,5 @@ fun ChoiceChip(
     modifier = modifier,
     leadingIcon = leadingIcon,
     trailingIcon = trailingIcon,
+    colors = FilterChipDefaults.filterChipColors(containerColor = container),
 )

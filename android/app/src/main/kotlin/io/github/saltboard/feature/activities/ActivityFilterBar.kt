@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -64,6 +65,7 @@ import io.github.saltboard.core.ui.theme.activityTypeIcon
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SidewaysScroll
+import io.github.saltboard.core.ui.translucent.chipColorOnBar
 import java.time.YearMonth
 
 /*
@@ -191,6 +193,7 @@ private fun SportChip(
                 ChipIcon(it.icon(), if (selected) LocalContentColor.current else accent)
             }
         },
+        container = chipColorOnBar(),
     )
 }
 
@@ -249,6 +252,7 @@ private fun SheetChip(
     },
     leadingIcon = icon?.let { { ChipIcon(it) } },
     trailingIcon = { ChipIcon(Icons.Filled.ArrowDropDown) },
+    colors = FilterChipDefaults.filterChipColors(containerColor = chipColorOnBar()),
 )
 
 @Composable
@@ -256,6 +260,7 @@ private fun ClearChip(onClick: () -> Unit) = AssistChip(
     onClick = choosing(action = onClick),
     label = { Text(stringResource(R.string.act_filter_clear_all)) },
     leadingIcon = { ChipIcon(Icons.Filled.Close) },
+    colors = AssistChipDefaults.assistChipColors(containerColor = chipColorOnBar()),
 )
 
 @Composable

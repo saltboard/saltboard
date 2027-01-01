@@ -6,19 +6,27 @@ package io.github.saltboard.feature.joined
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.session.PAGE_PART_TAG
+import io.github.saltboard.core.ui.theme.SaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardSizes
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.repository.JoinedSession
@@ -27,6 +35,7 @@ import io.github.saltboard.feature.joined.JoinedTestSessions.first
 import io.github.saltboard.feature.joined.JoinedTestSessions.listed
 import io.github.saltboard.feature.joined.JoinedTestSessions.second
 import io.github.saltboard.testing.LocaleRule
+import io.github.saltboard.testing.wholeBounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -75,6 +84,7 @@ class JoinedScreenRenderTest {
         second: SessionLoad = JoinedTestSessions.second,
         fontScale: Float = 1f,
         offline: Boolean = false,
+        look: SaltboardLook = SaltboardLook.TranslucentBars,
     ) {
         val sessions = listOf(
             JoinedSession(first, listed(first.activity), 1L),
@@ -84,7 +94,7 @@ class JoinedScreenRenderTest {
         compose.setContent {
             val density = Density(LocalDensity.current.density, fontScale)
             CompositionLocalProvider(LocalDensity provides density) {
-                SaltboardTheme(dynamicColor = false) {
+                SaltboardTheme(dynamicColor = false, look = look) {
                     JoinedScreenContent(
                         state,
                         JoinedActions(
@@ -156,6 +166,37 @@ class JoinedScreenRenderTest {
         assertEquals("Map with the track of part 2", read("Map with"))
         compose.onNodeWithText("Details of part 2").performScrollTo().performClick()
         assertEquals(listOf("open 2"), taps)
+    }
+
+    @Test
+    fun theStuckPartsHaveRoomInTheTranslucentBar() = checkRoom(SaltboardLook.TranslucentBars)
+
+    @Test
+    fun theStuckPartsHaveRoomUnderTheStandardBar() = checkRoom(SaltboardLook.Expressive)
+
+    /** As far from the cards as these from each other, and 8 dp from the top bar while stuck. */
+    private fun checkRoom(look: SaltboardLook) {
+        show(look = look)
+        val part = hasText("Part 2") and hasClickAction()
+        fun button() = compose.onAllNodes(part).onFirst().fetchSemanticsNode().wholeBounds
+        fun pagePart(key: String) = compose.onNodeWithTag(PAGE_PART_TAG + key, true)
+            .fetchSemanticsNode().wholeBounds
+
+        val rest = button()
+        val gap = SaltboardSpacing.cardGap.value
+        assertEquals("above", gap, rest.top - pagePart("numbers").bottom, 1f)
+        assertEquals("below", gap, pagePart("map").top - rest.bottom, 1f)
+        assertEquals("touch target", SaltboardSizes.minTouchTarget.value, rest.height, 1f)
+
+        val room = SaltboardSpacing.xs.value
+        assertEquals("the strip", rest.height + 2 * room, pagePart("chips").height, 1f)
+        val source = hasText("Data from Garmin", substring = true) and hasClickAction()
+        val barBottom = compose.onNode(source).fetchSemanticsNode().wholeBounds.top -
+            SaltboardSpacing.xxs.value
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, rest.top) }
+        compose.waitForIdle()
+        assertEquals("stuck", barBottom + room, button().top, 1f)
     }
 
     @Test

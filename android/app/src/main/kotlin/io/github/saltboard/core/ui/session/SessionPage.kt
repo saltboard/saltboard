@@ -4,7 +4,6 @@
 package io.github.saltboard.core.ui.session
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +31,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -48,6 +49,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -61,7 +63,10 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.ClearOfBars
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.StuckUnderTopBar
+import io.github.saltboard.core.ui.translucent.StuckZone
 import io.github.saltboard.core.ui.translucent.TranslucentBottomBarContainer
+import io.github.saltboard.core.ui.translucent.liftedOntoBar
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import kotlin.math.roundToInt
@@ -183,12 +188,18 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
     ColumnScope by column {
     /**
      * Keeps [content] in sight: it scrolls with the page until it reaches the top bar and stays
-     * there, over the cards that scroll under it. It is as wide as the page with its gutters, which
-     * [content] keeps free itself. There is one of it, so TalkBack reads it once. The scroll
-     * position is read while it is placed, never while it is composed or measured.
+     * there, over the cards that scroll under it; with translucent bars it is a part of the top bar
+     * then ([liftedOntoBar]), else it has the colour of the page. It is as wide as the page with
+     * its gutters, which [content] keeps free itself. There is one of it, so TalkBack reads it
+     * once. The scroll position is read while it is placed and drawn, never while it is composed or
+     * measured.
+     *
+     * @param room the space above and below [content] in the strip, for what would touch the top
+     *   bar without it. It lies in the gaps to the cards around, which stay as wide as they are:
+     *   at most [SaltboardSpacing.cardGap].
      */
     @Composable
-    fun Sticky(content: @Composable () -> Unit) {
+    fun Sticky(room: Dp = 0.dp, content: @Composable () -> Unit) {
         val scroll = page.scroll
         val place = page
         DisposableEffect(page) {
@@ -199,9 +210,19 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
         }
         val density = LocalDensity.current
         val chrome = with(density) { LocalTranslucentChrome.current.top.roundToPx() }
+        StuckUnderTopBar(
+            remember(page, chrome, density) {
+                derivedStateOf {
+                    StuckZone(
+                        height = page.height,
+                        progress = StuckZone.progress(scroll.value + chrome - page.home, density),
+                    )
+                }
+            },
+        )
         Box(
             Modifier
-                .overGutters()
+                .overGaps(room)
                 .onFocusChanged { page.hasFocus = it.hasFocus }
                 .onSizeChanged { page.height = it.height }
                 .zIndex(1f)
@@ -217,18 +238,22 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
                     .offset {
                         IntOffset(0, (scroll.value + chrome - place.home).coerceAtLeast(0))
                     }
-                    .background(MaterialTheme.colorScheme.background),
+                    .liftedOntoBar(solid = MaterialTheme.colorScheme.background)
+                    // A tap beside the chips stays off the card that lies under them.
+                    .pointerInput(Unit) {}
+                    .padding(vertical = room),
             ) { content() }
         }
     }
 }
 
-/** Takes the gutters of the page at both sides, too. */
-private fun Modifier.overGutters(): Modifier = layout { measurable, constraints ->
+/** Takes the gutters of the page at both sides, too, and [room] of the gaps above and below. */
+private fun Modifier.overGaps(room: Dp): Modifier = layout { measurable, constraints ->
     val gutter = SaltboardSpacing.gutter.roundToPx()
     val width = constraints.maxWidth + 2 * gutter
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-gutter, 0) }
+    val above = room.roundToPx()
+    layout(constraints.maxWidth, placeable.height - 2 * above) { placeable.place(-gutter, -above) }
 }
 
 /**

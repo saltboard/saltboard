@@ -184,7 +184,8 @@ private fun SessionPageScope.JoinedCards(ui: JoinedUi, actions: JoinedActions) {
     // A part that was deleted meanwhile falls back to the whole.
     val selected = chosen?.takeIf { it in ui.parts.indices }
     JoinedHero(ui, selected, Modifier.pagePart("numbers"))
-    Sticky {
+    // The buttons fill their height, so they would touch the top bar.
+    Sticky(room = SaltboardSpacing.xs) {
         Box(Modifier.padding(horizontal = SaltboardSpacing.gutter)) {
             ConnectedChoiceRow(
                 options = listOf<Int?>(null) + ui.parts.indices,
