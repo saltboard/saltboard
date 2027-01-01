@@ -62,9 +62,7 @@ internal data class SetAside(
     fun isOver(now: Long): Boolean = now - since !in -CLOCK_CORRECTION until LIMIT
 
     override fun toString(): String = "SetAside(***)"
-
-    private companion object {
-        val LIMIT = TimeUnit.DAYS.toMillis(SetAsideSessions.DAYS.toLong())
-        val CLOCK_CORRECTION = TimeUnit.DAYS.toMillis(1)
-    }
 }
+
+private val LIMIT = TimeUnit.DAYS.toMillis(SetAsideSessions.DAYS.toLong())
+private val CLOCK_CORRECTION = TimeUnit.DAYS.toMillis(1)
