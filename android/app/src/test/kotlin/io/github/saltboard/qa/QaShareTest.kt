@@ -235,6 +235,10 @@ class QaShareTest {
             assertTrue(failure(screen, "share_parts=1.3", three).contains("a set of its own"))
         }
         assertEquals(
+            3,
+            parse("settings-replace-key", "share_parts=3", three).cases().single().share?.parts,
+        )
+        assertEquals(
             2,
             parse("joined-session", "share_parts=2", three).cases().single().share?.parts,
         )

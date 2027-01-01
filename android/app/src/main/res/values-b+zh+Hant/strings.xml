@@ -64,6 +64,7 @@
     <string name="settings_replace_key_title">要更換 API 金鑰嗎？</string>
     <string name="settings_replace_key_text">請先準備好新金鑰。這會從這部手機上刪除目前金鑰和所有已儲存的資料，然後開啟登入頁。應用程式語言會恢復為「自動」，你為分享的圖片所做的選擇會被清除，個人檔案相片會關閉。你的活動仍保留在 Garmin Connect 中。</string>
     <string name="settings_replace_key_joined">如果你在 %1$s 天內登入同一個 Garmin 帳號，已合併的活動會恢復。</string>
+    <string name="settings_replace_key_joined_deleted">合併活動的記錄也會從這部手機上刪除。</string>
     <string name="settings_profile_picture">顯示我的 Garmin 個人檔案相片</string>
     <string name="settings_profile_picture_hint">從 Garmin 指定的伺服器（目前是 Amazon）載入相片，該伺服器能看到你的 IP 位址和相片的位址。</string>
     <string name="settings_section_appearance">外觀</string>

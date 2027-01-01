@@ -40,8 +40,23 @@ interface SetAsideSessions {
     /** Deletes them for good. Throws when that fails. */
     suspend fun removeSetAside()
 
+    /** What a change of the key does to the sessions that are joined now. Never asks Garmin. */
+    val onKeyChange: Flow<KeyChangeEffect>
+
     companion object {
         /** How long they wait. */
         const val DAYS = 30
     }
+}
+
+/** What happens to the joined sessions when the key changes (ADR 0026). */
+enum class KeyChangeEffect {
+    /** Nothing is joined. */
+    NoneJoined,
+
+    /** They wait for the same account. */
+    Wait,
+
+    /** They are deleted, as nobody could tell later whose they are. */
+    Deleted,
 }

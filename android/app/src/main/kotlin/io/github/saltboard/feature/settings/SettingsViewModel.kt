@@ -13,7 +13,9 @@ import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.data.repository.ProfilePicture
+import io.github.saltboard.data.repository.SetAsideSessions
 import io.github.saltboard.data.reset.AppReset
 import io.github.saltboard.data.reset.ResetMessagePlace
 import io.github.saltboard.data.reset.ResetOutcome
@@ -66,6 +68,8 @@ class SettingsViewModel(
     private val developerOptions: DeveloperOptions? = null,
     /** The own Garmin profile picture; null: its switch does nothing (tests). */
     private val profilePicture: ProfilePicture? = null,
+    /** The joined sessions, which outlive a change of the key; null: none are joined (tests). */
+    joined: SetAsideSessions? = null,
 ) : ViewModel() {
     private val versionTaps = VersionTaps()
 
@@ -108,6 +112,14 @@ class SettingsViewModel(
         SharingStarted.WhileSubscribed(5_000),
         SettingsUiState(unitSystem = preferences.defaultUnitSystem()),
     )
+
+    /** What "Replace key" does to the joined sessions; its question says so. */
+    val onKeyChange: StateFlow<KeyChangeEffect> =
+        (joined?.onKeyChange ?: flowOf(KeyChangeEffect.NoneJoined)).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            KeyChangeEffect.NoneJoined,
+        )
 
     /**
      * Counts a tap on the version; the 7th turns the developer options on (#224). Settings shows
@@ -197,7 +209,7 @@ class SettingsViewModel(
         viewModelScope.launch { session.signOut() }
     }
 
-    /** "Replace key": the same, but joined sessions wait for the same account. */
+    /** "Replace key": the same, but joined sessions wait for the same account ([onKeyChange]). */
     fun replaceKey() {
         viewModelScope.launch { session.signOut(SessionEnd.KeyChange) }
     }

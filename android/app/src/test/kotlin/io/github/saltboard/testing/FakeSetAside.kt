@@ -3,6 +3,7 @@
 
 package io.github.saltboard.testing
 
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.data.repository.SetAsideSessions
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeSetAside(waits: Boolean = false, private val failing: Boolean = false) :
     SetAsideSessions {
     override val isSetAside = MutableStateFlow(waits)
+    override val onKeyChange = MutableStateFlow(KeyChangeEffect.NoneJoined)
 
     override suspend fun removeSetAside() {
         if (failing) throw IOException("synthetic")

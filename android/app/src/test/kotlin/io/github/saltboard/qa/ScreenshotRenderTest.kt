@@ -164,8 +164,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
     }
 
     /**
-     * `share_parts` on a screen of the app: the newest sessions of the data set, joined before. On
-     * Login the key was changed since then, so they are set aside.
+     * `share_parts` on a screen of the app: the newest sessions of the data set, joined before. The
+     * question of "Replace key" knows their account; on Login the key was changed since then, so
+     * they are set aside.
      */
     private fun joinSessions(
         share: QaShare,
@@ -177,10 +178,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val ids = account.activities.take(share.parts).map { it.id }.reversed()
         runBlocking {
             container.outings.edit { it.join(ids) }
-            if (request.screen.kind == QaScreen.Kind.Login) {
+            val kind = request.screen.kind
+            if (kind == QaScreen.Kind.Login || kind == QaScreen.Kind.SettingsReplaceKey) {
                 container.outings.accountReport()(AccountNumber(1))
-                container.outings.setAside()
             }
+            if (kind == QaScreen.Kind.Login) container.outings.setAside()
         }
     }
 

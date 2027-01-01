@@ -7,6 +7,7 @@ import io.github.saltboard.data.auth.AccountNumber
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.OutingsNotice
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.testing.FakeAccountCodes
 import io.github.saltboard.testing.FakeClock
 import java.io.File
@@ -258,6 +259,27 @@ class OutingSetAsideTest {
                 """"aside":{"account":"$code","since":$START,$groups}}""",
             file.readText(),
         )
+    }
+
+    /** What the question of "Replace key" says is what [OutingStore.setAside] then does. */
+    @Test
+    fun theEffectOfAKeyChangeIsKnownBeforeIt() = runTest {
+        val store = store()
+        suspend fun effect() = store.onKeyChange.first()
+        assertEquals(KeyChangeEffect.NoneJoined, effect())
+        store.edit { it.join(listOf(11, 12)) }
+        assertEquals("no list has named the account", KeyChangeEffect.Deleted, effect())
+        store.list(OWN)
+        assertEquals(KeyChangeEffect.Wait, effect())
+        codes.lose()
+        assertEquals("the code says nothing now", KeyChangeEffect.Deleted, effect())
+        store.list(OWN)
+        assertEquals("a new code", KeyChangeEffect.Wait, effect())
+
+        store.setAside()
+        assertEquals("those that wait go on waiting", KeyChangeEffect.Wait, effect())
+        store.edit { it.join(listOf(21, 22)) }
+        assertEquals("these have no account", KeyChangeEffect.Deleted, effect())
     }
 
     @Test

@@ -150,8 +150,8 @@ app", unless the hint already names what opens ("Opens GitHub").
   the same size; until it is there, or without one, the glyph stays, without an error. Off deletes it. Signing out turns it off.
 - **Replace key** removes the same as Log out but the joined sessions, then opens Login. It has a question of its own,
   "Replace your API key?", which names what a person would miss: the key, the saved data, the app language, the choices for
-  shared images and the profile picture. It also says that the joined sessions come back with the same account within 30
-  days (ADR 0026). The table below has every other item.
+  shared images and the profile picture. With joined sessions it also says that they come back with the same account within
+  30 days, or, when the app does not know their account, that they go too (ADR 0026). The table below has every other item.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). Then, in every language, the AI note

@@ -98,8 +98,10 @@
     <!-- Names what a person would miss after a new key (docs/product.md "Settings" has every item); "Automatic" is the app language's first choice. -->
     <string name="settings_replace_key_title">Replace your API key?</string>
     <string name="settings_replace_key_text">Have your new key ready. This removes the current key and all saved data from this phone, then opens sign-in. The app language returns to Automatic, your choices for shared images are forgotten and your profile picture is turned off. Your activities stay in Garmin Connect.</string>
-    <!-- The last sentence of the same question; %1$s = 30 -->
+    <!-- The last sentence of the same question, only with joined sessions; %1$s = 30 -->
     <string name="settings_replace_key_joined">Your joined sessions come back when you sign in to the same Garmin account within %1$s days.</string>
+    <!-- In its place when the app cannot tell later whose joined sessions they are -->
+    <string name="settings_replace_key_joined_deleted">Your joined sessions are removed from this phone too.</string>
     <!-- Settings → API key: a switch, off by default (docs/adr/0022). "the address of the picture" is
          its web address. The hint is one sentence and names Amazon and the IP address. -->
     <string name="settings_profile_picture">Show my Garmin profile picture</string>

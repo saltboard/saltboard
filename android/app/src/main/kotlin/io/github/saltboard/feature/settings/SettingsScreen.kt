@@ -83,10 +83,12 @@ fun SettingsScreen(
                 it.updates,
                 it.developerOptions,
                 it.profilePicture,
+                it.outings,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val resetOutcome by viewModel.resetOutcome.collectAsStateWithLifecycle()
+    val onKeyChange by viewModel.onKeyChange.collectAsStateWithLifecycle()
     // Saved, so an open question outlives a rotation.
     var question by rememberSaveable { mutableStateOf<SettingsQuestion?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -207,6 +209,7 @@ fun SettingsScreen(
         SettingsQuestionDialog(
             asked,
             weightHidden = !state.showWeight,
+            joined = onKeyChange,
             onConfirm = {
                 question = null
                 when (asked) {

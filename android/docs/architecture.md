@@ -353,6 +353,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   - *The code* of the account comes from `AccountCodes` (HMAC-SHA256 in the Android Keystore). While sessions wait, no new
     key is made, as its codes would match nobody. Joins without a code get it from the saved lists
     (`prepareSetAside`) before the fence is entered: reading the cache takes the fence's lock.
+  - *The question* of "Replace key" follows `onKeyChange`, which learns a missing code in the same way: the sessions come
+    back, they go, or there are none to name.
   - *The flow* `outings` has only the sessions in use; Login follows `isSetAside`. `MainActivity.onStart` deletes sessions
     that have waited for more than 30 days.
 - **Reset to defaults** (`data/reset/AppReset`; what goes and what stays: `docs/product.md` §3 Settings). Two lists of

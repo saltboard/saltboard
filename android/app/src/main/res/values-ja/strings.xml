@@ -64,6 +64,7 @@
     <string name="settings_replace_key_title">API キーを置き換えますか？</string>
     <string name="settings_replace_key_text">新しいキーを用意してください。このスマートフォンから現在のキーと保存済みのデータがすべて削除され、サインイン画面が開きます。アプリの言語は「自動」に戻り、共有する画像で選んだ内容は消去され、プロフィール写真はオフになります。アクティビティは Garmin Connect に残ります。</string>
     <string name="settings_replace_key_joined">%1$s 日以内に同じ Garmin アカウントでサインインすると、結合したセッションが元に戻ります。</string>
+    <string name="settings_replace_key_joined_deleted">結合したセッションの記録も、このスマートフォンから削除されます。</string>
     <string name="settings_profile_picture">Garmin のプロフィール写真を表示</string>
     <string name="settings_profile_picture_hint">写真は Garmin が指定するサーバー（現在は Amazon）から読み込まれ、そのサーバーには IP アドレスと写真のアドレスが伝わります。</string>
     <string name="settings_section_appearance">外観</string>

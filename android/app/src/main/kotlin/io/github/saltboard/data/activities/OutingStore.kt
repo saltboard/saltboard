@@ -15,6 +15,7 @@ import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.OutingsChange
 import io.github.saltboard.data.model.OutingsNotice
 import io.github.saltboard.data.repository.AccountReport
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.data.repository.OutingRepository
 import io.github.saltboard.data.repository.SetAsideSessions
 import java.io.File
@@ -72,6 +73,14 @@ class OutingStore(
         .distinctUntilChanged()
         .flowOn(io)
 
+    override val onKeyChange: Flow<KeyChangeEffect> = revision
+        .map {
+            learnAccount()
+            effectOfKeyChange()
+        }
+        .distinctUntilChanged()
+        .flowOn(io)
+
     /** The account whose code the sessions in use have, so that only its first list asks for it. */
     @Volatile
     private var confirmed: AccountNumber? = null
@@ -126,10 +135,28 @@ class OutingStore(
         confirmed = account.takeUnless { settled.isEmpty }
     }
 
-    /** Joins from before their account was stored get its code from the saved lists. */
-    override suspend fun prepareSetAside() {
+    override suspend fun prepareSetAside() = learnAccount()
+
+    /** Joins without the code of their account get it from the saved lists. */
+    private suspend fun learnAccount() {
+        if (isAccountKnown()) return
         confirmed = null
-        val _ = suspendRunCatching { if (!isAccountKnown()) reread(::isAccountKnown) }
+        val _ = suspendRunCatching { reread(::isAccountKnown) }
+    }
+
+    /** What [setAside] would do now. */
+    private suspend fun effectOfKeyChange(): KeyChangeEffect {
+        val stored = withContext(io) { read() }
+        return when {
+            stored.isEmpty -> KeyChangeEffect.NoneJoined
+
+            // Joins beside others that still wait have no confirmed account.
+            !stored.outings.isEmpty && stored.aside != null -> KeyChangeEffect.Deleted
+
+            isAccountKnown() -> KeyChangeEffect.Wait
+
+            else -> KeyChangeEffect.Deleted
+        }
     }
 
     /** Whether [setAside] has all it needs; also when there is nothing to set aside. */

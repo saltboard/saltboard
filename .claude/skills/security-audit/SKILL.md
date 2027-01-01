@@ -182,7 +182,8 @@ Run the greps, then **read** every hit in context — a grep hit is a lead, not 
 - Caches: health data only under `filesDir`/`cacheDir`; everything wiped on sign-out (`clearCache()`,
   `garmin-cache/` recursive delete), including third-party caches (MapLibre ambient/tile cache).
 - Sign-out: key, token, caches, in-memory state, scheduled work cancelled; optionally the Keystore entry
-  deleted (`KeyStore.deleteEntry`).
+  deleted (`KeyStore.deleteEntry`). The one exception (ADR 0026): a rejected key and "Replace key" set the joined
+  sessions aside; "Log out" deletes them and the key of the account's code too.
 - "Reset to defaults" (`data/reset/AppReset`, its lists in `AppContainer`): everything but the key, the token, the joined
   sessions and the required-update file goes, behind the `SessionFence`; a new store or key is named as reset or kept in
   `ResetStoresTest`.

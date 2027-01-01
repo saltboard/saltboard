@@ -72,6 +72,7 @@
     <string name="settings_replace_key_title">Remplacer votre clé API ?</string>
     <string name="settings_replace_key_text">Préparez votre nouvelle clé. La clé actuelle et toutes les données enregistrées seront supprimées de ce téléphone, puis l’écran de connexion s’ouvrira. La langue de l’application reviendra à Automatique, vos choix pour les images partagées seront oubliés et votre photo de profil sera désactivée. Vos activités restent dans Garmin Connect.</string>
     <string name="settings_replace_key_joined">Vos séances réunies reviendront si vous vous connectez au même compte Garmin dans les %1$s jours.</string>
+    <string name="settings_replace_key_joined_deleted">Vos séances réunies seront aussi supprimées de ce téléphone.</string>
     <string name="settings_profile_picture">Afficher ma photo de profil Garmin</string>
     <string name="settings_profile_picture_hint">Charge la photo depuis le serveur indiqué par Garmin (actuellement celui d’Amazon), qui voit votre adresse IP et l’adresse de la photo.</string>
     <string name="settings_section_appearance">Apparence</string>

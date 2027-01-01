@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.data.repository.SetAsideSessions
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.shippedLanguages
@@ -80,6 +81,7 @@ class SettingsQuestionTest(language: String) {
                 SettingsQuestionDialog(
                     question,
                     weightHidden = true,
+                    joined = KeyChangeEffect.Wait,
                     onConfirm = { done += "$question" },
                     onDismiss = { done += "cancel" },
                 )
@@ -111,6 +113,7 @@ class SettingsQuestionTest(language: String) {
                 SettingsQuestionDialog(
                     SettingsQuestion.Reset,
                     weightHidden = false,
+                    joined = KeyChangeEffect.Wait,
                     onConfirm = {},
                     onDismiss = {},
                 )
@@ -118,6 +121,35 @@ class SettingsQuestionTest(language: String) {
         }
         compose.onNodeWithText(text(R.string.settings_reset_text)).assertExists()
         compose.onNodeWithText(text(R.string.settings_reset_weight)).assertDoesNotExist()
+    }
+
+    /** It promises that they come back only when they do, and says nothing when none are joined. */
+    @Test
+    fun replacingTheKeySaysWhatHappensToTheJoinedSessions() {
+        var joined by mutableStateOf(KeyChangeEffect.NoneJoined)
+        compose.setContent {
+            SaltboardTheme(dynamicColor = false) {
+                SettingsQuestionDialog(
+                    SettingsQuestion.ReplaceKey,
+                    weightHidden = false,
+                    joined = joined,
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        val sentences = mapOf(
+            KeyChangeEffect.Wait to joinedComeBack(),
+            KeyChangeEffect.Deleted to text(R.string.settings_replace_key_joined_deleted),
+        )
+        for (effect in KeyChangeEffect.entries) {
+            joined = effect
+            compose.waitForIdle()
+            sentences.forEach { (of, sentence) ->
+                val node = compose.onNodeWithText(sentence)
+                if (of == effect) node.assertExists() else node.assertDoesNotExist()
+            }
+        }
     }
 
     /** What a person may not expect from a new key, in the words of the page it changes. */

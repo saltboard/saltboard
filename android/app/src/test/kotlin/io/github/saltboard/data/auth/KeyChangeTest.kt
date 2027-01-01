@@ -13,6 +13,7 @@ import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.repository.AccountReport
 import io.github.saltboard.data.repository.GarminRepository
+import io.github.saltboard.data.repository.KeyChangeEffect
 import io.github.saltboard.data.repository.rereadSavedActivities
 import io.github.saltboard.testing.FakeAccountCodes
 import io.github.saltboard.testing.FakeClock
@@ -203,6 +204,7 @@ class KeyChangeTest {
         list()
         file.writeText("""{"version":1,"joined":[[11,12]],"apart":[]}""")
         val before = requests.get()
+        assertEquals("before the question", KeyChangeEffect.Wait, store.onKeyChange.first())
         session.signOut(SessionEnd.KeyChange)
         assertEquals(before, requests.get())
         assertTrue(waits())
@@ -214,6 +216,7 @@ class KeyChangeTest {
     @Test
     fun withoutASavedListTheyGo() = test {
         join()
+        assertEquals(KeyChangeEffect.Deleted, store.onKeyChange.first())
         session.signOut(SessionEnd.KeyChange)
         assertEquals(0, requests.get())
         assertFalse(file.exists())

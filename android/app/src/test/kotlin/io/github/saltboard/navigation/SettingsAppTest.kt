@@ -18,8 +18,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.data.auth.AccountNumber
 import io.github.saltboard.data.auth.AuthState
+import io.github.saltboard.data.repository.SetAsideSessions
 import io.github.saltboard.feature.settings.SettingsQuestion
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
@@ -108,6 +110,9 @@ class SettingsAppTest {
             outings.accountReport()(AccountNumber(1))
         }
         ask(SettingsQuestion.ReplaceKey)
+        val days = Format.integer(SetAsideSessions.DAYS)
+        val comeBack = compose.activity.getString(R.string.settings_replace_key_joined, days)
+        compose.settleUntil(STEPS, comeBack) { compose.shows(comeBack) }
         answer(R.string.settings_replace_key)
         waitFor(R.string.login_joined_remove)
 
