@@ -98,11 +98,16 @@ data class QaShare(
         private val IMAGE_SETTINGS =
             setOf("surf_mode", "surf_art", "share_show_brand", "use_smooth_corners")
 
-        /** The screens other than Share that show the data set's sessions joined. */
+        /**
+         * The screens other than Share that show the data set's sessions joined; Login and the
+         * question of "Replace key" say that they wait for their account.
+         */
         private val JOINING = setOf(
             QaScreen.Kind.Today,
             QaScreen.Kind.Activities,
             QaScreen.Kind.JoinedSession,
+            QaScreen.Kind.Login,
+            QaScreen.Kind.SettingsReplaceKey,
         )
 
         /** Up to five parts: the fifth starts a second row under the strip. */

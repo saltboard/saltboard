@@ -52,4 +52,10 @@
     <string name="joined_part_details">Détails de la partie %1$s</string>
     <string name="joined_no_value">aucune valeur</string>
     <string name="joined_more">Plus d’options</string>
+    <string name="login_joined_note">Vos séances réunies sont toujours sur ce téléphone. Elles reviendront si vous vous connectez au même compte Garmin dans les %1$s jours.</string>
+    <string name="login_joined_remove">Supprimer les séances réunies</string>
+    <string name="login_joined_remove_title">Supprimer les séances réunies ?</string>
+    <string name="login_joined_remove_text">Il sera impossible de les récupérer. Vos activités restent dans Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Supprimer</string>
+    <string name="login_joined_removed">Séances réunies supprimées</string>
 </resources>

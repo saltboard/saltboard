@@ -57,4 +57,10 @@
     <string name="joined_part_details">Подробнее о части %1$s</string>
     <string name="joined_no_value">нет значения</string>
     <string name="joined_more">Другие действия</string>
+    <string name="login_joined_note">Сведения об объединённых сессиях всё ещё на этом телефоне. Объединённые сессии вернутся, если в течение %1$s дней войти в тот же аккаунт Garmin.</string>
+    <string name="login_joined_remove">Удалить объединённые сессии</string>
+    <string name="login_joined_remove_title">Удалить объединённые сессии?</string>
+    <string name="login_joined_remove_text">Вернуть их будет нельзя. Ваши активности останутся в Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Удалить</string>
+    <string name="login_joined_removed">Объединённые сессии удалены</string>
 </resources>

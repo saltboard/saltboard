@@ -148,7 +148,8 @@ Measured with the WCAG formula on the actual pixels behind the text (WCAG failur
   `#2E4A5C` / `#C9D9E2` (≥ 6.3:1 / ≥ 8.2:1).
 - **Sheet:** `surface`, `extraLargeIncreased` (32 dp) top corners, from about 52 % of the height: the title "Sign in
   with your Garmin Personal API key", the key field (paste, show/hide, shake + `Reject` haptic on error), "Sign in"
-  (loading indicator in the button), "Create a key" and the notes, including "Unofficial app · not affiliated with
+  (loading indicator in the button), "Create a key", after a change of the key the note on joined sessions
+  with "Remove joined sessions" (ADR 0026; only while some wait), and the notes, including "Unofficial app · not affiliated with
   Garmin." and, last, "Built with AI. AI can make mistakes." (#157; the README's "Built with AI" section says
   more).
 - **Dark:** dusk sky (`#06121F` → `#0B2A44` → `#3A3352`) with stars, a coral-red sun and deep-blue waves.
@@ -170,7 +171,7 @@ height on `defaultSpatialSpec()`, tagline fade on `defaultEffectsSpec()`.
 
 - One entrance: the sun rises 16 dp (`slowSpatialSpec`), the wave layers settle from +8 dp with a 40 ms stagger, the
   sheet slides up 24 dp and fades in. Nothing loops; "Remove animations" snaps.
-- The scene is decorative. Focus order: wordmark, tagline, sheet title, field, Sign in, Create a key, notes. Touch
+- The scene is decorative. Focus order: wordmark, tagline, sheet title, field, Sign in, Create a key, joined sessions, notes. Touch
   targets ≥ 48 dp. The window is `FLAG_SECURE` while Login is shown, and the clipboard is cleared after signing in
   when it still holds the key.
 

@@ -33,9 +33,12 @@ enum class SignOutReason { KeyRejected, }
  *
  * @param fence ends the session on sign-out, so a request, sync or download that started before it
  *   writes nothing afterwards.
- * @param wipers every store that holds the user's data on the device (`AppContainer` lists them).
+ * @param wipers every store that holds the user's data on the device (`AppContainer` lists them),
+ *   but for [ownWork].
  * @param afterKeyRemoved wipes that change the screen (the app language reset recreates the
  *   activity), run after the key is gone, so the screen that reappears is already Login.
+ * @param ownWork what the person made themselves: "Log out" deletes it, a change of the key sets it
+ *   aside ([SessionEnd]).
  */
 class SessionManager(
     private val credentials: CredentialStore,
@@ -44,6 +47,7 @@ class SessionManager(
     private val fence: SessionFence,
     private val wipers: List<LocalDataWiper>,
     private val afterKeyRemoved: List<LocalDataWiper> = emptyList(),
+    private val ownWork: OwnWork? = null,
 ) {
     val authState: StateFlow<AuthState> = credentials.hasApiKey
         .map { if (it) AuthState.SignedIn else AuthState.SignedOut }
@@ -75,19 +79,29 @@ class SessionManager(
      * Non-cancellable: wiping the key navigates to Login, which cancels the calling ViewModel's
      * scope; the data must already be gone by then (privacy). Wiper failures are ignored so the key
      * is always removed; a failing key removal is thrown.
+     *
+     * The [ownWork] goes with "Log out", also when that waited for a sign-out that set it aside.
      */
-    suspend fun signOut() = withContext(NonCancellable) {
-        fence.end {
+    suspend fun signOut(end: SessionEnd = SessionEnd.LogOut) = withContext(NonCancellable) {
+        if (end == SessionEnd.KeyChange) ownWork?.prepareSetAside()
+        fence.end { wipe(end) }
+    }
+
+    private suspend fun wipe(end: SessionEnd) {
+        try {
+            wipeAll(wipers + listOfNotNull(ownWork?.endingWith(end)))
+        } finally {
             try {
-                wipeAll(wipers)
+                tokens.signOut()
             } finally {
-                try {
-                    tokens.signOut()
-                } finally {
-                    wipeAll(afterKeyRemoved)
-                }
+                wipeAll(afterKeyRemoved)
             }
         }
+    }
+
+    private fun OwnWork.endingWith(end: SessionEnd): LocalDataWiper = when (end) {
+        SessionEnd.LogOut -> this
+        SessionEnd.KeyChange -> LocalDataWiper { setAside() }
     }
 
     private suspend fun wipeAll(list: List<LocalDataWiper>) {
@@ -102,22 +116,32 @@ class SessionManager(
 
     /**
      * Reports a data-layer error. One that needs a new login ([GarminException.requiresLogin])
-     * signs out (the same wipe as [signOut]) and tells Login why; others are ignored. Returns at
-     * once: the sign-out runs in the session's scope, so it outlives the screen or worker whose
+     * signs out ([SessionEnd.KeyChange]) and tells Login why; others are ignored. Returns at once:
+     * the sign-out runs in the session's scope, so it outlives the screen or worker whose
      * request failed.
      *
      * Deduplicated: parallel requests that fail together cause one sign-out. A report while no key
      * is stored is ignored (already signed out, e.g. a request still running during a sign-out), so
      * Login does not claim a rejected key after the user signed out on purpose.
+     *
+     * [session] is the fence's session in which the failed request began. An error of an earlier
+     * one says nothing about the key that is stored now and is ignored, and so is a missing key
+     * ([GarminException.NoApiKey]) once there is one.
      */
-    fun reportAuthFailure(error: GarminException) {
-        if (!error.requiresLogin) return
+    fun reportAuthFailure(error: GarminException, session: Long) {
+        if (!error.requiresLogin || session != fence.session()) return
         if (!authSignOutRunning.compareAndSet(false, true)) return
         authSignOut = scope.launch {
             try {
-                if (credentials.hasApiKey.first()) {
-                    _signOutReason.value = SignOutReason.KeyRejected
-                    signOut()
+                val storedSince = error is GarminException.NoApiKey && credentials.apiKey() != null
+                if (credentials.hasApiKey.first() && !storedSince) {
+                    withContext(NonCancellable) {
+                        ownWork?.prepareSetAside()
+                        fence.endIf(session) {
+                            _signOutReason.value = SignOutReason.KeyRejected
+                            wipe(SessionEnd.KeyChange)
+                        }
+                    }
                 }
             } finally {
                 authSignOutRunning.set(false)

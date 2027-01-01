@@ -13,6 +13,7 @@ import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.core.ui.AppLanguage
 import io.github.saltboard.core.ui.map.MapEngine
 import io.github.saltboard.data.auth.AccessToken
+import io.github.saltboard.data.auth.AccountCodes
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.prefs.AppPreferences
@@ -22,6 +23,7 @@ import io.github.saltboard.data.repository.ProfilePicture
 import io.github.saltboard.data.update.UpdateChecker
 import io.github.saltboard.data.update.UpdateHttp
 import io.github.saltboard.di.AppContainer
+import io.github.saltboard.testing.FakeAccountCodes
 import io.github.saltboard.testing.FakeAppLanguage
 import io.github.saltboard.testing.FakeUpdateStore
 import io.github.saltboard.testing.InMemoryCredentialStore
@@ -38,8 +40,9 @@ import kotlinx.coroutines.SupervisorJob
  * [applySettings]), the phone's language list by [systemLocale] (Automatic app language), the
  * update checks by ones that never reach the network, the map by its stand-in ([MapEngine.StandIn]:
  * MapLibre's native library does not run on the JVM, and no tiles are loaded), the time by [clock]
- * ([QaClock]), the own profile picture by a drawn one ([QaProfilePicture]), and the Share screen's
- * remembered choices by those of [share]. Everything else (caches, prefetch, FIT extras, session)
+ * ([QaClock]), the codes of accounts by ones without a Keystore ([FakeAccountCodes]), the own
+ * profile picture by a drawn one ([QaProfilePicture]), and the Share screen's remembered choices by
+ * those of [share]. Everything else (caches, prefetch, FIT extras, session)
  * is the app's own.
  */
 open class QaContainer(
@@ -70,6 +73,8 @@ open class QaContainer(
 
     override val tokenManager: TokenManager =
         TokenManager(credentials, { AccessToken("synthetic", Long.MAX_VALUE) }, clock = clock)
+
+    override val accountCodes: AccountCodes = FakeAccountCodes()
 
     override val mapEngine: MapEngine get() = MapEngine.StandIn
 

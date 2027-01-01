@@ -75,9 +75,11 @@
     <string name="settings_section_key">API-sleutel</string>
     <string name="settings_key_note">Personal API-sleutels verlopen na de periode die je bij het maken hebt gekozen (hoogstens een jaar). Maak een nieuwe voordat die van jou verloopt.</string>
     <string name="settings_replace_key">Sleutel vervangen</string>
-    <string name="settings_replace_key_hint">Verwijdert de huidige sleutel, opgeslagen gegevens en samengevoegde sessies en opent daarna het inlogscherm</string>
+    <string name="settings_replace_key_hint">Verwijdert de huidige sleutel en opgeslagen gegevens en opent daarna het inlogscherm</string>
     <string name="settings_replace_key_title">API-sleutel vervangen?</string>
-    <string name="settings_replace_key_text">Houd je nieuwe sleutel bij de hand. De huidige sleutel, alle opgeslagen gegevens en je samengevoegde sessies verdwijnen van deze telefoon en daarna opent het inlogscherm. De app-taal gaat terug naar Automatisch, je keuzes voor gedeelde afbeeldingen worden vergeten en je profielfoto wordt uitgezet. Je activiteiten blijven in Garmin Connect.</string>
+    <string name="settings_replace_key_text">Houd je nieuwe sleutel bij de hand. De huidige sleutel en alle opgeslagen gegevens verdwijnen van deze telefoon en daarna opent het inlogscherm. De app-taal gaat terug naar Automatisch, je keuzes voor gedeelde afbeeldingen worden vergeten en je profielfoto wordt uitgezet. Je activiteiten blijven in Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Je samengevoegde sessies komen terug als je binnen %1$s dagen inlogt bij hetzelfde Garmin-account.</string>
+    <string name="settings_replace_key_joined_deleted">Ook je samengevoegde sessies verdwijnen van deze telefoon.</string>
     <string name="settings_profile_picture">Mijn Garmin-profielfoto tonen</string>
     <string name="settings_profile_picture_hint">Laadt de foto van de server die Garmin ervoor opgeeft (nu die van Amazon), die je IP-adres en het adres van de foto ziet.</string>
     <string name="settings_section_appearance">Weergave</string>

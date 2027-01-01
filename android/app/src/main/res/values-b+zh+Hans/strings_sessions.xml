@@ -43,4 +43,10 @@
     <string name="joined_part_details">第 %1$s 段详情</string>
     <string name="joined_no_value">无数据</string>
     <string name="joined_more">更多选项</string>
+    <string name="login_joined_note">合并活动的记录仍在这部手机上。如果你在 %1$s 天内登录同一个 Garmin 账号，已合并的活动会恢复。</string>
+    <string name="login_joined_remove">删除合并记录</string>
+    <string name="login_joined_remove_title">要删除合并记录吗？</string>
+    <string name="login_joined_remove_text">删除后无法恢复。你的活动仍保留在 Garmin Connect 中。</string>
+    <string name="login_joined_remove_confirm">删除</string>
+    <string name="login_joined_removed">已删除合并记录</string>
 </resources>

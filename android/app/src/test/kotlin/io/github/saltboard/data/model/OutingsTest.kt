@@ -51,6 +51,24 @@ class OutingsTest {
         assertEquals(Outings(), Outings().keepApart(listOf(1)))
     }
 
+    /** Joined sessions that come back: what the person has chosen since then is left as it is. */
+    @Test
+    fun anOlderStateGivesWayToANewerOne() {
+        val older = Outings(
+            joined = listOf(listOf(1, 2, 3), listOf(4, 5)),
+            apart = listOf(listOf(6, 7)),
+        )
+        assertEquals(older, Outings().withOlder(older))
+        assertEquals(older, older.withOlder(Outings()))
+        val joined = Outings().join(listOf(3, 8)).join(listOf(6, 7)).withOlder(older)
+        val groups = setOf(listOf(1L, 2L), listOf(4L, 5L), listOf(3L, 8L), listOf(6L, 7L))
+        assertEquals(groups, joined.joined.toSet())
+        assertEquals(emptyList<List<Long>>(), joined.apart)
+        val apart = Outings().keepApart(listOf(4, 5)).withOlder(older)
+        assertEquals(listOf(listOf(1L, 2L, 3L)), apart.joined)
+        assertEquals(listOf(listOf(6L, 7L), listOf(4L, 5L)), apart.apart)
+    }
+
     @Test
     fun undoTakesBackItsOwnEditAndNoOther() {
         val start = Outings().join(listOf(8, 9))

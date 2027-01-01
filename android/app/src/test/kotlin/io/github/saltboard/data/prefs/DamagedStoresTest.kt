@@ -81,14 +81,15 @@ class DamagedStoresTest {
         var wiped = 0
         try {
             val wiper = LocalDataWiper { wiped++ }
-            val session = SessionManager(store, tokens, scope, SessionFence(), listOf(wiper))
+            val fence = SessionFence()
+            val session = SessionManager(store, tokens, scope, fence, listOf(wiper))
             assertNull(store.apiKey())
             assertNull(store.token())
             try {
                 tokens.validToken()
                 fail("a token without a key")
             } catch (e: GarminException.NoApiKey) {
-                session.reportAuthFailure(e)
+                session.reportAuthFailure(e, fence.session())
             }
             session.authState.first { it == AuthState.SignedOut }
             session.awaitAuthSignOut()

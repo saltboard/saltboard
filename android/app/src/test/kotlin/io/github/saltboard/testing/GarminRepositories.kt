@@ -7,8 +7,10 @@ import io.github.saltboard.core.time.AppClock
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.cache.MemoryResponseCache
 import io.github.saltboard.data.cache.ResponseCache
+import io.github.saltboard.data.devlog.NetworkLog
 import io.github.saltboard.data.network.GarminApiExecutor
 import io.github.saltboard.data.network.HttpClients
+import io.github.saltboard.data.repository.AccountReport
 import io.github.saltboard.data.repository.DefaultGarminRepository
 import io.github.saltboard.data.repository.OwnPictureReport
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,21 +34,25 @@ fun garminRepository(
     cache: ResponseCache = MemoryResponseCache(),
     io: CoroutineDispatcher = Dispatchers.IO,
     ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
+    accountReports: () -> AccountReport = { {} },
+    log: NetworkLog? = null,
     fence: SessionFence = SessionFence(),
     garmin: (Request) -> Response,
 ): DefaultGarminRepository {
     val tokens = fakeTokens()
-    val client = HttpClients.api(HttpClients.base(USER_AGENT, debugLogging = true), tokens)
+    val base = HttpClients.base(USER_AGENT, debugLogging = true, networkLog = log)
+    val client = HttpClients.api(base, tokens)
         .newBuilder()
         .addInterceptor { chain -> garmin(chain.request()) }
         .build()
     return DefaultGarminRepository(
         api = HttpClients.retrofit(client),
-        executor = GarminApiExecutor(tokens, cache, fence, clock = clock),
+        executor = GarminApiExecutor(tokens, cache, fence, clock = clock, log = log),
         cache = cache,
         clock = clock,
         io = io,
         ownPictureReports = ownPictureReports,
+        accountReports = accountReports,
     )
 }
 

@@ -14,10 +14,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
+import io.github.saltboard.data.auth.AccountNumber
 import io.github.saltboard.data.auth.AuthState
+import io.github.saltboard.data.repository.SetAsideSessions
 import io.github.saltboard.feature.settings.SettingsQuestion
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
@@ -26,6 +30,7 @@ import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
 import io.github.saltboard.testing.shows
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +98,30 @@ class SettingsAppTest {
         answer(R.string.settings_replace_key)
         waitFor(R.string.login_sign_in)
         assertEquals(AuthState.SignedOut, app.container.session.authState.value)
+    }
+
+    /** They wait on Login, with the way to remove them, and are gone after it. */
+    @Test
+    fun joinedSessionsOutliveANewKeyUntilTheyAreRemoved() {
+        val app = open()
+        val outings = app.container.outings
+        runBlocking {
+            outings.edit { it.join(listOf(11, 12)) }
+            outings.accountReport()(AccountNumber(1))
+        }
+        ask(SettingsQuestion.ReplaceKey)
+        val days = Format.integer(SetAsideSessions.DAYS)
+        val comeBack = compose.activity.getString(R.string.settings_replace_key_joined, days)
+        compose.settleUntil(STEPS, comeBack) { compose.shows(comeBack) }
+        answer(R.string.settings_replace_key)
+        waitFor(R.string.login_joined_remove)
+
+        compose.onNodeWithText(text(R.string.login_joined_remove))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        waitFor(R.string.login_joined_remove_title)
+        answer(R.string.login_joined_remove_confirm)
+        compose.settleUntil(STEPS, "no note") { !compose.shows(text(R.string.login_joined_remove)) }
+        assertFalse(runBlocking { outings.isSetAside.first() })
     }
 
     @Test

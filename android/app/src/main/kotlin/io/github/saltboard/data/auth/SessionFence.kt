@@ -51,7 +51,7 @@ class SessionFence {
         true
     }
 
-    /** The session now, for [writeOwn]. */
+    /** The session now, for [writeOwn] and [endIf]. */
     fun session(): Long = ended
 
     /**
@@ -80,12 +80,20 @@ class SessionFence {
      * Ends the session: runs [wipe] while no [write] can run, then moves the generation on (also
      * when [wipe] throws), so every write captured before the end is dropped.
      */
-    suspend fun <T> end(wipe: suspend () -> T): T = lock.withLock {
-        try {
-            wipe()
-        } finally {
-            current++
-            ended++
-        }
+    suspend fun <T> end(wipe: suspend () -> T): T = lock.withLock { endNow(wipe) }
+
+    /**
+     * [end] for a reason that belongs to [session]: nothing happens when that session has already
+     * ended, so a late reason never ends the next one.
+     */
+    suspend fun endIf(session: Long, wipe: suspend () -> Unit) = lock.withLock {
+        if (ended == session) endNow(wipe)
+    }
+
+    private suspend fun <T> endNow(wipe: suspend () -> T): T = try {
+        wipe()
+    } finally {
+        current++
+        ended++
     }
 }

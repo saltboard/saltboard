@@ -47,4 +47,10 @@
     <string name="joined_part_details">Details zu Teil %1$s</string>
     <string name="joined_no_value">kein Wert</string>
     <string name="joined_more">Weitere Optionen</string>
+    <string name="login_joined_note">Deine verbundenen Sessions sind noch auf diesem Telefon. Sie kommen zurück, wenn du dich innerhalb von %1$s Tagen beim selben Garmin-Konto anmeldest.</string>
+    <string name="login_joined_remove">Verbundene Sessions entfernen</string>
+    <string name="login_joined_remove_title">Verbundene Sessions entfernen?</string>
+    <string name="login_joined_remove_text">Die Verbindungen lassen sich nicht wiederherstellen. Deine Aktivitäten bleiben in Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Entfernen</string>
+    <string name="login_joined_removed">Verbundene Sessions entfernt</string>
 </resources>

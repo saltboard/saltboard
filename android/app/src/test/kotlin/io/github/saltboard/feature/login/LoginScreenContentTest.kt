@@ -49,6 +49,7 @@ class LoginScreenContentTest {
                     onSignIn = { signIns++ },
                     onUnitSystem = { units += it },
                     onClockFormat = { formats += it },
+                    onRemoveJoined = {},
                 )
             }
         }
@@ -81,11 +82,13 @@ class LoginScreenContentTest {
                     onSignIn = {},
                     onUnitSystem = {},
                     onClockFormat = {},
+                    onRemoveJoined = {},
                 )
             }
         }
         compose.mainClock.advanceTimeBy(SETTLE_MILLIS)
 
+        compose.onNodeWithText("Remove joined sessions").assertDoesNotExist()
         for (note in listOf(UNOFFICIAL, AI_NOTE)) {
             val merged = compose.onAllNodes(hasText(note)).fetchSemanticsNodes()
             assertEquals(note, 1, merged.size)

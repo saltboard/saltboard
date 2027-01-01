@@ -81,9 +81,11 @@
     <string name="settings_section_key">مفتاح API</string>
     <string name="settings_key_note">تنتهي صلاحية مفاتيح Personal API بعد المدة التي اخترتها عند إنشائها (سنة واحدة كحد أقصى). يُرجى إنشاء مفتاح جديد قبل انتهاء صلاحيته.</string>
     <string name="settings_replace_key">استبدال المفتاح</string>
-    <string name="settings_replace_key_hint">يزيل المفتاح الحالي والبيانات المحفوظة ومعلومات الجلسات المدمجة، ثم يفتح شاشة تسجيل الدخول</string>
+    <string name="settings_replace_key_hint">يزيل المفتاح الحالي والبيانات المحفوظة، ثم يفتح شاشة تسجيل الدخول</string>
     <string name="settings_replace_key_title">استبدال مفتاح API؟</string>
-    <string name="settings_replace_key_text">جهّز مفتاحك الجديد. سيؤدي هذا إلى إزالة المفتاح الحالي وجميع البيانات المحفوظة ومعلومات الجلسات المدمجة من هذا الهاتف، ثم فتح شاشة تسجيل الدخول. تعود لغة التطبيق إلى «تلقائي»، وتُنسى خياراتك للصور التي تشاركها، ويتوقف عرض صورة الملف الشخصي. تبقى أنشطتك في Garmin Connect.</string>
+    <string name="settings_replace_key_text">جهّز مفتاحك الجديد. سيؤدي هذا إلى إزالة المفتاح الحالي وجميع البيانات المحفوظة من هذا الهاتف، ثم فتح شاشة تسجيل الدخول. تعود لغة التطبيق إلى «تلقائي»، وتُنسى خياراتك للصور التي تشاركها، ويتوقف عرض صورة الملف الشخصي. تبقى أنشطتك في Garmin Connect.</string>
+    <string name="settings_replace_key_joined">تعود جلساتك المدمجة عند تسجيل الدخول إلى حساب Garmin نفسه خلال %1$s يومًا.</string>
+    <string name="settings_replace_key_joined_deleted">تُزال أيضًا معلومات جلساتك المدمجة من هذا الهاتف.</string>
     <string name="settings_profile_picture">إظهار صورة ملفي الشخصي على Garmin</string>
     <string name="settings_profile_picture_hint">يحمّل الصورة من الخادم الذي يحدده Garmin لها (خادم Amazon حاليًا)، ويرى هذا الخادم عنوان IP الخاص بك وعنوان الصورة.</string>
     <string name="settings_section_appearance">المظهر</string>

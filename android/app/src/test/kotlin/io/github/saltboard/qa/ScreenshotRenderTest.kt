@@ -28,6 +28,7 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.auth.AccountNumber
 import io.github.saltboard.feature.share.PLACE_CHIP_TAG
 import io.github.saltboard.feature.share.PreviewShareCard
 import io.github.saltboard.feature.share.ShareCard
@@ -162,7 +163,11 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         }
     }
 
-    /** `share_parts` on a screen of the app: the newest sessions of the data set, joined before. */
+    /**
+     * `share_parts` on a screen of the app: the newest sessions of the data set, joined before. The
+     * question of "Replace key" knows their account; on Login the key was changed since then, so
+     * they are set aside.
+     */
     private fun joinSessions(
         share: QaShare,
         request: QaRequest,
@@ -171,7 +176,14 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
     ) {
         if (request.screen.kind == QaScreen.Kind.ShareImage || share.parts == 1) return
         val ids = account.activities.take(share.parts).map { it.id }.reversed()
-        runBlocking { container.outings.edit { it.join(ids) } }
+        runBlocking {
+            container.outings.edit { it.join(ids) }
+            val kind = request.screen.kind
+            if (kind == QaScreen.Kind.Login || kind == QaScreen.Kind.SettingsReplaceKey) {
+                container.outings.accountReport()(AccountNumber(1))
+            }
+            if (kind == QaScreen.Kind.Login) container.outings.setAside()
+        }
     }
 
     /** Draws the whole app on [route], steps to the case's lap or value and scroll position. */

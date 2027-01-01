@@ -60,9 +60,11 @@
     <string name="settings_section_key">API キー</string>
     <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長一年）。期限が切れる前に新しいキーを作成してください。</string>
     <string name="settings_replace_key">キーを置き換える</string>
-    <string name="settings_replace_key_hint">現在のキー、保存済みのデータ、結合したセッションの記録を削除してから、サインイン画面を開きます</string>
+    <string name="settings_replace_key_hint">現在のキーと保存済みのデータを削除してから、サインイン画面を開きます</string>
     <string name="settings_replace_key_title">API キーを置き換えますか？</string>
-    <string name="settings_replace_key_text">新しいキーを用意してください。このスマートフォンから現在のキー、保存済みのデータ、結合したセッションの記録がすべて削除され、サインイン画面が開きます。アプリの言語は「自動」に戻り、共有する画像で選んだ内容は消去され、プロフィール写真はオフになります。アクティビティは Garmin Connect に残ります。</string>
+    <string name="settings_replace_key_text">新しいキーを用意してください。このスマートフォンから現在のキーと保存済みのデータがすべて削除され、サインイン画面が開きます。アプリの言語は「自動」に戻り、共有する画像で選んだ内容は消去され、プロフィール写真はオフになります。アクティビティは Garmin Connect に残ります。</string>
+    <string name="settings_replace_key_joined">%1$s 日以内に同じ Garmin アカウントでサインインすると、結合したセッションが元に戻ります。</string>
+    <string name="settings_replace_key_joined_deleted">結合したセッションの記録も、このスマートフォンから削除されます。</string>
     <string name="settings_profile_picture">Garmin のプロフィール写真を表示</string>
     <string name="settings_profile_picture_hint">写真は Garmin が指定するサーバー（現在は Amazon）から読み込まれ、そのサーバーには IP アドレスと写真のアドレスが伝わります。</string>
     <string name="settings_section_appearance">外観</string>

@@ -47,4 +47,10 @@
     <string name="joined_part_details">%1$s වන කොටසේ විස්තර</string>
     <string name="joined_no_value">අගයක් නැත</string>
     <string name="joined_more">තවත් විකල්ප</string>
+    <string name="login_joined_note">ඔබ එක් කළ සැසි තවමත් මෙම දුරකථනයේ ඇත. ඔබ දින %1$s ඇතුළත එම Garmin ගිණුමටම පුරනය වුවහොත් ඒවා නැවත පැමිණේ.</string>
+    <string name="login_joined_remove">එක් කළ සැසි ඉවත් කරන්න</string>
+    <string name="login_joined_remove_title">එක් කළ සැසි ඉවත් කරන්නද?</string>
+    <string name="login_joined_remove_text">ඒවා නැවත ලබා ගත නොහැක. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
+    <string name="login_joined_remove_confirm">ඉවත් කරන්න</string>
+    <string name="login_joined_removed">එක් කළ සැසි ඉවත් කළා</string>
 </resources>

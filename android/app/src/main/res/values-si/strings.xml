@@ -73,9 +73,11 @@
     <string name="settings_section_key">API යතුර</string>
     <string name="settings_key_note">Personal API යතුරක් සාදන විට ඔබ තෝරාගත් කාලයෙන් පසු (උපරිම වසරක්) එය කල් ඉකුත් වේ. ඔබේ යතුර කල් ඉකුත් වීමට පෙර අලුත් එකක් සාදන්න.</string>
     <string name="settings_replace_key">යතුර මාරු කරන්න</string>
-    <string name="settings_replace_key_hint">දැන් ඇති යතුර, සුරැකි දත්ත සහ එක් කළ සැසි ඉවත් කර, පසුව පුරනය වීමේ තිරය විවෘත කරයි</string>
+    <string name="settings_replace_key_hint">දැන් ඇති යතුර සහ සුරැකි දත්ත ඉවත් කර, පසුව පුරනය වීමේ තිරය විවෘත කරයි</string>
     <string name="settings_replace_key_title">ඔබේ API යතුර මාරු කරන්නද?</string>
-    <string name="settings_replace_key_text">ඔබේ නව යතුර සූදානම් කර ගන්න. මෙය දැන් ඇති යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමා, පසුව පුරනය වීමේ තිරය විවෘත කරයි. යෙදුමේ භාෂාව නැවත ස්වයංක්‍රීය වේ, බෙදාගන්නා රූප සඳහා ඔබ කළ තේරීම් මැකේ, ඔබේ පැතිකඩ පින්තූරය අක්‍රිය වේ. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
+    <string name="settings_replace_key_text">ඔබේ නව යතුර සූදානම් කර ගන්න. මෙය දැන් ඇති යතුර සහ සුරැකි සියලු දත්ත මෙම දුරකථනයෙන් මකා දමා, පසුව පුරනය වීමේ තිරය විවෘත කරයි. යෙදුමේ භාෂාව නැවත ස්වයංක්‍රීය වේ, බෙදාගන්නා රූප සඳහා ඔබ කළ තේරීම් මැකේ, ඔබේ පැතිකඩ පින්තූරය අක්‍රිය වේ. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
+    <string name="settings_replace_key_joined">ඔබ දින %1$s ඇතුළත එම Garmin ගිණුමටම පුරනය වුවහොත් ඔබ එක් කළ සැසි නැවත පැමිණේ.</string>
+    <string name="settings_replace_key_joined_deleted">මෙය ඔබ එක් කළ සැසි ද මෙම දුරකථනයෙන් මකා දමයි.</string>
     <string name="settings_profile_picture">මගේ Garmin පැතිකඩ පින්තූරය පෙන්වන්න</string>
     <string name="settings_profile_picture_hint">Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) පින්තූරය ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ.</string>
     <string name="settings_section_appearance">පෙනුම</string>

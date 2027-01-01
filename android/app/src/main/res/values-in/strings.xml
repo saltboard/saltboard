@@ -68,9 +68,11 @@
     <string name="settings_section_key">Kunci API</string>
     <string name="settings_key_note">Kunci Personal API kedaluwarsa setelah jangka waktu yang Anda pilih saat membuatnya (paling lama satu tahun). Buat kunci baru sebelum kunci Anda kedaluwarsa.</string>
     <string name="settings_replace_key">Ganti kunci</string>
-    <string name="settings_replace_key_hint">Menghapus kunci saat ini, data tersimpan, dan sesi yang digabungkan, lalu membuka halaman masuk</string>
+    <string name="settings_replace_key_hint">Menghapus kunci saat ini dan data tersimpan, lalu membuka halaman masuk</string>
     <string name="settings_replace_key_title">Ganti kunci API Anda?</string>
-    <string name="settings_replace_key_text">Siapkan kunci baru Anda. Tindakan ini menghapus kunci saat ini, semua data tersimpan, dan sesi yang digabungkan dari ponsel ini, lalu membuka halaman masuk. Bahasa aplikasi kembali ke Otomatis, pilihan Anda untuk gambar yang dibagikan dihapus, dan foto profil Anda dinonaktifkan. Aktivitas Anda tetap ada di Garmin Connect.</string>
+    <string name="settings_replace_key_text">Siapkan kunci baru Anda. Tindakan ini menghapus kunci saat ini dan semua data tersimpan dari ponsel ini, lalu membuka halaman masuk. Bahasa aplikasi kembali ke Otomatis, pilihan Anda untuk gambar yang dibagikan dihapus, dan foto profil Anda dinonaktifkan. Aktivitas Anda tetap ada di Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Sesi yang digabungkan akan kembali jika Anda masuk ke akun Garmin yang sama dalam %1$s hari.</string>
+    <string name="settings_replace_key_joined_deleted">Sesi yang digabungkan juga dihapus dari ponsel ini.</string>
     <string name="settings_profile_picture">Tampilkan foto profil Garmin saya</string>
     <string name="settings_profile_picture_hint">Memuat foto dari server yang ditentukan Garmin (saat ini milik Amazon), yang dapat melihat alamat IP Anda dan alamat fotonya.</string>
     <string name="settings_section_appearance">Tampilan</string>

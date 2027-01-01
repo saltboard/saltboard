@@ -1,6 +1,7 @@
 # 0018. Joined sessions: the first data a person creates in the app
 
-**Status:** Accepted
+**Status:** Accepted; the deletion on sign-out amended by [0026](0026-joined-sessions-wait-for-their-account.md): "Log out"
+deletes them, a changed key sets them aside
 
 **Date:** 2026-12-23
 

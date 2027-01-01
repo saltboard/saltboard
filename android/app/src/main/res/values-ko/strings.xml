@@ -69,9 +69,11 @@
     <string name="settings_section_key">API 키</string>
     <string name="settings_key_note">Personal API 키는 만들 때 선택한 기간(최대 일 년)이 지나면 만료돼요. 만료되기 전에 새 키를 만드세요.</string>
     <string name="settings_replace_key">키 교체</string>
-    <string name="settings_replace_key_hint">현재 키, 저장된 데이터, 합친 세션 정보를 삭제한 다음 로그인 화면을 열어요</string>
+    <string name="settings_replace_key_hint">현재 키와 저장된 데이터를 삭제한 다음 로그인 화면을 열어요</string>
     <string name="settings_replace_key_title">API 키를 교체할까요?</string>
-    <string name="settings_replace_key_text">새 키를 준비하세요. 이 휴대전화에서 현재 키, 저장된 모든 데이터, 합친 세션 정보가 삭제되고 로그인 화면이 열려요. 앱 언어는 ‘자동’으로 돌아가고, 공유 이미지에서 선택한 내용은 지워지며, 프로필 사진은 꺼져요. 활동은 Garmin Connect에 그대로 남아요.</string>
+    <string name="settings_replace_key_text">새 키를 준비하세요. 이 휴대전화에서 현재 키와 저장된 모든 데이터가 삭제되고 로그인 화면이 열려요. 앱 언어는 ‘자동’으로 돌아가고, 공유 이미지에서 선택한 내용은 지워지며, 프로필 사진은 꺼져요. 활동은 Garmin Connect에 그대로 남아요.</string>
+    <string name="settings_replace_key_joined">%1$s일 안에 같은 Garmin 계정으로 로그인하면 합친 세션이 다시 나타나요.</string>
+    <string name="settings_replace_key_joined_deleted">합친 세션 정보도 이 휴대전화에서 삭제돼요.</string>
     <string name="settings_profile_picture">내 Garmin 프로필 사진 표시</string>
     <string name="settings_profile_picture_hint">Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요.</string>
     <string name="settings_section_appearance">화면 스타일</string>

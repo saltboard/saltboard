@@ -1,6 +1,7 @@
 # 0013. Auth failures are routed once, by the data layer
 
-**Status:** Accepted
+**Status:** Accepted; the wipe amended by [0026](0026-joined-sessions-wait-for-their-account.md): a rejected key keeps the
+joined sessions, set aside
 
 **Date:** 2026-12-10
 

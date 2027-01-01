@@ -47,4 +47,10 @@
     <string name="joined_part_details">Details van deel %1$s</string>
     <string name="joined_no_value">geen waarde</string>
     <string name="joined_more">Meer opties</string>
+    <string name="login_joined_note">Je samengevoegde sessies staan nog op deze telefoon. Ze komen terug als je binnen %1$s dagen inlogt bij hetzelfde Garmin-account.</string>
+    <string name="login_joined_remove">Samengevoegde sessies verwijderen</string>
+    <string name="login_joined_remove_title">Samengevoegde sessies verwijderen?</string>
+    <string name="login_joined_remove_text">Je kunt ze niet terughalen. Je activiteiten blijven in Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Verwijderen</string>
+    <string name="login_joined_removed">Samengevoegde sessies verwijderd</string>
 </resources>

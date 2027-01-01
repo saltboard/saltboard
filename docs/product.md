@@ -77,6 +77,8 @@ on top with a back arrow. Login is a separate graph, shown when no key is stored
 3. **Sign in** exchanges the key for a JWT. On success it stores both (encrypted), then goes to Today.
 4. Note: "The key stays on this phone." Keys expire after the period chosen when creating them.
 5. **Units** toggle (Metric | Imperial), preselected from the phone's region (`ux-units.md` §3).
+6. Only while joined sessions wait for their account (ADR 0026), above the units: a note that they are still on this phone
+   and come back with the same Garmin account within 30 days, and **Remove joined sessions**, which asks first.
 
 Layout and art: `ux-art.md` §5.
 
@@ -146,9 +148,10 @@ app", unless the hint already names what opens ("Opens GitHub").
   hint "Loads the picture from the server Garmin names for it (today Amazon's), which sees your IP address and the address
   of the picture." On, the picture takes the place of the glyph here, in the top bar of Me and on the Me tab, in
   the same size; until it is there, or without one, the glyph stays, without an error. Off deletes it. Signing out turns it off.
-- **Replace key** removes the same as Log out, then opens Login. It has a question of its own, "Replace your API key?", which
-  names what a person would miss: the key, the saved data, the joined sessions, the app language, the choices for shared
-  images and the profile picture. The table below has every item.
+- **Replace key** removes the same as Log out but the joined sessions, then opens Login. It has a question of its own,
+  "Replace your API key?", which names what a person would miss: the key, the saved data, the app language, the choices for
+  shared images and the profile picture. With joined sessions it also says that they come back with the same account within
+  30 days, or, when the app does not know their account, that they go too (ADR 0026). The table below has every other item.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). Then, in every language, the AI note
@@ -190,7 +193,7 @@ app", unless the hint already names what opens ("Opens GitHub").
   | Show my Garmin profile picture | off | stays | off |
   | Developer options | off, log and its copy on the clipboard cleared | stay | stay on, log and its copy cleared |
   | Share options of every sport, last tab, length of Trends, filter of the activities, how far VO2max was read | default | stay | default |
-  | Joined sessions | stay | stay | removed |
+  | Joined sessions | stay | stay | removed (**Replace key** and a rejected key: set aside) |
   | API key and token | stay | stay | removed |
   | Last required-update file, the pause after HTTP 429, images saved to the gallery | stay | stay | stay |
 
