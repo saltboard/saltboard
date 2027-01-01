@@ -323,7 +323,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
      "Show activity name" and "Show place name" (both off by default).
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
    - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`), one
-     under the other where a long word at a large font does not fit its button.
+     under the other where a long word at a large font does not fit its button. With translucent bars the options scroll
+     on under it (`android/docs/translucent-bars.md`); the preview never does. Snackbars stand above it.
 3. "Share…" renders the PNG and opens the **Android share sheet** (`Intent.createChooser`). The app hands over a file, nothing else
    (`share-flow.png`, right).
 4. Each choice (format, style, map mode, switches) is remembered per sport type for next time.

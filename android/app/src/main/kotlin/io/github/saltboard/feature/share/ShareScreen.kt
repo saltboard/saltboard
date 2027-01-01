@@ -3,15 +3,15 @@
 
 package io.github.saltboard.feature.share
 
-import android.content.ActivityNotFoundException
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -22,36 +22,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
-import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.ScenePlace
@@ -64,6 +58,8 @@ import io.github.saltboard.core.ui.haptics.perform
 import io.github.saltboard.core.ui.listText
 import io.github.saltboard.core.ui.session.SessionMetricKind
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.TranslucentBottomBarContainer
 import io.github.saltboard.di.saltboardViewModel
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -156,6 +152,9 @@ fun ShareScreenContent(
     place: ScenePlace? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    val content = state.content
+    // The image as the preview draws it, which the bar hands over.
+    val layer = rememberGraphicsLayer()
 
     Scaffold(
         topBar = {
@@ -172,32 +171,45 @@ fun ShareScreenContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (content != null) {
+                TranslucentBottomBarContainer {
+                    ShareExportBar(content, state, actions, layer, snackbar)
+                }
+            }
+        },
     ) { padding ->
-        val content = state.content
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                content != null -> ShareBody(content, state, actions, place, snackbar)
-
-                state.failed -> Text(
-                    stringResource(R.string.share_failed_to_load),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.align(Alignment.Center).padding(SaltboardSpacing.l),
-                )
-
-                else -> SaltboardContainedLoadingIndicator(Modifier.align(Alignment.Center))
+        if (content != null) {
+            ShareBody(content, state, actions, place, layer, padding)
+        } else {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                if (state.failed) {
+                    Text(
+                        stringResource(R.string.share_failed_to_load),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(SaltboardSpacing.l),
+                    )
+                } else {
+                    SaltboardContainedLoadingIndicator()
+                }
             }
         }
     }
 }
 
-/** The page of a loaded activity: the image, its options and the buttons that hand it over. */
+/**
+ * The page of a loaded activity between the bars, which take [padding]: the image and its options.
+ * Only the options scroll, and with translucent bars only they run on behind the bar at the bottom.
+ * The preview always ends above it, so it is no part of what the bar shows through.
+ */
 @Composable
 private fun ShareBody(
     content: ShareContent,
     state: ShareUiState,
     actions: ShareActions,
     place: ScenePlace?,
-    snackbar: SnackbarHostState,
+    layer: GraphicsLayer,
+    padding: PaddingValues,
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -214,49 +226,34 @@ private fun ShareBody(
     // As the card of each format is laid out: the snapshot is taken at that height.
     val mapHeights = remember { mutableStateMapOf<ShareFormat, Int>() }
     val map = rememberShareMap(card, mapHeights[options.format])
-
     val places = choosablePlaces(card.scene, content.sceneSetting)
-    val layer = rememberGraphicsLayer()
-    val summary = shareSummary(content, options.showName)
-    val chooserTitle = stringResource(R.string.share_chooser_title)
-    val failedText = stringResource(R.string.share_failed)
-    ExportReport(state.export, snackbar, actions.onExportHandled)
-
-    // The image is drawn from the preview's layer, then handed over; a tap while the image is
-    // drawn or written is ignored.
-    var rendering by remember { mutableStateOf(false) }
-    fun export(target: ShareTarget) {
-        if (rendering || state.export == ShareExport.Running) return
-        rendering = true
-        scope.launch {
-            val bitmap = layer.toShareBitmap(options.format)
-            rendering = false
-            if (bitmap == null) {
-                snackbar.showSnackbar(failedText)
-            } else {
-                actions.onExport(bitmap, target)
-            }
-        }
-    }
-
     val formatLabels = listOf(
         stringResource(R.string.share_format_story, ratio(9, 16)),
         stringResource(R.string.share_format_post, ratio(4, 5)),
     )
+    val layoutDirection = LocalLayoutDirection.current
+    val bar = padding.calculateBottomPadding()
 
-    Column(Modifier.fillMaxSize()) {
-        // The preview stays visible while the options scroll (3.1): full size at rest, it
-        // shrinks as the options scroll up, then stays pinned; scrolling back to the top or a
-        // tap on the small preview expands it.
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val fontScale = LocalDensity.current.fontScale
-            val heights = remember(maxHeight, fontScale) {
-                sharePreviewHeights(maxHeight.value, fontScale)
-            }
-            val collapse = rememberPreviewCollapse(heights)
-            val expandSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-            val sessionsAbove = shareSessionsAbovePreview(maxHeight.value, fontScale)
-            Column(Modifier.fillMaxSize()) {
+    // The preview stays visible while the options scroll (3.1): full size at rest, it shrinks as
+    // the options scroll up, then stays pinned; scrolling back to the top or a tap on the small
+    // preview expands it.
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .padding(
+                start = padding.calculateStartPadding(layoutDirection),
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(layoutDirection),
+            ),
+    ) {
+        val free = (maxHeight - bar).coerceAtLeast(0.dp)
+        val fontScale = LocalDensity.current.fontScale
+        val heights = remember(free, fontScale) { sharePreviewHeights(free.value, fontScale) }
+        val collapse = rememberPreviewCollapse(heights)
+        val expandSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+        val sessionsAbove = shareSessionsAbovePreview(free.value, fontScale)
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.heightIn(max = free)) {
                 if (sessionsAbove) {
                     SessionsBand(
                         state.sessions,
@@ -268,7 +265,7 @@ private fun ShareBody(
                 PreviewStage(
                     model = card.withMap(map),
                     layer = layer,
-                    summary = summary,
+                    summary = shareSummary(content, options.showName),
                     height = heights.at(collapse.value).dp,
                     collapsed = collapse.value > 0.5f,
                     onExpand = { scope.launch { collapse.expand(expandSpec) } },
@@ -284,6 +281,8 @@ private fun ShareBody(
                     },
                     onFormat = { format -> actions.onOptions { it.copy(format = format) } },
                 )
+            }
+            SaltboardScreenContent(PaddingValues(bottom = bar), Modifier.weight(1f)) {
                 ShareOptionsList(
                     content = content,
                     state = state,
@@ -295,64 +294,12 @@ private fun ShareBody(
                     place = place?.takeIf { it in places },
                     showSessionsBand = !sessionsAbove,
                     actions = actions,
-                    modifier = Modifier.weight(1f).nestedScroll(collapse.connection),
+                    modifier = Modifier.fillMaxSize().nestedScroll(collapse.connection),
                 )
             }
         }
-        // Pinned bottom bar.
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            ExportButtons(
-                // Never an image with a part silently left out.
-                enabled = !state.sessions.waiting,
-                onSave = { export(ShareTarget.Pictures) },
-                onShare = { export(ShareTarget.Sheet(summary, chooserTitle)) },
-                modifier = Modifier.navigationBarsPadding().padding(SaltboardSpacing.m),
-            )
-        }
     }
 }
-
-/** Reports the result of an export once ([onHandled]): on [snackbar], or by the share sheet. */
-@Composable
-private fun ExportReport(export: ShareExport, snackbar: SnackbarHostState, onHandled: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val savedText = stringResource(R.string.share_saved)
-    val failedText = stringResource(R.string.share_failed)
-    val handled by rememberUpdatedState(onHandled)
-    LaunchedEffect(export) {
-        val text = when (export) {
-            ShareExport.Saved -> savedText
-
-            ShareExport.Failed -> failedText
-
-            is ShareExport.Ready -> try {
-                context.startActivity(export.chooser)
-                null
-            } catch (e: ActivityNotFoundException) {
-                failedText
-            }
-
-            ShareExport.Idle, ShareExport.Running -> return@LaunchedEffect
-        }
-        handled()
-        // Outside this effect, which the state change above restarts.
-        text?.let { scope.launch { snackbar.showSnackbar(it) } }
-    }
-}
-
-/**
- * The preview's layer as a software copy at the exact size of [format], as a layer can be a
- * hardware bitmap and off by a pixel after rounding; null when it cannot be drawn.
- */
-private suspend fun GraphicsLayer.toShareBitmap(format: ShareFormat): Bitmap? = suspendRunCatching {
-    val image = toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
-    if (image.width == format.widthPx && image.height == format.heightPx) {
-        image
-    } else {
-        Bitmap.createScaledBitmap(image, format.widthPx, format.heightPx, true)
-    }
-}.getOrNull()
 
 /**
  * "Running, 8.04 km, 1:07:33, Sunday 22 November": alt text for apps that use the ClipData label.

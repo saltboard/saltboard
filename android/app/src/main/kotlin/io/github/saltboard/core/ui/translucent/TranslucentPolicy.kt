@@ -45,12 +45,12 @@ fun translucentQuality(
 }
 
 /**
- * The one place that decides how see-through and how blurred the bars are. The top bars and the
- * floating tab bar are on the screen together and share this material, in both themes: a change
- * here changes them all. Never give one bar a value of its own (BarMaterialRulesTest). After
- * changing a number, run TranslucentMaterialTest, which names the limits (the contrast of the
- * subtitle, the tab labels and the pill), and update docs/translucent-bars.md ("Change the
- * material").
+ * The one place that decides how see-through and how blurred the bars are. The top bar and the bar
+ * at the bottom (the floating tab bar or a screen's own) are on the screen together and share this
+ * material, in both themes: a change here changes them all. Never give one bar a value of its own
+ * (BarMaterialRulesTest). After changing a number, run TranslucentMaterialTest, which names the
+ * limits (the contrast of the subtitle, the tab labels and the pill), and update
+ * docs/translucent-bars.md ("Change the material").
  *
  * The numbers are kept out of the composables so that the contrast can be tested. Only
  * [TranslucentBackground] draws with them.

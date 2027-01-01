@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,7 @@ import io.github.saltboard.core.ui.art.SurferOutlinedIcon
 import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 
 /**
  * Everything the user can choose about the image, in one scrolling list under the preview (3.1):
@@ -51,8 +53,14 @@ internal fun ShareOptionsList(
     Column(
         modifier
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = SaltboardSpacing.gutter)
-            .padding(top = SaltboardSpacing.s),
+            .padding(
+                PaddingValues(
+                    start = SaltboardSpacing.gutter,
+                    top = SaltboardSpacing.s,
+                    end = SaltboardSpacing.gutter,
+                    bottom = SaltboardSpacing.m,
+                ).withTranslucentChrome(),
+            ),
         verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
     ) {
         if (showSessionsBand) {
@@ -144,7 +152,6 @@ internal fun ShareOptionsList(
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = SaltboardSpacing.m),
         )
     }
 }

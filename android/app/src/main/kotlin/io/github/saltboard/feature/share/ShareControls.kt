@@ -3,12 +3,15 @@
 
 package io.github.saltboard.feature.share
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -28,6 +31,7 @@ import io.github.saltboard.core.ui.art.SceneSetting
 import io.github.saltboard.core.ui.components.ChoiceChip
 import io.github.saltboard.core.ui.components.ConnectedChoiceRow
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
+import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import kotlin.math.roundToInt
 
@@ -64,7 +68,7 @@ private fun ShareMapMode.labelRes(): Int = when (this) {
 
 /**
  * "Save image" and the wider "Share…" side by side while every word of their labels fits its
- * button; otherwise (a long word at a large font) one under the other, each as wide as the bar.
+ * button; otherwise (a long word at a large font) one under the other, each as wide as both.
  */
 @Composable
 internal fun ExportButtons(
@@ -74,7 +78,13 @@ internal fun ExportButtons(
     modifier: Modifier = Modifier,
 ) = Layout(
     content = {
-        OutlinedButton(onSave, enabled = enabled, shapes = saltboardButtonShapes()) {
+        OutlinedButton(
+            onSave,
+            enabled = enabled,
+            shapes = saltboardButtonShapes(),
+            colors = saveColors(),
+            border = saveBorder(enabled),
+        ) {
             Text(stringResource(R.string.share_save), textAlign = TextAlign.Center)
         }
         Button(onShare, enabled = enabled, shapes = saltboardButtonShapes()) {
@@ -105,6 +115,30 @@ internal fun ExportButtons(
             share.placeRelative(0, save.height + between)
         }
     }
+}
+
+/**
+ * The label of "Save image". On a translucent bar it needs the strength of a subtitle there, which
+ * reads over every content (android/docs/translucent-bars.md §3).
+ */
+@Composable
+private fun saveColors(): ButtonColors = if (LocalSaltboardLook.current.isTranslucentBars) {
+    ButtonDefaults.outlinedButtonColors(
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+} else {
+    ButtonDefaults.outlinedButtonColors()
+}
+
+/**
+ * The outline of "Save image". On a translucent bar it is the full `outline`: the quieter one of a
+ * button on a plain page would vanish over some content.
+ */
+@Composable
+private fun saveBorder(enabled: Boolean): BorderStroke {
+    val standard = ButtonDefaults.outlinedButtonBorder(enabled)
+    if (!enabled || !LocalSaltboardLook.current.isTranslucentBars) return standard
+    return BorderStroke(standard.width, MaterialTheme.colorScheme.outline)
 }
 
 /** How much wider "Share…" is than "Save image" beside it. */

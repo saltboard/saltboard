@@ -23,9 +23,9 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The one material of the top bars and the floating tab bar keeps every text on it legible and the
- * selected tab's pill apart from the bar, whatever the content is, and the tab bar's edge a quiet
- * line (docs/translucent-bars.md 3).
+ * The one material of all bars keeps every text on it legible and the selected tab's pill apart
+ * from the bar, whatever the content is, and the tab bar's edge a quiet line
+ * (docs/translucent-bars.md 3).
  */
 class TranslucentMaterialTest {
     /** The colours on the bars, as 0xRRGGBB. */
@@ -107,6 +107,12 @@ class TranslucentMaterialTest {
         assertAtLeast(AA_TEXT, contrastRatio(palette.onSurface, bar), where)
         assertAtLeast(AA_TEXT, contrastRatio(palette.onSurfaceVariant, bar), where)
         assertAtLeast(AA_TEXT, contrastRatio(palette.onPrimary, palette.primary), where)
+    }
+
+    /** The outline of a button on a bar; its label, which it goes around, says what it is. */
+    @Test
+    fun theOutlineOfAButtonIsSeenOverEveryContent() = overEveryContent { where, palette, _, bar ->
+        assertAtLeast(OUTLINE_SEEN, contrastRatio(palette.outline, bar), where)
     }
 
     /** The badge of the build's channel brings its own opaque colour, whatever the bar's is. */
@@ -194,6 +200,7 @@ class TranslucentMaterialTest {
         const val AA_TEXT = 4.5
         const val AA_GRAPHICS = 3.0
         const val EDGE_SEEN = 1.3
+        const val OUTLINE_SEEN = 2.0
         val CHANNEL = 0..255 step 17
 
         fun Color.rgb(): Int = toArgb() and 0xFFFFFF

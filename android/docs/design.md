@@ -655,7 +655,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | A tile of a pair that stands alone (`MetricTilePair` with one label) | A wide card at every width: the label beside the badge and a chevron (`CompactLayout.aloneForm`); below 240 dp of effective width the label under the badge. |
 | A row with a switch (`SwitchListItem`: Settings, developer options, Share) | The switch beside title and hint; below 240 dp of effective width (`CompactLayout.oneItemPerLine`) under the hint, with the row's icon on its line, so the texts have the whole row and no word of any language breaks inside at 200 % on 360 dp |
 | Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
-| The two buttons at the bottom of Share (`ExportButtons`) | Side by side, "Share…" 1.4 times as wide, while every word of both labels fits its button; otherwise one under the other, each as wide as the bar. |
+| The two buttons at the bottom of Share (`ExportButtons`) | Side by side, "Share…" 1.4 times as wide, while every word of both labels fits its button; otherwise one under the other, each as wide as both. At most as wide as the page of an activity (640 dp), in the middle of the bar. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
 | Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch that must show all its choices (`wraps`: the own months of Me; units and time format in Settings and on Login; theme and colors in Settings; format and map on Share; the sport of VO2max) puts them two in a row, or one, instead. In Settings and on Login TalkBack reads the title with every choice ("Theme, System"). Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
@@ -776,7 +776,7 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
 - **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; with the standard bars on a wide window the rail comes first, as it
   stands at the start (`TabBarShell` places them in this order). It stays on the shown day, week or month: the other
   pages have the arrows of the top bar. A focused item scrolls clear of everything the page runs on behind: both tab
-  bars, the translucent top bar, the chips of an activity and the header of a month (`ClearOfBars`, WCAG 2.4.11). Rows that
+  bars, the translucent top and bottom bars, the chips of an activity and the header of a month (`ClearOfBars`, WCAG 2.4.11). Rows that
   scroll sideways, the pager included, keep the platform's rule (`SidewaysScroll`, `ArchitectureRulesTest`). A tap gives
   no focus, so it never moves the page. `KeyboardFocusTest` walks through the whole app.
 - **Font scale up to 200%:** use no fixed heights on text containers. The totals row wraps into a 2×2 grid when
@@ -1038,18 +1038,19 @@ arms out), towed riders lean back with the handle at the hips. Before/after shee
 
 The default look of the bars, marked experimental (Settings → Appearance → "Translucent bars (experimental)", DataStore
 `use_translucent_bars`, on by default, only a stored choice counts and it is kept, applied at once): a translucent, blurred tab bar
-that floats above the content, and translucent top bars that content scrolls under. It changes nothing but the bars;
+that floats above the content, and translucent top and bottom bars that content scrolls under. It changes nothing but the bars;
 with it off the app has the standard M3E bars.
 Mapping, values and contrast numbers: `translucent-bars.md`.
 
 - **Navigation layer only.** The tab bar becomes a floating, milky capsule (inset 16 dp, 8 dp above the gesture bar) with
   a thin edge (0.5 dp, from `outline` toward `outlineVariant`; the 1 dp `outline` on an opaque bar with the system's high contrast settings) and a soft shadow all around it. The selected tab lies on an opaque concentric pill in
   `primary` with a filled icon and `onPrimary` content. It is always in view on the tabs. Top bars keep their M3E content
-  on a full-width translucent band. Cards, sheets, charts, data and activity colours, sport art and the surf wave stay as
+  on a full-width translucent band, and so do the buttons at the bottom of an activity, of joined sessions and of Share
+  (`TranslucentBottomBarContainer`): every bar fixed to an edge with content scrolling under it, no edge, no shadow. Cards, sheets, charts, data and activity colours, sport art and the surf wave stay as
   in sections 2–10.
-- **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under both bars and
+- **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under the bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
-- **Material.** One for the top bars and the tab bar: blur (30 dp) + saturation ×1.6 of the recorded content (`RenderEffect`) under a milky
+- **Material.** One for all bars: blur (30 dp) + saturation ×1.6 of the recorded content (`RenderEffect`) under a milky
   `surface` tint at 65 %, flat (no bevel). Opaque without blur in Battery Saver, with One UI
   "Reduce transparency and blur", "High contrast text" or increased contrast, followed at once.
 - **Selection motion.** The lens's leading edge (in the direction of travel) moves on `fastSpatialSpec`, the trailing
@@ -1065,7 +1066,7 @@ Mapping, values and contrast numbers: `translucent-bars.md`.
   Drop shadows with fixed colours, not elevation: the platform scales an elevation shadow by the
   theme's shadow alphas (about 4 % ambient), which makes a soft one invisible. The standard bar is flush, tonal,
   without a shadow.
-- **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top bar its own
+- **Per-destination sampling.** Translucent chrome samples only its own destination's content: a top or bottom bar its own
   screen, the tab bar the destination on top of the back stack (`LocalTranslucentScope`, provided per NavHost entry
   by `SaltboardDestinationFrame`). The NavHost keeps the outgoing screen composed during its exit animation, so
   chrome that sampled every recorded layer would show the previous screen for a moment (#117). Any state that
