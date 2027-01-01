@@ -14,9 +14,10 @@ import io.github.saltboard.core.metric.DetailRange
  * metric detail opens on (null: its default), [yesterday] that it opens on a day that is over
  * instead of today and [composition] what the switch of the Weight detail shows (null: the weight;
  * [QaCompositionChoice]). `share-image` is no screen of the app but the image
- * it shares, drawn alone at its real size ([QaShare]). `settings-reset` is the settings with the
- * question of "Reset to defaults" open over them ([QaResetDialog]), `activity-map` the full-screen
- * map of the activity detail, turned ([QaFullScreenMap]).
+ * it shares, drawn alone at its real size ([QaShare]). `settings-replace-key`, `settings-clear`,
+ * `settings-reset` and `settings-log-out` are the settings with that question open over them
+ * ([QaSettingsQuestion]), `activity-map` the full-screen map of the activity detail, turned
+ * ([QaFullScreenMap]).
  */
 data class QaScreen(
     val kind: Kind,
@@ -44,7 +45,10 @@ data class QaScreen(
         ShareImage("share-image"),
         ArrangeToday("arrange-today"),
         Settings("settings"),
+        SettingsReplaceKey("settings-replace-key"),
+        SettingsClear("settings-clear"),
         SettingsReset("settings-reset"),
+        SettingsLogOut("settings-log-out"),
         Language("language"),
         Licences("licences"),
         LicenceText("licence-text"),

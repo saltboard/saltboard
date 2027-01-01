@@ -7,7 +7,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +14,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,11 +38,9 @@ import io.github.saltboard.core.ui.art.LocalSurfArt
 import io.github.saltboard.core.ui.art.SurfScene
 import io.github.saltboard.core.ui.art.SurfSceneVariant
 import io.github.saltboard.core.ui.art.bleedHorizontally
-import io.github.saltboard.core.ui.components.PageRow
 import io.github.saltboard.core.ui.components.SaltboardSubPage
 import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.components.SubPageColumn
-import io.github.saltboard.core.ui.components.SwitchListItem
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.haptics.linkOut
 import io.github.saltboard.core.ui.openGarminConnectApp
@@ -62,8 +59,9 @@ private val SETTINGS_FOOTER_HEIGHT = 130.dp
 /**
  * SETTINGS (product.md "Settings"): key note + create/replace key and the profile picture, units,
  * language (the app language; the AI note and the report link for translations only), appearance,
- * updates, legal, about, clearing saved data and the reset to defaults, the hidden developer
- * options (once on), log out. [onOpenLanguage] opens the language picker, [onArrangeToday] the page
+ * the cards of Today and the weight, updates, legal, about, the hidden developer options (once on),
+ * clearing saved data and the reset to defaults, log out. What removes something asks first
+ * ([SettingsQuestion]). [onOpenLanguage] opens the language picker, [onArrangeToday] the page
  * that moves and hides the cards of Today, [onOpenDeveloperOptions] the developer options;
  * [appLanguage] is the app language the Language section shows. Each section is a [SegmentedGroup].
  */
@@ -89,8 +87,8 @@ fun SettingsScreen(
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val resetOutcome by viewModel.resetOutcome.collectAsStateWithLifecycle()
-    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
-    var confirmReset by rememberSaveable { mutableStateOf(false) }
+    // Saved, so an open question outlives a rotation.
+    var question by rememberSaveable { mutableStateOf<SettingsQuestion?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clearedText = stringResource(R.string.settings_cache_cleared)
@@ -113,8 +111,7 @@ fun SettingsScreen(
             AccountGroup(
                 showPicture = state.showProfilePicture,
                 onShowPicture = viewModel::setShowProfilePicture,
-                // Replacing the key wipes it: confirm first (same dialog as Log out).
-                onReplaceKey = { confirmSignOut = true },
+                onReplaceKey = { question = SettingsQuestion.ReplaceKey },
             )
 
             // Applied at once on every screen (LocalUnitSystem), no restart (docs/ux-units.md 3).
@@ -147,7 +144,14 @@ fun SettingsScreen(
             )
 
             SectionTitle(stringResource(R.string.settings_section_appearance))
-            AppearanceGroup(state, viewModel, surfArt, onArrangeToday)
+            AppearanceGroup(state, viewModel, surfArt)
+
+            SectionTitle(stringResource(R.string.settings_section_today))
+            TodayAndWeightGroup(
+                showWeight = state.showWeight,
+                onShowWeight = viewModel::setShowWeight,
+                onArrangeToday = onArrangeToday,
+            )
 
             // Optional update check (ADR 0011, 0012), only on builds distributed through
             // GitHub; hidden in dev builds, which never check for updates.
@@ -169,22 +173,21 @@ fun SettingsScreen(
                     versionTapMessage(viewModel.tapVersion(), turnedOn, alreadyOn)
                         ?.let { scope.launch { snackbar.showSnackbar(it) } }
                 },
-                onClearCache = {
-                    viewModel.clearCache { complete ->
-                        val text = if (complete) clearedText else notComplete
-                        scope.launch { snackbar.showSnackbar(text) }
-                    }
-                },
-                onReset = { confirmReset = true },
             )
 
             // Hidden until the version is tapped 7 times (#224, docs/developer-options.md).
             DeveloperOptionsSection(state.developerOptions, onOpenDeveloperOptions)
 
+            SectionTitle(stringResource(R.string.settings_section_clear))
+            ClearAndResetGroup(
+                onClear = { question = SettingsQuestion.ClearSavedData },
+                onReset = { question = SettingsQuestion.Reset },
+            )
+
             OutlinedButton(
-                onClick = { confirmSignOut = true },
+                onClick = { question = SettingsQuestion.LogOut },
                 shapes = saltboardButtonShapes(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(SettingsQuestion.LogOut.opensTag),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.error,
                 ),
@@ -200,112 +203,24 @@ fun SettingsScreen(
         }
     }
 
-    if (confirmReset) {
-        ResetDialog(
+    question?.let { asked ->
+        SettingsQuestionDialog(
+            asked,
             weightHidden = !state.showWeight,
-            onReset = {
-                confirmReset = false
-                viewModel.resetToDefaults()
-            },
-            onDismiss = { confirmReset = false },
-        )
-    }
-    if (confirmSignOut) {
-        AlertDialog(
-            onDismissRequest = { confirmSignOut = false },
-            title = { Text(stringResource(R.string.settings_log_out_title)) },
-            text = { Text(stringResource(R.string.settings_log_out_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmSignOut = false
-                        viewModel.signOut()
-                    },
-                    shapes = saltboardButtonShapes(),
-                ) { Text(stringResource(R.string.settings_log_out)) }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { confirmSignOut = false },
-                    shapes = saltboardButtonShapes(),
-                ) { Text(stringResource(R.string.action_cancel)) }
-            },
-        )
-    }
-}
+            onConfirm = {
+                question = null
+                when (asked) {
+                    SettingsQuestion.ReplaceKey, SettingsQuestion.LogOut -> viewModel.signOut()
 
-/**
- * Settings → Appearance: how the app looks and what it shows. "Surf mode" (docs/ux-art.md §4) is
- * there only with [surfArt], the background scenes and playful comparisons, on; the numbers always
- * stay.
- */
-@Composable
-private fun AppearanceGroup(
-    state: SettingsUiState,
-    viewModel: SettingsViewModel,
-    surfArt: Boolean,
-    onArrangeToday: () -> Unit,
-) = SegmentedGroup {
-    row { shapes -> ThemeRow(state.theme, viewModel::setTheme, shapes) }
-    row { shapes -> ColorStyleRow(state.colorStyle, viewModel::setColorStyle, shapes) }
-    row { shapes ->
-        SwitchListItem(
-            title = R.string.settings_dynamic_color,
-            hint = R.string.settings_dynamic_color_hint,
-            checked = state.useDynamicColor,
-            onCheckedChange = viewModel::setUseDynamicColor,
-            shapes = shapes,
-        )
-    }
-    row { shapes ->
-        SwitchListItem(
-            title = R.string.settings_translucent_bars,
-            hint = R.string.settings_translucent_bars_hint,
-            checked = state.useTranslucentBars,
-            onCheckedChange = viewModel::setUseTranslucentBars,
-            shapes = shapes,
-        )
-    }
-    row { shapes ->
-        SwitchListItem(
-            title = R.string.settings_smooth_corners,
-            hint = R.string.settings_smooth_corners_hint,
-            checked = state.useSmoothCorners,
-            onCheckedChange = viewModel::setUseSmoothCorners,
-            shapes = shapes,
-        )
-    }
-    row { shapes ->
-        SwitchListItem(
-            title = R.string.settings_surf_art,
-            hint = R.string.settings_surf_art_hint,
-            checked = surfArt,
-            onCheckedChange = viewModel::setSurfArt,
-            shapes = shapes,
-        )
-    }
-    if (surfArt) {
-        row { shapes ->
-            SwitchListItem(
-                title = R.string.surf_mode,
-                hint = R.string.settings_surf_mode_hint,
-                checked = state.surfMode,
-                onCheckedChange = viewModel::setSurfMode,
-                shapes = shapes,
-            )
-        }
-    }
-    row { shapes ->
-        PageRow(R.string.arrange_title, R.string.arrange_settings_hint, shapes, onArrangeToday)
-    }
-    // "Show weight" (product.md §3 Settings): off hides every weigh-in in the app.
-    row { shapes ->
-        SwitchListItem(
-            title = R.string.settings_show_weight,
-            hint = R.string.settings_show_weight_hint,
-            checked = state.showWeight,
-            onCheckedChange = viewModel::setShowWeight,
-            shapes = shapes,
+                    SettingsQuestion.ClearSavedData -> viewModel.clearCache { complete ->
+                        val text = if (complete) clearedText else notComplete
+                        scope.launch { snackbar.showSnackbar(text) }
+                    }
+
+                    SettingsQuestion.Reset -> viewModel.resetToDefaults()
+                }
+            },
+            onDismiss = { question = null },
         )
     }
 }

@@ -140,11 +140,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         } else {
             showScreen(case, container, launchRoute(request.screen, account))
         }
-        val image = if (request.screen.kind == QaScreen.Kind.SettingsReset) {
-            QaResetDialog(compose, ::settle).openAndCapture()
-        } else {
-            node.captureToImage().asAndroidBitmap()
-        }
+        val image = QaSettingsQuestion.SCREENS[request.screen.kind]?.let {
+            QaSettingsQuestion(compose, ::settle).openAndCapture(it)
+        } ?: node.captureToImage().asAndroidBitmap()
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
@@ -410,7 +408,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             QaScreen.Kind.Me,
             QaScreen.Kind.AllMetrics,
             QaScreen.Kind.Settings,
-            QaScreen.Kind.SettingsReset,
+            in QaSettingsQuestion.SCREENS,
             -> QaStart(TopLevelDestination.Me)
 
             else -> QaStart()
@@ -455,18 +453,19 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                 "The data set ${account.dataSet.key} has no activity to open.",
             )
 
-        /** The screens pushed without arguments, by their kind. */
+        /**
+         * The screens pushed without arguments, by their kind. On the settings with a question the
+         * render then opens it ([QaSettingsQuestion]).
+         */
         private val PUSHED_SCREENS: Map<QaScreen.Kind, Any> = mapOf(
             QaScreen.Kind.AllMetrics to AllMetricsRoute,
             QaScreen.Kind.ArrangeToday to ArrangeTodayRoute,
             QaScreen.Kind.Settings to SettingsRoute,
-            // The render then opens the dialog (QaResetDialog).
-            QaScreen.Kind.SettingsReset to SettingsRoute,
             QaScreen.Kind.Language to LanguageRoute,
             QaScreen.Kind.Licences to LicensesRoute,
             QaScreen.Kind.DeveloperOptions to DeveloperOptionsRoute,
             QaScreen.Kind.NetworkLog to NetworkLogRoute,
-        )
+        ) + QaSettingsQuestion.SCREENS.keys.associateWith { SettingsRoute }
 
         /**
          * The Activities list as the sports of Trends push it: the type group of the

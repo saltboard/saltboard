@@ -317,10 +317,10 @@ data class QaRequest(
         }
 
         /**
-         * The dialog of `settings-reset` and the full-screen map cover the page: nothing scrolls.
+         * An open question of the settings and the full-screen map cover the page: nothing scrolls.
          */
         private fun checkCovered(request: QaRequest) {
-            val covered = setOf(QaScreen.Kind.SettingsReset, QaScreen.Kind.ActivityMap)
+            val covered = QaSettingsQuestion.SCREENS.keys + QaScreen.Kind.ActivityMap
             val scrolls = request.scrolls != listOf(QaScroll.Top)
             if (request.screen.kind in covered && scrolls) {
                 throw QaInputException("screen=${request.screen.key} takes no scroll_to.")

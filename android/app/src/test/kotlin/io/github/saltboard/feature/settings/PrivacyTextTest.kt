@@ -11,18 +11,20 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 /**
- * The Settings privacy paragraph (`settings_privacy_text`) names, in every shipped language, the
- * third parties the app reaches on its own and what they see: OpenFreeMap for the map tiles and
- * GitHub for the daily required-update file (`PRIVACY.md`, `privacy/hosts.txt`).
+ * The privacy rows of Settings name, in every shipped language, the third parties the app reaches
+ * and what they see, each in a text of its own: OpenFreeMap for the map tiles, GitHub for the
+ * daily required-update file and the server of the profile picture (`PRIVACY.md`,
+ * `privacy/hosts.txt`).
  */
 class PrivacyTextTest {
     private val res: File = listOf(File("src/main/res"), File("app/src/main/res"))
         .first { it.isDirectory }
 
-    /** `settings_privacy_text` by resource folder (`values`, `values-de`, …). */
-    private val texts: Map<String, String> by lazy {
-        strings("strings_legal.xml", "settings_privacy_text")
-    }
+    /** The text of each row by resource folder (`values`, `values-de`, …). */
+    private val privacy by lazy { strings("strings_legal.xml", "settings_privacy_text") }
+    private val maps by lazy { strings("strings_legal.xml", "settings_maps_text") }
+    private val github by lazy { strings("strings_legal.xml", "settings_github_text") }
+    private val picture by lazy { strings("strings_legal.xml", "settings_picture_text") }
 
     /** The string [name] of [fileName] by resource folder. */
     private fun strings(fileName: String, name: String): Map<String, String> =
@@ -38,24 +40,34 @@ class PrivacyTextTest {
             }
 
     @Test
-    fun everyShippedLanguageHasThePrivacyText() {
+    fun everyShippedLanguageHasThePrivacyTexts() {
         val shipped = setOf(
             "values", "values-pl", "values-ar", "values-ru", "values-de", "values-es", "values-fr",
             "values-b+zh+Hans", "values-b+zh+Hant", "values-ja", "values-pt", "values-b+pt+PT",
             "values-in", "values-it", "values-nl", "values-ko", "values-si",
             "values-ta",
         )
-        assertTrue("missing: ${shipped - texts.keys}", texts.keys.containsAll(shipped))
+        listOf(privacy, maps, github, picture).forEach { assertEquals(shipped, it.keys) }
     }
 
     @Test
-    fun privacyTextNamesTheMapTilesAndTheDailyGitHubRequest() {
-        texts.forEach { (folder, text) ->
-            assertTrue("$folder: OpenFreeMap", "OpenFreeMap" in text)
-            assertTrue("$folder: GitHub", "GitHub" in text)
-            // OpenFreeMap and GitHub both see the IP address, and so does the server of the
-            // picture.
-            assertTrue("$folder: IP address", Regex("\\bIP\\b").findAll(text).count() >= 3)
+    fun eachServerIsNamedWithTheAddressItSees() {
+        mapOf("OpenFreeMap" to maps, "GitHub" to github).forEach { (server, texts) ->
+            texts.forEach { (folder, text) ->
+                assertTrue("$folder: $server", server in text)
+                assertTrue("$folder: IP address", IP.containsMatchIn(text))
+            }
+        }
+    }
+
+    /** What stays on the phone: no other party in this text, three statements and the scene art. */
+    @Test
+    fun thePrivacyTextIsAboutTheAppAlone() {
+        privacy.forEach { (folder, text) ->
+            assertTrue("$folder: Saltboard", "Saltboard" in text)
+            val others = listOf("OpenFreeMap", "GitHub", "Garmin", "Amazon").filter { it in text }
+            assertEquals(folder, emptyList<String>(), others)
+            assertEquals("$folder: $text", SENTENCES, text.count { it == '.' || it == '。' })
         }
     }
 
@@ -63,11 +75,16 @@ class PrivacyTextTest {
     @Test
     fun theProfilePictureNamesItsServerAndWhatItSees() {
         val hints = strings("strings.xml", "settings_profile_picture_hint")
-        assertEquals(texts.keys, hints.keys)
-        (texts.entries + hints.entries).forEach { (folder, text) ->
+        assertEquals(picture.keys, hints.keys)
+        (picture.entries + hints.entries).forEach { (folder, text) ->
             assertTrue("$folder: Garmin names the server", "Garmin" in text)
             assertTrue("$folder: today's server", "Amazon" in text)
-            assertTrue("$folder: IP address", Regex("\\bIP\\b").containsMatchIn(text))
+            assertTrue("$folder: IP address", IP.containsMatchIn(text))
         }
+    }
+
+    private companion object {
+        val IP = Regex("\\bIP\\b")
+        const val SENTENCES = 4
     }
 }

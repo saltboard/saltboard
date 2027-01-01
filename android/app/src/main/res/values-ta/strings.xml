@@ -72,7 +72,9 @@
     <string name="settings_section_key">API விசை</string>
     <string name="settings_key_note">Personal API விசையை உருவாக்கும்போது நீங்கள் தேர்ந்தெடுத்த காலத்துக்குப் பிறகு (அதிகபட்சம் ஓர் ஆண்டு) அது காலாவதியாகும். உங்கள் விசை காலாவதியாகும் முன் புதியதை உருவாக்கவும்.</string>
     <string name="settings_replace_key">விசையை மாற்று</string>
-    <string name="settings_replace_key_hint">தற்போதைய விசையை அகற்றி, உள்நுழைவுத் திரையைத் திறக்கும்</string>
+    <string name="settings_replace_key_hint">தற்போதைய விசை, சேமித்த தரவு, இணைத்த அமர்வுகள் ஆகியவற்றை அகற்றி, பிறகு உள்நுழைவுத் திரையைத் திறக்கும்</string>
+    <string name="settings_replace_key_title">உங்கள் API விசையை மாற்றவா?</string>
+    <string name="settings_replace_key_text">உங்கள் புதிய விசையைத் தயாராக வைத்திருங்கள். இது தற்போதைய விசை, சேமித்த தரவு அனைத்தும், நீங்கள் இணைத்த அமர்வுகள் ஆகியவற்றை இந்த மொபைலிலிருந்து அகற்றி, பிறகு உள்நுழைவுத் திரையைத் திறக்கும். ஆப்ஸ் மொழி மீண்டும் ‘தானியங்கு’ ஆகும், பகிரும் படங்களுக்கான உங்கள் தேர்வுகள் அழிக்கப்படும், உங்கள் சுயவிவரப் படம் ஆஃப் செய்யப்படும். உங்கள் பயிற்சிகள் Garmin Connect-இல் அப்படியே இருக்கும்.</string>
     <string name="settings_profile_picture">எனது Garmin சுயவிவரப் படத்தைக் காட்டு</string>
     <string name="settings_profile_picture_hint">இதற்கு Garmin குறிப்பிடும் சர்வரிலிருந்து (தற்போது Amazon உடையது) படத்தை ஏற்றும்; அந்தச் சர்வர் உங்கள் IP முகவரியையும் படத்தின் முகவரியையும் பார்க்கும்.</string>
     <string name="settings_section_appearance">தோற்றம்</string>
@@ -90,6 +92,7 @@
     <string name="settings_translucent_bars_hint">வழிசெலுத்தல் பட்டியும் மேல் பட்டியும் உள்ளடக்கத்தின் மேல் மங்கலாகவும் ஒளி ஊடுருவும்படியும் மிதக்கும். பேட்டரி சேமிப்பான் அல்லது குறைந்த ஒளி ஊடுருவல் இயக்கத்தில் இருந்தால், பின்னால் உள்ளது தெரியாது.</string>
     <string name="settings_smooth_corners">மென்மையான மூலைகள் (சோதனை)</string>
     <string name="settings_smooth_corners_hint">வட்டமான மூலைகள் வட்ட வில்லாக இல்லாமல், நேரான விளிம்புகளுடன் படிப்படியாக இணையும்.</string>
+    <string name="settings_section_today">இன்று மற்றும் எடை</string>
     <string name="settings_show_weight">எடையைக் காட்டு</string>
     <string name="settings_show_weight_hint">ஆஃப் செய்தால், Saltboard முழுவதும் எடை அளவீடுகள் மறைக்கப்படும். உங்கள் தரவு Garmin Connect-இல் அப்படியே இருக்கும்.</string>
     <string name="settings_section_about">அறிமுகம்</string>
@@ -104,9 +107,13 @@
     <string name="settings_contributors">பங்களிப்பாளர்கள்</string>
     <string name="settings_contact">தொடர்பும் கருத்தும்</string>
     <string name="settings_email">பராமரிப்பாளருக்கு மின்னஞ்சல் அனுப்பு</string>
+    <string name="settings_section_clear">அழித்தலும் மீட்டமைத்தலும்</string>
     <string name="settings_clear_cache">சேமித்த தரவை அழி</string>
     <string name="settings_cache_cleared">சேமித்த தரவு அழிக்கப்பட்டது. இணைத்த அமர்வுகள் இணைந்தே இருக்கும்.</string>
     <string name="settings_clear_cache_hint">உங்கள் தரவை Garmin-இலிருந்து மீண்டும் ஏற்றும். அமைப்புகளும் இணைத்த அமர்வுகளும் அப்படியே இருக்கும்.</string>
+    <string name="settings_clear_cache_title">சேமித்த தரவை அழிக்கவா?</string>
+    <string name="settings_clear_cache_text">இது இந்த மொபைலில் சேமித்த Garmin தரவை அழிக்கும். நீங்கள் ஆன்லைனில் இருக்கும்போது அது மீண்டும் ஏற்றப்படும்; அதுவரை காட்ட எதுவும் இருக்காது. அமைப்புகளும் இணைத்த அமர்வுகளும் அப்படியே இருக்கும்.</string>
+    <string name="settings_clear_cache_confirm">அழி</string>
     <string name="settings_reset">இயல்புநிலைக்கு மீட்டமை</string>
     <string name="settings_reset_hint">எல்லா அமைப்புகளையும் மீட்டமைத்து, சேமித்த தரவை அழிக்கும். நீங்கள் உள்நுழைந்தே இருப்பீர்கள்.</string>
     <string name="settings_reset_title">இயல்புநிலைக்கு மீட்டமைக்கவா?</string>
@@ -120,6 +127,7 @@
     <string name="settings_log_out_text">இது உங்கள் API விசை, சேமித்த தரவு அனைத்தும், நீங்கள் இணைத்த அமர்வுகள் ஆகியவற்றை இந்த மொபைலிலிருந்து அகற்றும். உங்கள் பயிற்சிகள் Garmin Connect-இல் அப்படியே இருக்கும்.</string>
     <string name="hint_open_garmin_connect">Garmin Connect-ஐத் திற</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect-ஐத் திற, வேறோர் ஆப்ஸ் திறக்கும்</string>
+    <string name="opens_outside_app">ஆப்ஸுக்கு வெளியே திறக்கும்</string>
     <string name="settings_section_language">மொழி</string>
     <string name="settings_ai_note">AI மூலம் மொழிபெயர்க்கப்பட்டது</string>
     <string name="settings_ai_note_hint">AI தவறு செய்யலாம், எனவே சில சொற்கள் தவறாக இருக்கலாம்.</string>

@@ -68,7 +68,9 @@
     <string name="settings_section_key">Clave de API</string>
     <string name="settings_key_note">Las claves de Personal API caducan al final del periodo que elegiste al crearlas (un año como máximo). Crea una nueva antes de que caduque.</string>
     <string name="settings_replace_key">Cambiar clave</string>
-    <string name="settings_replace_key_hint">Elimina la clave actual y abre el inicio de sesión</string>
+    <string name="settings_replace_key_hint">Elimina la clave actual, los datos guardados y las sesiones unidas, y luego abre el inicio de sesión</string>
+    <string name="settings_replace_key_title">¿Cambiar tu clave de API?</string>
+    <string name="settings_replace_key_text">Ten a mano tu nueva clave. Se eliminarán la clave actual, todos los datos guardados y tus sesiones unidas de este teléfono, y luego se abrirá el inicio de sesión. El idioma de la app volverá a Automático, se olvidarán tus opciones para las imágenes compartidas y se desactivará tu foto de perfil. Tus actividades siguen en Garmin Connect.</string>
     <string name="settings_profile_picture">Mostrar mi foto de perfil de Garmin</string>
     <string name="settings_profile_picture_hint">Carga la foto desde el servidor que indica Garmin (actualmente el de Amazon), que ve tu dirección IP y la dirección de la foto.</string>
     <string name="settings_section_appearance">Apariencia</string>
@@ -86,8 +88,9 @@
     <string name="settings_translucent_bars_hint">La barra de navegación y las barras superiores flotan sobre el contenido, translúcidas y difuminadas. Se vuelven opacas cuando el ahorro de batería o la transparencia reducida están activados.</string>
     <string name="settings_smooth_corners">Esquinas suaves (experimental)</string>
     <string name="settings_smooth_corners_hint">Las esquinas redondeadas pasan gradualmente a los bordes rectos en lugar de seguir un arco circular.</string>
+    <string name="settings_section_today">Hoy y peso</string>
     <string name="settings_show_weight">Mostrar peso</string>
-    <string name="settings_show_weight_hint">Oculta los pesajes en todo Saltboard. Tus datos siguen en Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Si está desactivado, los pesajes se ocultan en todo Saltboard. Tus datos siguen en Garmin Connect.</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_version">Saltboard %1$s (compilación %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -101,9 +104,13 @@
     <string name="settings_contributors">Colaboradores</string>
     <string name="settings_contact">Contacto y comentarios</string>
     <string name="settings_email">Enviar un correo al desarrollador</string>
+    <string name="settings_section_clear">Borrar y restablecer</string>
     <string name="settings_clear_cache">Borrar datos guardados</string>
     <string name="settings_cache_cleared">Datos guardados borrados. Las sesiones unidas siguen unidas.</string>
     <string name="settings_clear_cache_hint">Vuelve a cargar tus datos de Garmin. Los ajustes y las sesiones unidas se conservan.</string>
+    <string name="settings_clear_cache_title">¿Borrar los datos guardados?</string>
+    <string name="settings_clear_cache_text">Se borrarán los datos de Garmin guardados en este teléfono. Se cargarán de nuevo cuando tengas conexión; hasta entonces no habrá nada que mostrar. Los ajustes y las sesiones unidas se conservan.</string>
+    <string name="settings_clear_cache_confirm">Borrar</string>
     <string name="settings_reset">Restablecer valores predeterminados</string>
     <string name="settings_reset_hint">Restablece todos los ajustes y borra los datos guardados. No se cierra la sesión.</string>
     <string name="settings_reset_title">¿Restablecer valores predeterminados?</string>
@@ -118,6 +125,7 @@
 
     <string name="hint_open_garmin_connect">Abrir Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir Garmin Connect, abre otra app</string>
+    <string name="opens_outside_app">Se abre fuera de la app</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

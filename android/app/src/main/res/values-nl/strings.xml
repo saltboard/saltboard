@@ -75,7 +75,9 @@
     <string name="settings_section_key">API-sleutel</string>
     <string name="settings_key_note">Personal API-sleutels verlopen na de periode die je bij het maken hebt gekozen (hoogstens een jaar). Maak een nieuwe voordat die van jou verloopt.</string>
     <string name="settings_replace_key">Sleutel vervangen</string>
-    <string name="settings_replace_key_hint">Verwijdert de huidige sleutel en opent het inlogscherm</string>
+    <string name="settings_replace_key_hint">Verwijdert de huidige sleutel, opgeslagen gegevens en samengevoegde sessies en opent daarna het inlogscherm</string>
+    <string name="settings_replace_key_title">API-sleutel vervangen?</string>
+    <string name="settings_replace_key_text">Houd je nieuwe sleutel bij de hand. De huidige sleutel, alle opgeslagen gegevens en je samengevoegde sessies verdwijnen van deze telefoon en daarna opent het inlogscherm. De app-taal gaat terug naar Automatisch, je keuzes voor gedeelde afbeeldingen worden vergeten en je profielfoto wordt uitgezet. Je activiteiten blijven in Garmin Connect.</string>
     <string name="settings_profile_picture">Mijn Garmin-profielfoto tonen</string>
     <string name="settings_profile_picture_hint">Laadt de foto van de server die Garmin ervoor opgeeft (nu die van Amazon), die je IP-adres en het adres van de foto ziet.</string>
     <string name="settings_section_appearance">Weergave</string>
@@ -93,6 +95,7 @@
     <string name="settings_translucent_bars_hint">De navigatiebalk en de bovenste balk zweven boven de inhoud, doorschijnend en vervaagd. Ze zijn ondoorzichtig als Batterijbesparing of verminderde transparantie aanstaat.</string>
     <string name="settings_smooth_corners">Vloeiende hoeken (experimenteel)</string>
     <string name="settings_smooth_corners_hint">Afgeronde hoeken lopen geleidelijk over in de rechte randen in plaats van een cirkelboog te volgen.</string>
+    <string name="settings_section_today">Vandaag en gewicht</string>
     <string name="settings_show_weight">Gewicht tonen</string>
     <string name="settings_show_weight_hint">Als dit uitstaat, zijn wegingen overal in Saltboard verborgen. Je gegevens blijven in Garmin Connect.</string>
     <string name="settings_section_about">Over</string>
@@ -107,9 +110,13 @@
     <string name="settings_contributors">Bijdragers</string>
     <string name="settings_contact">Contact en feedback</string>
     <string name="settings_email">De ontwikkelaar mailen</string>
+    <string name="settings_section_clear">Wissen en herstellen</string>
     <string name="settings_clear_cache">Opgeslagen gegevens wissen</string>
     <string name="settings_cache_cleared">Opgeslagen gegevens gewist. Samengevoegde sessies blijven samengevoegd.</string>
     <string name="settings_clear_cache_hint">Laadt je gegevens opnieuw van Garmin. Instellingen en samengevoegde sessies blijven.</string>
+    <string name="settings_clear_cache_title">Opgeslagen gegevens wissen?</string>
+    <string name="settings_clear_cache_text">De Garmin-gegevens die op deze telefoon zijn opgeslagen, worden gewist. Ze worden opnieuw geladen zodra je online bent; tot dan valt er niets te tonen. Instellingen en samengevoegde sessies blijven.</string>
+    <string name="settings_clear_cache_confirm">Wissen</string>
     <string name="settings_reset">Standaardinstellingen herstellen</string>
     <string name="settings_reset_hint">Herstelt de standaardinstellingen en wist opgeslagen gegevens. Je blijft ingelogd.</string>
     <string name="settings_reset_title">Standaardinstellingen herstellen?</string>
@@ -124,6 +131,7 @@
 
     <string name="hint_open_garmin_connect">Garmin Connect openen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect openen, opent een andere app</string>
+    <string name="opens_outside_app">Opent buiten de app</string>
 
     <string name="settings_section_language">Taal</string>
     <string name="settings_ai_note">Vertaald met AI</string>

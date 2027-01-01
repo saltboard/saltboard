@@ -81,7 +81,9 @@
     <string name="settings_section_key">مفتاح API</string>
     <string name="settings_key_note">تنتهي صلاحية مفاتيح Personal API بعد المدة التي اخترتها عند إنشائها (سنة واحدة كحد أقصى). يُرجى إنشاء مفتاح جديد قبل انتهاء صلاحيته.</string>
     <string name="settings_replace_key">استبدال المفتاح</string>
-    <string name="settings_replace_key_hint">يزيل المفتاح الحالي ويفتح شاشة تسجيل الدخول</string>
+    <string name="settings_replace_key_hint">يزيل المفتاح الحالي والبيانات المحفوظة ومعلومات الجلسات المدمجة، ثم يفتح شاشة تسجيل الدخول</string>
+    <string name="settings_replace_key_title">استبدال مفتاح API؟</string>
+    <string name="settings_replace_key_text">جهّز مفتاحك الجديد. سيؤدي هذا إلى إزالة المفتاح الحالي وجميع البيانات المحفوظة ومعلومات الجلسات المدمجة من هذا الهاتف، ثم فتح شاشة تسجيل الدخول. تعود لغة التطبيق إلى «تلقائي»، وتُنسى خياراتك للصور التي تشاركها، ويتوقف عرض صورة الملف الشخصي. تبقى أنشطتك في Garmin Connect.</string>
     <string name="settings_profile_picture">إظهار صورة ملفي الشخصي على Garmin</string>
     <string name="settings_profile_picture_hint">يحمّل الصورة من الخادم الذي يحدده Garmin لها (خادم Amazon حاليًا)، ويرى هذا الخادم عنوان IP الخاص بك وعنوان الصورة.</string>
     <string name="settings_section_appearance">المظهر</string>
@@ -99,8 +101,9 @@
     <string name="settings_translucent_bars_hint">يطفو شريط التنقّل والأشرطة العلوية فوق المحتوى، شبه شفافة وضبابية. تصبح غير شفافة أثناء تشغيل توفير البطارية أو تقليل الشفافية.</string>
     <string name="settings_smooth_corners">زوايا ناعمة (تجريبي)</string>
     <string name="settings_smooth_corners_hint">تنحني الزوايا المستديرة تدريجيًا نحو الحواف المستقيمة بدلًا من اتباع قوس دائري.</string>
+    <string name="settings_section_today">اليوم والوزن</string>
     <string name="settings_show_weight">إظهار الوزن</string>
-    <string name="settings_show_weight_hint">يخفي الأوزان في كل Saltboard. تبقى بياناتك في Garmin Connect.</string>
+    <string name="settings_show_weight_hint">عند إيقافه، تُخفى الأوزان في كل Saltboard. تبقى بياناتك في Garmin Connect.</string>
     <string name="settings_section_about">حول</string>
     <string name="settings_version">&#x200F;Saltboard %1$s (الإصدار %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -114,9 +117,13 @@
     <string name="settings_contributors">المساهمون</string>
     <string name="settings_contact">التواصل والملاحظات</string>
     <string name="settings_email">راسل المطوّر عبر البريد الإلكتروني</string>
+    <string name="settings_section_clear">المسح وإعادة الضبط</string>
     <string name="settings_clear_cache">مسح البيانات المحفوظة</string>
     <string name="settings_cache_cleared">تم مسح البيانات المحفوظة. تبقى الجلسات المدمجة كما هي.</string>
     <string name="settings_clear_cache_hint">يحمّل بياناتك من Garmin من جديد. تبقى الإعدادات والجلسات المدمجة.</string>
+    <string name="settings_clear_cache_title">مسح البيانات المحفوظة؟</string>
+    <string name="settings_clear_cache_text">سيؤدي هذا إلى إزالة بيانات Garmin المحفوظة على هذا الهاتف. ستُحمَّل من جديد عند الاتصال بالإنترنت، وحتى ذلك الحين لن يكون هناك ما يُعرض. تبقى الإعدادات والجلسات المدمجة.</string>
+    <string name="settings_clear_cache_confirm">مسح</string>
     <string name="settings_reset">إعادة الضبط إلى الإعدادات الافتراضية</string>
     <string name="settings_reset_hint">يعيد ضبط كل الإعدادات ويمسح البيانات المحفوظة. يبقى تسجيل دخولك كما هو.</string>
     <string name="settings_reset_title">إعادة الضبط إلى الإعدادات الافتراضية؟</string>
@@ -132,6 +139,7 @@
     <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
     <string name="hint_open_garmin_connect">فتح Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">فتح Garmin Connect، يفتح تطبيقًا آخر</string>
+    <string name="opens_outside_app">يفتح خارج التطبيق</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

@@ -68,7 +68,9 @@
     <string name="settings_section_key">Kunci API</string>
     <string name="settings_key_note">Kunci Personal API kedaluwarsa setelah jangka waktu yang Anda pilih saat membuatnya (paling lama satu tahun). Buat kunci baru sebelum kunci Anda kedaluwarsa.</string>
     <string name="settings_replace_key">Ganti kunci</string>
-    <string name="settings_replace_key_hint">Menghapus kunci saat ini dan membuka halaman masuk</string>
+    <string name="settings_replace_key_hint">Menghapus kunci saat ini, data tersimpan, dan sesi yang digabungkan, lalu membuka halaman masuk</string>
+    <string name="settings_replace_key_title">Ganti kunci API Anda?</string>
+    <string name="settings_replace_key_text">Siapkan kunci baru Anda. Tindakan ini menghapus kunci saat ini, semua data tersimpan, dan sesi yang digabungkan dari ponsel ini, lalu membuka halaman masuk. Bahasa aplikasi kembali ke Otomatis, pilihan Anda untuk gambar yang dibagikan dihapus, dan foto profil Anda dinonaktifkan. Aktivitas Anda tetap ada di Garmin Connect.</string>
     <string name="settings_profile_picture">Tampilkan foto profil Garmin saya</string>
     <string name="settings_profile_picture_hint">Memuat foto dari server yang ditentukan Garmin (saat ini milik Amazon), yang dapat melihat alamat IP Anda dan alamat fotonya.</string>
     <string name="settings_section_appearance">Tampilan</string>
@@ -86,8 +88,9 @@
     <string name="settings_translucent_bars_hint">Bilah navigasi dan bilah atas mengambang di atas konten, semi-transparan dan buram. Kedua bilah ini tidak tembus pandang saat Penghemat Baterai atau pengurangan transparansi aktif.</string>
     <string name="settings_smooth_corners">Sudut halus (eksperimental)</string>
     <string name="settings_smooth_corners_hint">Sudut membulat menyatu secara bertahap dengan tepi lurus, bukan mengikuti busur lingkaran.</string>
+    <string name="settings_section_today">Hari ini dan berat badan</string>
     <string name="settings_show_weight">Tampilkan berat badan</string>
-    <string name="settings_show_weight_hint">Menyembunyikan penimbangan di seluruh Saltboard. Data Anda tetap ada di Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Jika dinonaktifkan, penimbangan disembunyikan di seluruh Saltboard. Data Anda tetap ada di Garmin Connect.</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_version">Saltboard %1$s (build %2$d)</string>
     <string name="channel_beta_description">Versi beta</string>
@@ -100,9 +103,13 @@
     <string name="settings_contributors">Kontributor</string>
     <string name="settings_contact">Kontak &amp; masukan</string>
     <string name="settings_email">Kirim email ke pengelola</string>
+    <string name="settings_section_clear">Hapus dan pulihkan</string>
     <string name="settings_clear_cache">Hapus data tersimpan</string>
     <string name="settings_cache_cleared">Data tersimpan dihapus. Sesi yang digabungkan tetap tergabung.</string>
     <string name="settings_clear_cache_hint">Memuat ulang data Anda dari Garmin. Setelan dan sesi yang digabungkan tetap ada.</string>
+    <string name="settings_clear_cache_title">Hapus data tersimpan?</string>
+    <string name="settings_clear_cache_text">Tindakan ini menghapus data Garmin yang tersimpan di ponsel ini. Data akan dimuat lagi saat Anda online; sampai saat itu, tidak ada yang dapat ditampilkan. Setelan dan sesi yang digabungkan tetap ada.</string>
+    <string name="settings_clear_cache_confirm">Hapus</string>
     <string name="settings_reset">Pulihkan setelan bawaan</string>
     <string name="settings_reset_hint">Memulihkan setelan bawaan dan menghapus data tersimpan. Anda tetap masuk.</string>
     <string name="settings_reset_title">Pulihkan setelan bawaan?</string>
@@ -117,6 +124,7 @@
 
     <string name="hint_open_garmin_connect">Buka Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Buka Garmin Connect, membuka aplikasi lain</string>
+    <string name="opens_outside_app">Dibuka di luar aplikasi</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

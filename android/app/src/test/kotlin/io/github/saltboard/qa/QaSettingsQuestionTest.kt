@@ -6,6 +6,7 @@ package io.github.saltboard.qa
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.R
+import io.github.saltboard.feature.settings.SettingsQuestion
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.testing.LocaleRule
 import io.github.saltboard.testing.settle
@@ -21,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The render `settings-reset` holds the open dialog over the dimmed settings. */
+/** A render such as `settings-reset` holds the open question over the dimmed settings. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -29,16 +30,29 @@ import org.robolectric.annotation.GraphicsMode
     application = android.app.Application::class,
     qualifiers = "en-rUS-w411dp-h914dp-notnight-mdpi",
 )
-class QaResetDialogTest {
+class QaSettingsQuestionTest {
     @get:Rule
     val locales = LocaleRule()
 
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    /** A new question of the settings needs a screen in the job. */
     @Test
-    fun theDialogIsOnTheImage() {
-        val screen = QaScreen.parse("settings-reset")
+    fun everyQuestionHasAScreen() = assertEquals(
+        SettingsQuestion.entries,
+        QaSettingsQuestion.SCREENS.values.toList(),
+    )
+
+    @Test
+    fun theFirstRowIsReachedToo() = assertDialogIsOnTheImage("settings-replace-key")
+
+    @Test
+    fun theDialogIsOnTheImage() = assertDialogIsOnTheImage("settings-reset")
+
+    private fun assertDialogIsOnTheImage(key: String) {
+        val screen = QaScreen.parse(key)
+        val question = QaSettingsQuestion.SCREENS.getValue(screen.kind)
         val app = SyntheticApp(compose.activity)
         app.applySettings(ScreenshotRenderTest.start(screen))
         compose.mainClock.autoAdvance = false
@@ -47,9 +61,9 @@ class QaResetDialogTest {
         val title = compose.activity.getString(R.string.settings_reset)
         compose.settleUntil(STEPS, title) { compose.shows(title) }
 
-        val image = QaResetDialog(compose, compose::settle).openAndCapture()
+        val image = QaSettingsQuestion(compose, compose::settle).openAndCapture(question)
 
-        assertTrue(compose.shows(compose.activity.getString(R.string.settings_reset_title)))
+        assertTrue(compose.shows(compose.activity.getString(question.title)))
         assertEquals(411 to 914, image.width to image.height)
         // Down the middle: the dimmed page, the dialog, the dimmed page.
         val column = (0 until image.height).map { image.getColor(image.width / 2, it).luminance() }
@@ -61,14 +75,16 @@ class QaResetDialogTest {
 
     @Test
     fun theDialogTakesNoScrollPosition() {
-        val inputs = mapOf("screen" to "settings-reset", "scroll_to" to "end")
-        assertThrows(QaInputException::class.java) { QaRequest.parse(inputs) }
+        for (kind in QaSettingsQuestion.SCREENS.keys) {
+            val inputs = mapOf("screen" to kind.key, "scroll_to" to "end")
+            assertThrows(kind.key, QaInputException::class.java) { QaRequest.parse(inputs) }
+        }
     }
 
     private companion object {
         const val STEPS = 40
 
-        /** Two texts and two buttons; far less than the page. */
+        /** A title, a text and two buttons; far less than the page. */
         val DIALOG_HEIGHT = 120..500
 
         /** Between the light surface of a dialog and the same surface under the scrim. */

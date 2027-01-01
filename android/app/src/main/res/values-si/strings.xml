@@ -73,7 +73,9 @@
     <string name="settings_section_key">API යතුර</string>
     <string name="settings_key_note">Personal API යතුරක් සාදන විට ඔබ තෝරාගත් කාලයෙන් පසු (උපරිම වසරක්) එය කල් ඉකුත් වේ. ඔබේ යතුර කල් ඉකුත් වීමට පෙර අලුත් එකක් සාදන්න.</string>
     <string name="settings_replace_key">යතුර මාරු කරන්න</string>
-    <string name="settings_replace_key_hint">දැන් ඇති යතුර ඉවත් කර පුරනය වීමේ තිරය විවෘත කරයි</string>
+    <string name="settings_replace_key_hint">දැන් ඇති යතුර, සුරැකි දත්ත සහ එක් කළ සැසි ඉවත් කර, පසුව පුරනය වීමේ තිරය විවෘත කරයි</string>
+    <string name="settings_replace_key_title">ඔබේ API යතුර මාරු කරන්නද?</string>
+    <string name="settings_replace_key_text">ඔබේ නව යතුර සූදානම් කර ගන්න. මෙය දැන් ඇති යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමා, පසුව පුරනය වීමේ තිරය විවෘත කරයි. යෙදුමේ භාෂාව නැවත ස්වයංක්‍රීය වේ, බෙදාගන්නා රූප සඳහා ඔබ කළ තේරීම් මැකේ, ඔබේ පැතිකඩ පින්තූරය අක්‍රිය වේ. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
     <string name="settings_profile_picture">මගේ Garmin පැතිකඩ පින්තූරය පෙන්වන්න</string>
     <string name="settings_profile_picture_hint">Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) පින්තූරය ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ.</string>
     <string name="settings_section_appearance">පෙනුම</string>
@@ -91,6 +93,7 @@
     <string name="settings_translucent_bars_hint">සංචාලන තීරුව සහ ඉහළ තීරුව අන්තර්ගතයට උඩින්, අඩක් විනිවිද පෙනෙන සේ බොඳව පාවේ. බැටරි සුරැකුම හෝ අඩු විනිවිදභාවය ක්‍රියාත්මක විට ඒවා විනිවිද නොපෙනේ.</string>
     <string name="settings_smooth_corners">සුමට කොන් (පරීක්ෂණාත්මක)</string>
     <string name="settings_smooth_corners_hint">වටකුරු කොන් වෘත්ත චාපයක් මෙන් නොව, සෘජු දාරවලට ක්‍රමයෙන් නැමේ.</string>
+    <string name="settings_section_today">අද සහ බර</string>
     <string name="settings_show_weight">බර පෙන්වන්න</string>
     <string name="settings_show_weight_hint">අක්‍රිය කළ විට Saltboard හි සෑම තැනකම බර කිරීම් සඟවයි. ඔබේ දත්ත Garmin Connect හි පවතී.</string>
     <string name="settings_section_about">මේ ගැන</string>
@@ -105,9 +108,13 @@
     <string name="settings_contributors">දායකයෝ</string>
     <string name="settings_contact">සම්බන්ධ වීම සහ අදහස්</string>
     <string name="settings_email">නඩත්තු කරන්නාට ඊමේල් යවන්න</string>
+    <string name="settings_section_clear">මැකීම සහ යළි සැකසීම</string>
     <string name="settings_clear_cache">සුරැකි දත්ත මකන්න</string>
     <string name="settings_cache_cleared">සුරැකි දත්ත මකා දමන ලදී. එක් කළ සැසි එලෙසම පවතී.</string>
     <string name="settings_clear_cache_hint">ඔබේ දත්ත Garmin වෙතින් නැවත පූරණය කරයි. සැකසීම් සහ එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_clear_cache_title">සුරැකි දත්ත මකන්නද?</string>
+    <string name="settings_clear_cache_text">මෙය මෙම දුරකථනයේ සුරැකි Garmin දත්ත මකයි. ඔබ සබැඳි වූ විට ඒවා නැවත පූරණය වේ; එතෙක් පෙන්වීමට කිසිවක් නැත. සැකසීම් සහ එක් කළ සැසි එලෙසම පවතී.</string>
+    <string name="settings_clear_cache_confirm">මකන්න</string>
     <string name="settings_reset">පෙරනිමි සැකසීම්වලට යළි සකසන්න</string>
     <string name="settings_reset_hint">සියලු සැකසීම් යළි සකසා සුරැකි දත්ත මකයි. ඔබ පුරනය වී සිටියි.</string>
     <string name="settings_reset_title">පෙරනිමි සැකසීම්වලට යළි සකසන්නද?</string>
@@ -121,6 +128,7 @@
     <string name="settings_log_out_text">මෙය ඔබේ API යතුර, සුරැකි සියලු දත්ත සහ ඔබ එක් කළ සැසි මෙම දුරකථනයෙන් මකා දමයි. ඔබේ ව්‍යායාම Garmin Connect හි පවතී.</string>
     <string name="hint_open_garmin_connect">Garmin Connect විවෘත කරන්න</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect විවෘත කරන්න, වෙනත් යෙදුමක් විවෘත වේ</string>
+    <string name="opens_outside_app">යෙදුමෙන් පිටත විවෘත වේ</string>
     <string name="settings_section_language">භාෂාව</string>
     <string name="settings_ai_note">AI මගින් පරිවර්තනය කර ඇත</string>
     <string name="settings_ai_note_hint">AI අතින් වැරදි සිදු විය හැකි බැවින් සමහර වචන වැරදි විය හැක.</string>

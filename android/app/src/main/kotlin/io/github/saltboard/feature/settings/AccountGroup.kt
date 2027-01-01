@@ -43,12 +43,13 @@ internal fun AccountGroup(
             LinkRow(R.string.login_create_key, shapes, open)
         }
         row { shapes ->
-            SegmentedListItem(
-                // Replacing the key wipes it: confirm first (same dialog as Log out).
-                onClick = onReplaceKey,
-                shapes = shapes,
-                supportingContent = { Text(stringResource(R.string.settings_replace_key_hint)) },
-            ) { Text(stringResource(R.string.settings_replace_key)) }
+            QuestionRow(
+                SettingsQuestion.ReplaceKey,
+                R.string.settings_replace_key,
+                R.string.settings_replace_key_hint,
+                shapes,
+                onReplaceKey,
+            )
         }
         row { shapes ->
             SwitchListItem(

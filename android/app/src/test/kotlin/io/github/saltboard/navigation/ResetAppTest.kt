@@ -26,7 +26,7 @@ import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.feature.activities.ActivityFilter
 import io.github.saltboard.feature.activities.ActivityFilterMemory
-import io.github.saltboard.feature.settings.RESET_ROW_TAG
+import io.github.saltboard.feature.settings.SettingsQuestion
 import io.github.saltboard.feature.trends.TrendsPeriod
 import io.github.saltboard.qa.QaStart
 import io.github.saltboard.qa.SyntheticApp
@@ -289,7 +289,8 @@ class ResetAppTest {
 
     /** The row, which is one button, and the button of the dialog. */
     private fun reset() {
-        compose.onNodeWithTag(RESET_ROW_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag(SettingsQuestion.Reset.opensTag)
+            .performSemanticsAction(SemanticsActions.OnClick)
         waitFor(R.string.settings_reset_title)
         val confirm = hasText(text(R.string.settings_reset_confirm)) and hasClickAction()
         compose.onNode(confirm).performClick()

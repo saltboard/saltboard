@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Settings → Data and privacy on Robolectric: the "Full privacy policy" link sits right under the
- * Privacy text, is one action whose label and hint TalkBack reads together, and opens
+ * privacy rows, is one action whose label and hint TalkBack reads together, and opens
  * `PRIVACY.md` in the browser; each text row is one TalkBack node and not an action.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -81,9 +81,9 @@ class LegalGroupTest {
     }
 
     @Test
-    fun privacyPolicyLinkSitsBetweenThePrivacyTextAndTheTrademarks() {
+    fun privacyPolicyLinkSitsBetweenThePrivacyRowsAndTheTrademarks() {
         showGroup()
-        val privacy = compose.onNodeWithText(string(R.string.settings_privacy_text))
+        val privacy = compose.onNodeWithText(string(R.string.settings_picture_text))
             .getBoundsInRoot()
         val link = compose.onNodeWithText(string(R.string.settings_privacy_policy))
             .getBoundsInRoot()
@@ -100,6 +100,9 @@ class LegalGroupTest {
             R.string.settings_unofficial_title to R.string.settings_unofficial_text,
             R.string.settings_source_title to R.string.settings_source_text,
             R.string.settings_privacy_title to R.string.settings_privacy_text,
+            R.string.settings_maps_title to R.string.settings_maps_text,
+            R.string.settings_github_title to R.string.settings_github_text,
+            R.string.settings_picture_title to R.string.settings_picture_text,
             R.string.settings_trademarks_title to R.string.settings_trademarks_text,
         )
         for ((title, text) in rows) {

@@ -59,7 +59,10 @@ on:
           - share-image
           - arrange-today
           - settings
+          - settings-replace-key
+          - settings-clear
           - settings-reset
+          - settings-log-out
           - language
           - licences
           - licence-text

@@ -60,7 +60,9 @@
     <string name="settings_section_key">API 金鑰</string>
     <string name="settings_key_note">個人 API 金鑰會在建立時選擇的期限後到期（最長一年）。請在到期前建立新金鑰。</string>
     <string name="settings_replace_key">更換金鑰</string>
-    <string name="settings_replace_key_hint">刪除目前金鑰並開啟登入頁</string>
+    <string name="settings_replace_key_hint">刪除目前金鑰、已儲存的資料和合併活動的記錄，然後開啟登入頁</string>
+    <string name="settings_replace_key_title">要更換 API 金鑰嗎？</string>
+    <string name="settings_replace_key_text">請先準備好新金鑰。這會從這部手機上刪除目前金鑰、所有已儲存的資料和合併活動的記錄，然後開啟登入頁。應用程式語言會恢復為「自動」，你為分享的圖片所做的選擇會被清除，個人檔案相片會關閉。你的活動仍保留在 Garmin Connect 中。</string>
     <string name="settings_profile_picture">顯示我的 Garmin 個人檔案相片</string>
     <string name="settings_profile_picture_hint">從 Garmin 指定的伺服器（目前是 Amazon）載入相片，該伺服器能看到你的 IP 位址和相片的位址。</string>
     <string name="settings_section_appearance">外觀</string>
@@ -78,8 +80,9 @@
     <string name="settings_translucent_bars_hint">導覽列和頂部列懸浮在內容上方，呈半透明模糊效果。開啟省電模式或降低透明度時，會變為不透明。</string>
     <string name="settings_smooth_corners">平滑圓角（實驗性）</string>
     <string name="settings_smooth_corners_hint">圓角以連續曲線逐漸過渡到直邊，而不是沿圓弧彎曲。</string>
+    <string name="settings_section_today">今天與體重</string>
     <string name="settings_show_weight">顯示體重</string>
-    <string name="settings_show_weight_hint">在整個 Saltboard 中隱藏體重紀錄。你的資料保留在 Garmin Connect 中。</string>
+    <string name="settings_show_weight_hint">關閉後，整個 Saltboard 都會隱藏體重紀錄。你的資料保留在 Garmin Connect 中。</string>
     <string name="settings_section_about">關於</string>
     <string name="settings_version">Saltboard %1$s（版本號 %2$d）</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -93,9 +96,13 @@
     <string name="settings_contributors">貢獻者</string>
     <string name="settings_contact">聯絡與意見回饋</string>
     <string name="settings_email">寄電子郵件給開發者</string>
+    <string name="settings_section_clear">清除與重設</string>
     <string name="settings_clear_cache">清除已儲存的資料</string>
     <string name="settings_cache_cleared">已清除儲存的資料。已合併的活動仍保持合併。</string>
     <string name="settings_clear_cache_hint">從 Garmin 重新載入你的資料。設定和已合併的活動會保留。</string>
+    <string name="settings_clear_cache_title">要清除已儲存的資料嗎？</string>
+    <string name="settings_clear_cache_text">這會刪除這部手機上儲存的 Garmin 資料。連上網路後會重新載入；在此之前沒有內容可顯示。設定和已合併的活動會保留。</string>
+    <string name="settings_clear_cache_confirm">清除</string>
     <string name="settings_reset">恢復預設設定</string>
     <string name="settings_reset_hint">重設所有設定並清除已儲存的資料。你會保持登入狀態。</string>
     <string name="settings_reset_title">要恢復預設設定嗎？</string>
@@ -109,6 +116,7 @@
     <string name="settings_log_out_text">這會從這部手機上刪除你的 API 金鑰、所有已儲存的資料和合併活動的記錄。你的活動仍保留在 Garmin Connect 中。</string>
     <string name="hint_open_garmin_connect">開啟 Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">開啟 Garmin Connect，將開啟另一個應用程式</string>
+    <string name="opens_outside_app">在應用程式外開啟</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

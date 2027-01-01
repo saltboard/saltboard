@@ -4,12 +4,14 @@
 package io.github.saltboard.feature.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.components.ClockFormatToggle
@@ -91,7 +93,10 @@ internal fun ColorStyleRow(
     )
 }
 
-/** The [title], and under it the [hint], if any, and the [buttons], which get the title to read. */
+/**
+ * The [title], and under it the [hint], if any, and the [buttons], which get the title to read. The
+ * buttons stand at the same distance from the text above them, be it the hint or the title.
+ */
 @Composable
 private fun ChoiceRow(
     @StringRes title: Int,
@@ -101,8 +106,9 @@ private fun ChoiceRow(
 ) = SegmentedListItem(
     shapes = shapes,
     supportingContent = {
-        Column(verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s)) {
+        Column {
             hint?.let { Text(stringResource(it)) }
+            Spacer(Modifier.height(SaltboardSpacing.s))
             buttons(stringResource(title))
         }
     },

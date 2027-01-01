@@ -26,7 +26,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 
 | Input | What | Default |
 |---|---|---|
-| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `activity-map` (its full-screen map, turned, [below](#data-sets)), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `metric-body-battery-yesterday` (Body Battery of a day that is over), `metric-weight-d7` (the weight on 7D), `metric-weight-body-fat` (the Weight detail with body fat chosen in its switch; the window has to reach the History card, so at 200 % font a tall one), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `settings-reset` (the settings with the question of "Reset to defaults" open, [below](#data-sets)), `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
+| `screen` | The screen: `today`, `week` and `month` (Trends with that length), `day` (yesterday, pushed from the Month calendar), `activities`, `activities-filtered` (the Activities list as the sports of Trends open it: the type group of the newest activity in that activity's week, Monday to Sunday), `me` (Me, with the activity index that Activities leaves on the phone), `all-metrics` (the list of all metrics, pushed from Me), `activity-detail` (the newest activity), `activity-detail-lap-<n>` (the same with lap 1 to 4 selected, below), `activity-map` (its full-screen map, turned, [below](#data-sets)), `joined-session` (the newest sessions as one, with `share_parts`; [Joined sessions](#data-sets)), `metric-<metric>` (the metric detail of today, at its default range), `metric-vo2-max-all` (VO2max of all years: the All range), `metric-body-battery-yesterday` (Body Battery of a day that is over), `metric-weight-d7` (the weight on 7D), `metric-weight-body-fat` (the Weight detail with body fat chosen in its switch; the window has to reach the History card, so at 200 % font a tall one), `share-screen` (the Share screen of the newest activity), `share-image` (the share image alone, at its real size; [Share image](#share-image)), `arrange-today` (the page that moves and hides the cards of Today), `settings`, `settings-replace-key`, `settings-clear`, `settings-reset` and `settings-log-out` (the settings with that question open, [below](#data-sets)), `language`, `licences`, `licence-text` (the full text of the Apache License 2.0), `login`, `developer-options`, `network-log`, `network-log-entry` (the developer options and their network log with synthetic entries, below) | `today` |
 | `data_set` | A synthetic data set (below) | `typical-day` |
 | `state` | `loaded`, `loading`, `failed`, `offline`, `429`, `cold-start`, `after-midnight`, `old`, `refresh-failed`, `refresh-429` (below) | `loaded` |
 | `app_settings` | App settings as `key=value`, separated by commas or spaces, e.g. `use_translucent_bars=off, use_smooth_corners=off, units=imperial, clock_format=24h, surf_mode=on, show_weight=off`; on `share-image` and `share-screen` also the `share_*` choices ([Share image](#share-image)); on `today`, `activities` and `joined-session` also `share_parts` ([Joined sessions](#data-sets)); for the two maps of the README `activity_place=town` ([The invented town](#the-invented-town)) | none (the app's defaults) |
@@ -184,11 +184,12 @@ before: one row on both screens, and the joined view on `joined-session`, which 
 number, which is not in the file name, like any app setting: several numbers are [several sets](#several-sets-in-one-run).
 With `state=offline` the parts whose FIT file is not on the phone have their placeholder.
 
-**Reset to defaults.** `settings-reset` opens the settings, taps the row "Reset to defaults" as a finger would
-(`QaResetDialog`) and shows the open dialog over the dimmed page. With `show_weight=off` the dialog also says that the
-weight is shown again. It takes no `scroll_to`; where the window is too small for the text, the text scrolls and the image
+**Questions of the settings.** `settings-replace-key`, `settings-clear`, `settings-reset` and `settings-log-out` open the
+settings, tap "Replace key", "Clear saved data", "Reset to defaults" or "Log out" as a finger would (`QaSettingsQuestion`)
+and show the open dialog over the dimmed page. With `show_weight=off` the dialog of `settings-reset` also says that the
+weight is shown again. They take no `scroll_to`; where the window is too small for the text, the text scrolls and the image
 shows its beginning. The job lays the dialog out as wide as the window; on a phone it can
-be narrower, so its margins and line breaks are for a phone to show. The row itself is on `settings` with a tall window or an offset.
+be narrower, so its margins and line breaks are for a phone to show. The rows themselves are on `settings` with a tall window or an offset.
 
 **Developer options.** `developer-options`, `network-log` and `network-log-entry` turn the developer options on
 (#224). The job sends no HTTP request, so the network log is filled with synthetic entries (`SyntheticNetworkLog`):
@@ -288,7 +289,7 @@ images of a phone-sized window instead of one window taller than the job allows 
 what a phone shows. Positions, separated by commas or spaces, at most 10:
 
 - `top`: the screen as it opens (the default, and the image without `scroll_to`);
-- `end`: the end of the screen's list or column, a window's height at a time (About and the developer options at the
+- `end`: the end of the screen's list or column, a window's height at a time ("Clear and reset" and "Log out" at the
   end of Settings); a list longer than 60 windows fails the run, so `activities` needs a shorter data set (`five-months`);
 - an offset in dp, `1` to `20000`, e.g. `1800` (digits are always an offset; `0` or more than `20000` fails): scrolled as far as a finger would move, so a collapsing title bar
   takes its part first, and a shorter screen stops at its end;

@@ -24,13 +24,12 @@ import java.time.Instant
 private const val RELEASES_URL = "https://github.com/saltboard/saltboard/releases"
 
 /**
- * Settings → About: the version and build, the author, contributors, contact, email, releases
- * and what the app has stored: "Clear saved data" and "Reset to defaults" ([onReset] asks first).
+ * Settings → About: the version and build, the author, contributors, contact, email and releases.
  * Tapping the version calls [onVersionTap]: 7 taps turn on the hidden developer options (#224), as
  * on Android.
  */
 @Composable
-internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit, onReset: () -> Unit) {
+internal fun AboutGroup(onVersionTap: () -> Unit) {
     SegmentedGroup {
         row { shapes -> VersionRow(shapes, onVersionTap) }
         row { shapes ->
@@ -44,7 +43,12 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit, onRe
         }
         row { shapes ->
             val open = linkOut { openInBrowser(it, AboutLinks.CONTACT_URL) }
-            LinkRow(R.string.settings_contact, shapes, open)
+            LinkRow(
+                R.string.settings_contact,
+                shapes,
+                open,
+                R.string.settings_report_mistake_hint,
+            )
         }
         row { shapes ->
             val open = linkOut { openEmail(it, AboutLinks.CONTACT_EMAIL_URL) }
@@ -54,15 +58,6 @@ internal fun AboutGroup(onVersionTap: () -> Unit, onClearCache: () -> Unit, onRe
             val open = linkOut { openInBrowser(it, RELEASES_URL) }
             LinkRow(R.string.settings_releases, shapes, open)
         }
-        row { shapes ->
-            StoredDataRow(
-                R.string.settings_clear_cache,
-                R.string.settings_clear_cache_hint,
-                shapes,
-                onClick = onClearCache,
-            )
-        }
-        row { shapes -> ResetRow(shapes, onReset) }
     }
 }
 
