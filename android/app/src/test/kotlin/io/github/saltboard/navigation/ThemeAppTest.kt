@@ -5,17 +5,17 @@ package io.github.saltboard.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
 import io.github.saltboard.data.model.AppTheme
@@ -61,6 +61,12 @@ class ThemeAppTest {
                 hasContentDescription(DARK),
         )
 
+    private val page
+        get() = compose.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
+                hasAnyDescendant(hasContentDescription(DARK)),
+        )
+
     @Test
     fun theSettingsStayOpenAtTheSamePlace() {
         val app = SyntheticApp(compose.activity)
@@ -72,7 +78,8 @@ class ThemeAppTest {
         compose.settleUntil(STEPS, "Me") { exists(gear) }
         compose.onNode(gear).performClick()
         compose.settleUntil(STEPS, "the settings") { exists(hasContentDescription(DARK)) }
-        dark.performScrollTo()
+        // The scroll of TalkBack: performScrollTo needs a clock that runs by itself.
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL_PX) }
         compose.settle(STEPS)
         val place = place()
         assertTrue("the page is scrolled", scrolled() > 0f)
@@ -99,15 +106,15 @@ class ThemeAppTest {
     private fun exists(node: SemanticsMatcher) =
         compose.onAllNodes(node).fetchSemanticsNodes().isNotEmpty()
 
-    private fun place(): Rect = dark.fetchSemanticsNode().boundsInRoot
+    private fun place(): Offset = dark.fetchSemanticsNode().positionInRoot
 
     /** How far the page is scrolled, in px. */
-    private fun scrolled(): Float = compose.onAllNodes(
-        SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
-    ).fetchSemanticsNodes().maxOf { it.config[SemanticsProperties.VerticalScrollAxisRange].value() }
+    private fun scrolled(): Float =
+        page.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
     private companion object {
         const val STEPS = 20
+        const val SCROLL_PX = 400f
         const val DARK = "Theme, Dark"
     }
 }
