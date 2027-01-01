@@ -241,7 +241,8 @@ class ShareBottomBarRenderTest {
         show()
         for (shown in SaltboardLook.entries) {
             look = shown
-            compose.waitForIdle()
+            // The preview records its layer when it is drawn, which a test does only for an image.
+            val _ = compose.onRoot().captureToImage()
             compose.onNode(hasText(string(R.string.share_save))).performClick()
             compose.waitForIdle()
         }
