@@ -321,7 +321,7 @@ and every combination is one image:
 | Key | Values | Default |
 |---|---|---|
 | `share_sport` | a synthetic sport (`PreviewSport`, hyphens for underscores): `run` (road), `trail`, `track`, `treadmill`, `walk`, `hike`, `bike` (road), `mtb`, `gravel`, `indoor-bike`, `rowing` (indoor), `scull` (rowing on the water), `kayak`, `sailing`, `elliptical`, `stairs`, `yoga`, `pilates`, `climbing`, `basketball`, `football`, `golf`, `pool`, `open-water`, `wakesurf`, `strength`, …; a wrong name lists them all | `run` |
-| `share_style` | `time-of-day` (the light of `share_hour`), `day`, `sunset`, `night`, `match-theme` (Night with `theme=dark` in `system`, else Sunset) | `time-of-day` |
+| `share_style` | `time-of-day` (the light of `share_hour`), `day`, `sunset`, `night`, `match-theme` (Night in the dark theme, else Sunset) | `time-of-day` |
 | `share_hour` | `0` to `23`: the hour in the middle of the activity, for `share_style=time-of-day`. The synthetic activity has no position, so the fixed hours of `docs/ux-art.md` §7.7 apply: `12` is day, `18` a low sun, `22` night | `10` (day) |
 | `share_format` | `story`, `post` | `story` |
 | `share_background` | `map` (a stand-in, below), `route-only`, `none` | `map` |
