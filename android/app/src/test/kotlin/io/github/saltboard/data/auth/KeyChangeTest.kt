@@ -22,6 +22,7 @@ import io.github.saltboard.testing.garminRepository
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -55,7 +56,10 @@ class KeyChangeTest {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val fence = SessionFence()
     private val codes = FakeAccountCodes()
-    private val clock = FakeClock()
+
+    /** Moves on with every look at it, so that a refresh never takes the answer before it. */
+    private val ticks = AtomicLong()
+    private val clock = FakeClock(millisAt = ticks::incrementAndGet)
     private val credentials = InMemoryCredentialStore()
     private val file by lazy { File(folder.root, "outings.json") }
     private val cache by lazy {
@@ -185,7 +189,9 @@ class KeyChangeTest {
         listOf(listOf(OWN, OTHER), listOf(OWN, null), listOf(null), listOf(0), emptyList())
             .forEach {
                 owners = it
+                val sent = requests.get()
                 list()
+                assertEquals("asked", sent + 1, requests.get())
                 assertTrue("$it", waits())
                 assertEquals("$it", Outings(), joins())
             }
