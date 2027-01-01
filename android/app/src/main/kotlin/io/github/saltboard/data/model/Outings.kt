@@ -3,21 +3,19 @@
 
 package io.github.saltboard.data.model
 
-import kotlinx.serialization.Serializable
-
 /**
  * The sessions the user joined into one outing, and those they chose to keep apart: groups of
  * activity ids and nothing else, not even an order (a screen sorts them by their start). Only the
  * phone has them (docs/adr/0018-joined-sessions-stay-on-the-phone.md); Garmin Connect does not.
  */
-@Serializable
 data class Outings(
-    val version: Int = FORMAT_VERSION,
     /** Each activity is in one group at most, and a group has at least two. */
     val joined: List<List<Long>> = emptyList(),
     /** Sessions that are not offered to be joined with each other; joining by hand still works. */
     val apart: List<List<Long>> = emptyList(),
 ) {
+    val isEmpty: Boolean get() = joined.isEmpty() && apart.isEmpty()
+
     /** The sessions joined with [id], itself included; empty when it stands alone. */
     fun partsOf(id: Long): List<Long> = joined.firstOrNull { id in it }.orEmpty()
 
@@ -36,6 +34,20 @@ data class Outings(
     fun keepApart(ids: List<Long>): Outings {
         if (ids.size < 2) return this
         return copy(apart = apart.filterNot { ids.containsAll(it) } + listOf(ids))
+    }
+
+    /**
+     * These with the groups of [older], an earlier state of the same account, where they say
+     * nothing else: a session is in the group it is in here, and sessions kept apart here are not
+     * joined by [older].
+     */
+    fun withOlder(older: Outings): Outings {
+        val taken = joined.flatten().toSet()
+        val stillJoined = older.joined.map { it - taken }.filter { group ->
+            group.size >= 2 && apart.none { kept -> kept.count { it in group } >= 2 }
+        }
+        val stillApart = older.apart.filterNot { kept -> joined.any { it.containsAll(kept) } }
+        return Outings(stillJoined + joined, (stillApart + apart).distinct())
     }
 
     /** Whether the user chose to keep [a] and [b] separate. */
@@ -80,11 +92,6 @@ data class Outings(
         val made = after - before.toSet()
         if (!now.containsAll(made)) return null
         return (now - made.toSet() + (before - after.toSet())).distinct()
-    }
-
-    companion object {
-        /** Raised when the file's shape changes; a file of another version is not read. */
-        const val FORMAT_VERSION = 1
     }
 }
 

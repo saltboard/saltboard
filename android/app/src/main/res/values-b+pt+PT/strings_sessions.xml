@@ -7,4 +7,6 @@
 <resources>
     <string name="sessions_not_stored">Não foi possível guardar isto no telemóvel</string>
     <string name="joined_part_missing">A parte %1$s ainda não está completa neste telemóvel. Os dados em falta aparecem quando for carregada.</string>
+    <string name="login_joined_note">As suas sessões unidas ainda estão neste telemóvel. Voltam se iniciar sessão na mesma conta Garmin no prazo de %1$s dias.</string>
+    <string name="login_joined_remove_text">Não será possível recuperá-las. As suas atividades continuam no Garmin Connect.</string>
 </resources>

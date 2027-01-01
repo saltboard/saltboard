@@ -19,7 +19,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.data.repository.SetAsideSessions
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.shippedLanguages
 import org.junit.Assert.assertEquals
@@ -88,8 +90,12 @@ class SettingsQuestionTest(language: String) {
             compose.waitForIdle()
             done.clear()
             compose.onNodeWithText(text(asked.title)).assertExists()
-            val last = R.string.settings_reset_weight.takeIf { asked == SettingsQuestion.Reset }
-            compose.onNodeWithText(text(last ?: asked.text)).performScrollTo().assertIsDisplayed()
+            val last = when (asked) {
+                SettingsQuestion.Reset -> text(R.string.settings_reset_weight)
+                SettingsQuestion.ReplaceKey -> joinedComeBack()
+                else -> text(asked.text)
+            }
+            compose.onNodeWithText(last).performScrollTo().assertIsDisplayed()
             listOf(asked.confirm, R.string.action_cancel).forEach {
                 compose.onNode(hasText(text(it)) and hasClickAction()).assertIsDisplayed()
                     .performClick()
@@ -121,6 +127,13 @@ class SettingsQuestionTest(language: String) {
         listOf(text(R.string.settings_picture_title), "Garmin Connect").forEach {
             assertTrue("$it: $question", question.contains(it, ignoreCase = true))
         }
+    }
+
+    /** They are not in the list of what goes, and the question says until when they wait. */
+    private fun joinedComeBack(): String {
+        val days = Format.integer(SetAsideSessions.DAYS)
+        return compose.activity.getString(R.string.settings_replace_key_joined, days)
+            .also { assertTrue(it, days in it) }
     }
 
     private fun text(string: Int): String = compose.activity.getString(string)

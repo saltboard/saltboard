@@ -54,7 +54,8 @@ import retrofit2.Response
  *   stale cached body is served instead of failing, and [status] says so,
  * - auth failures reported once, here: every error that needs a new login
  *   ([GarminException.requiresLogin]: key rejected by the token exchange, 401 after a re-exchange,
- *   no key) goes to [onAuthFailure] (`SessionManager.reportAuthFailure`) before it is thrown.
+ *   no key) goes to [onAuthFailure] (`SessionManager.reportAuthFailure`) before it is thrown, with
+ *   the session the request was sent in.
  */
 class GarminApiExecutor(
     private val tokens: TokenManager,
@@ -69,10 +70,11 @@ class GarminApiExecutor(
     /** Where responses are decoded (activity details are large); tests pass a test dispatcher. */
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     /**
-     * Told about every error that needs a new login, then the error is thrown as usual. Must return
-     * at once (the session signs out in its own scope).
+     * Told about every error that needs a new login and the session ([SessionFence.session]) its
+     * request began in, then the error is thrown as usual. Must return at once (the session signs
+     * out in its own scope).
      */
-    private val onAuthFailure: (GarminException) -> Unit = {},
+    private val onAuthFailure: (GarminException, Long) -> Unit = { _, _ -> },
     /** The developer options' log: cache decisions and failed loads (#224); null logs nothing. */
     private val log: NetworkLog? = null,
 ) {
@@ -282,20 +284,23 @@ class GarminApiExecutor(
         name: String,
         call: suspend () -> Response<ResponseBody>,
         onSuccess: (Response<ResponseBody>) -> R?,
-    ): R? = try {
-        val context = currentCoroutineContext()
-        when {
-            context[PrefetchRequest] != null -> send(name, call, onSuccess, shown = false)
+    ): R? {
+        val session = fence.session()
+        return try {
+            val context = currentCoroutineContext()
+            when {
+                context[PrefetchRequest] != null -> send(name, call, onSuccess, shown = false)
 
-            context[QuietRequest] != null ->
-                asForeground { send(name, call, onSuccess, shown = false) }
+                context[QuietRequest] != null ->
+                    asForeground { send(name, call, onSuccess, shown = false) }
 
-            else -> asForeground { send(name, call, onSuccess, shown = true) }
+                else -> asForeground { send(name, call, onSuccess, shown = true) }
+            }
+        } catch (e: GarminException) {
+            // The one place that routes a lost login to the session (no screen does it itself).
+            if (e.requiresLogin) onAuthFailure(e, session)
+            throw e
         }
-    } catch (e: GarminException) {
-        // The one place that routes a lost login to the session (no screen does it itself).
-        if (e.requiresLogin) onAuthFailure(e)
-        throw e
     }
 
     /** Runs [block] counted in [foregroundInFlight]. */

@@ -68,9 +68,10 @@
     <string name="settings_section_key">Ключ API</string>
     <string name="settings_key_note">Ключи Personal API действуют в течение срока, выбранного при создании (не более года). Создайте новый до истечения срока.</string>
     <string name="settings_replace_key">Заменить ключ</string>
-    <string name="settings_replace_key_hint">Удаляет текущий ключ, сохранённые данные и сведения об объединённых сессиях, затем открывает вход</string>
+    <string name="settings_replace_key_hint">Удаляет текущий ключ и сохранённые данные, затем открывает вход</string>
     <string name="settings_replace_key_title">Заменить ключ API?</string>
-    <string name="settings_replace_key_text">Подготовьте новый ключ. Текущий ключ, все сохранённые данные и сведения об объединённых сессиях будут удалены с этого телефона, затем откроется вход. Язык приложения снова будет выбираться автоматически, ваш выбор для изображений, которыми вы делитесь, будет забыт, а фото профиля отключится. Ваши активности останутся в Garmin Connect.</string>
+    <string name="settings_replace_key_text">Подготовьте новый ключ. Текущий ключ и все сохранённые данные будут удалены с этого телефона, затем откроется вход. Язык приложения снова будет выбираться автоматически, ваш выбор для изображений, которыми вы делитесь, будет забыт, а фото профиля отключится. Ваши активности останутся в Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Объединённые сессии вернутся, если в течение %1$s дней войти в тот же аккаунт Garmin.</string>
     <string name="settings_profile_picture">Показывать моё фото профиля Garmin</string>
     <string name="settings_profile_picture_hint">Загружает фото с сервера, который указывает Garmin (сейчас это Amazon); он видит ваш IP-адрес и адрес фото.</string>
     <string name="settings_section_appearance">Оформление</string>

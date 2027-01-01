@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.components.saltboardButtonShapes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import io.github.saltboard.data.repository.SetAsideSessions
 
 /**
  * What Settings asks before it removes something: the [title], the [text] that names what goes and
@@ -27,7 +29,7 @@ enum class SettingsQuestion(
     @param:StringRes val text: Int,
     @param:StringRes val confirm: Int,
 ) {
-    /** Removes the same as [LogOut], but whoever replaces a key may not expect it. */
+    /** Removes the same as [LogOut] but the joined sessions, which its dialog names too. */
     ReplaceKey(
         R.string.settings_replace_key_title,
         R.string.settings_replace_key_text,
@@ -55,8 +57,9 @@ enum class SettingsQuestion(
 }
 
 /**
- * Asks [question]. With [weightHidden] the reset also says that the weight is shown again, which
- * somebody may have hidden for a reason. The text scrolls where the window is too small for it.
+ * Asks [question]. Replacing the key also says when the joined sessions come back. With
+ * [weightHidden] the reset also says that the weight is shown again, which somebody may have hidden
+ * for a reason. The text scrolls where the window is too small for it.
  */
 @Composable
 internal fun SettingsQuestionDialog(
@@ -73,6 +76,10 @@ internal fun SettingsQuestionDialog(
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.s),
         ) {
             Text(stringResource(question.text))
+            if (question == SettingsQuestion.ReplaceKey) {
+                val days = Format.integer(SetAsideSessions.DAYS)
+                Text(stringResource(R.string.settings_replace_key_joined, days))
+            }
             if (question == SettingsQuestion.Reset && weightHidden) {
                 Text(stringResource(R.string.settings_reset_weight))
             }

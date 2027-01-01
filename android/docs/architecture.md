@@ -128,7 +128,7 @@ Rules:
 - `feature.*` may depend on `core.*`, `data.repository`, `data.model`, `data.error` and these public types,
   never on `data.network` internals or another feature:
   - `di.saltboardViewModel`, the ViewModel factory every `XScreen` uses (§5);
-  - the session API: `data.auth.SessionManager` with its `SignOutReason` and `CREATE_KEY_URL`;
+  - the session API: `data.auth.SessionManager` with its `SignOutReason`, `SessionEnd` and `CREATE_KEY_URL`;
   - the settings: `data.prefs.AppPreferences` (Settings reads and writes them; other screens get their flows as
     ViewModel parameters), `data.prefs.ShareOptionsStore` (Share's choices per sport) and
     `data.prefs.Vo2HistoryDepth` (how far back the VO2max history was read on request);
@@ -207,7 +207,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
 - **Damaged files.** Every DataStore file is made by `appDataStore` (`data/prefs`), which replaces a file that cannot be read
   (a power loss during a write) with an empty one, so the app starts with its defaults instead of failing on every start:
   the settings, Share's choices and the update check. A damaged `saltboard_secure` becomes a key that does not decrypt: the
-  first request ends the session (`NoApiKey`) with the full sign-out, which wipes the person's data, and Login asks for the
+  first request ends the session (`NoApiKey`) as a rejected key does, which wipes the person's data, and Login asks for the
   key. Nothing of a damaged file is kept or logged. The files outside DataStore need no handler: a damaged activity index,
   joined sessions, FIT extras or profile picture reads as missing, and a damaged cached response is an error of its own
   card until a pull asks Garmin again (`DamagedStoresTest`).
@@ -254,7 +254,8 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   two days per endpoint. When Garmin is unreachable (offline, rate limited) the stale body is served
   (stale-while-revalidate) and `GarminRepository.syncStatus` says offline. Logout clears it.
   The joined sessions (`filesDir/outings.json`) are the user's own data, not a cache: "Clear saved data", "Reset to defaults" and the
-  pruning below never touch them (ADR 0018).
+  pruning below never touch them (ADR 0018). After a change of the key they are set aside until their account is confirmed
+  ("Auth and session" below).
 - **Cache pruning (bounded size).** `data/cache/CacheJanitor` runs once per app start (5 s after launch, in
   `appScope`, best effort): (1) drops the range responses no request will use again
   (`CacheCuts`: while today is inside a 28-day bucket its settled part and live tail
@@ -323,11 +324,12 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `GarminApiExecutor` (the only caller of `TokenManager.validToken()`, foreground and prefetch alike) passes
   every error with `requiresLogin` — `InvalidApiKey` (the token exchange answered 401/403), `Unauthorized`
   (a data call still 401 after one re-exchange) and `NoApiKey` — to `SessionManager.reportAuthFailure()` and
-  then throws it as usual. A data call's 403 or any other status is an ordinary `Http` error and keeps the
+  then throws it as usual, with the session the request began in: an error of an earlier
+  session is ignored. A data call's 403 or any other status is an ordinary `Http` error and keeps the
   login. `reportAuthFailure` returns at once and signs out in `appScope`: deduplicated (parallel failures
   cause one sign-out), ignored when no key is stored (a request that outlived a sign-out), and it sets
-  `signOutReason = KeyRejected` before the wipe. The wipe is the same as Settings → Sign out: every
-  `LocalDataWiper` listed in `AppContainer` (response cache, activity index, FIT extras, joined sessions, share
+  `signOutReason = KeyRejected` before the wipe. The wipe is the same as Settings → Log out but for the
+  joined sessions: every `LocalDataWiper` listed in `AppContainer` (response cache, activity index, FIT extras, share
   images, map tiles, share choices, the profile picture; each one runs even when another fails), then key and token, always; serialized with
   a user sign-out. It runs inside `SessionFence.end`: every cache and store write (`GarminApiExecutor`,
   `TwoLevelResponseCache`, `ActivityIndexStore`, `ActivityRunsStore`, `OutingStore`) captures the session generation when
@@ -341,6 +343,18 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   never navigates: its failed request has already been reported, and its `FreshDataRefresher` waits for the
   sign-out (`awaitAuthSignOut()`) so the next app start opens Login. The reason is kept in memory only: after a
   background sign-out and a process restart, Login opens without the explanation.
+- **Joined sessions after a change of the key** (ADR 0026). A rejected key and "Replace key" end the session with
+  `SessionEnd.KeyChange`: `OutingStore` (the one `OwnWork`) moves the joins to the field `aside` of its file instead of
+  deleting them, inside `SessionFence.end` and before the key goes; "Log out" (`SessionEnd.LogOut`) deletes the file and the
+  key of the codes, also when it waited for an automatic sign-out.
+  - *The account* is the one owner of all rows of an activity list (`ActivityPage.owner`). `activities()` reports it
+    (`OutingStore.accountReport`) and waits for the store before it returns the list. The report holds the session from
+    before the request, so a late list of the old account is dropped; a store that fails never fails the list.
+  - *The code* of the account comes from `AccountCodes` (HMAC-SHA256 in the Android Keystore). While sessions wait, no new
+    key is made, as its codes would match nobody. Joins without a code get it from the saved lists
+    (`prepareSetAside`) before the fence is entered: reading the cache takes the fence's lock.
+  - *The flow* `outings` has only the sessions in use; Login follows `isSetAside`. `MainActivity.onStart` deletes sessions
+    that have waited for more than 30 days.
 - **Reset to defaults** (`data/reset/AppReset`; what goes and what stays: `docs/product.md` §3 Settings). Two lists of
   `LocalDataWiper`s in `AppContainer` decide it: the saved data, which "Clear saved data" uses alone, and all steps of a
   reset around it.

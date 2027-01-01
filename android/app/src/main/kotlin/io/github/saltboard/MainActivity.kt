@@ -7,10 +7,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.navigation.SaltboardRoot
 import io.github.saltboard.navigation.SavedByBuild
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +27,13 @@ class MainActivity : ComponentActivity() {
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(resources)
         setContent { SaltboardRoot(container) }
+    }
+
+    /** The app is opened, cold or from the background: what waited too long goes (ADR 0026). */
+    override fun onStart() {
+        super.onStart()
+        val container = (application as SaltboardApplication).container
+        container.appScope.launch { val _ = suspendRunCatching { container.outings.removeOver() } }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

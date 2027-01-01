@@ -9,7 +9,7 @@ import io.github.saltboard.data.model.OutingsNotice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
-/** The sessions the user joined or keeps apart ([Outings]), on the phone until sign-out. */
+/** The sessions the user joined or keeps apart ([Outings]), on the phone until "Log out". */
 interface OutingRepository {
     /**
      * The joined sessions as stored now and after every edit. The list, Today, the activity
@@ -28,4 +28,20 @@ interface OutingRepository {
 
     /** Hands [notice] to the next screen; null once it has been shown. */
     fun setNotice(notice: OutingsNotice?)
+}
+
+/**
+ * Joined sessions that wait for their account after a change of the key (ADR 0026). No screen shows
+ * them; Login says that they are there and can remove them.
+ */
+interface SetAsideSessions {
+    val isSetAside: Flow<Boolean>
+
+    /** Deletes them for good. Throws when that fails. */
+    suspend fun removeSetAside()
+
+    companion object {
+        /** How long they wait. */
+        const val DAYS = 30
+    }
 }

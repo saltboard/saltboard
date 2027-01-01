@@ -68,9 +68,10 @@
     <string name="settings_section_key">API-Schlüssel</string>
     <string name="settings_key_note">Personal-API-Schlüssel gelten für den beim Erstellen gewählten Zeitraum (höchstens ein Jahr). Erstelle rechtzeitig einen neuen.</string>
     <string name="settings_replace_key">Schlüssel ersetzen</string>
-    <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel, gespeicherte Daten und die Verbindungen deiner Sessions und öffnet dann die Anmeldung</string>
+    <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel und gespeicherte Daten und öffnet dann die Anmeldung</string>
     <string name="settings_replace_key_title">API-Schlüssel ersetzen?</string>
-    <string name="settings_replace_key_text">Halte deinen neuen Schlüssel bereit. Der aktuelle Schlüssel, alle gespeicherten Daten und die Verbindungen deiner Sessions werden von diesem Telefon entfernt, dann öffnet sich die Anmeldung. Die App-Sprache steht danach wieder auf „Automatisch“, deine Auswahl für geteilte Bilder wird vergessen und dein Profilbild ausgeschaltet. Deine Aktivitäten bleiben in Garmin Connect.</string>
+    <string name="settings_replace_key_text">Halte deinen neuen Schlüssel bereit. Der aktuelle Schlüssel und alle gespeicherten Daten werden von diesem Telefon entfernt, dann öffnet sich die Anmeldung. Die App-Sprache steht danach wieder auf „Automatisch“, deine Auswahl für geteilte Bilder wird vergessen und dein Profilbild ausgeschaltet. Deine Aktivitäten bleiben in Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Deine verbundenen Sessions kommen zurück, wenn du dich innerhalb von %1$s Tagen beim selben Garmin-Konto anmeldest.</string>
     <string name="settings_profile_picture">Mein Garmin-Profilbild anzeigen</string>
     <string name="settings_profile_picture_hint">Lädt das Bild von dem Server, den Garmin dafür nennt (derzeit Amazon); er sieht deine IP-Adresse und die Adresse des Bildes.</string>
     <string name="settings_section_appearance">Darstellung</string>

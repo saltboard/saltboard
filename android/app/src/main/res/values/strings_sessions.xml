@@ -56,4 +56,12 @@
     <!-- Read by TalkBack for a dash in the table -->
     <string name="joined_no_value">no value</string>
     <string name="joined_more">More options</string>
+
+    <!-- Login, only after the key was rejected or replaced while sessions were joined; %1$s = 30 -->
+    <string name="login_joined_note">Your joined sessions are still on this phone. They come back when you sign in to the same Garmin account within %1$s days.</string>
+    <string name="login_joined_remove">Remove joined sessions</string>
+    <string name="login_joined_remove_title">Remove joined sessions?</string>
+    <string name="login_joined_remove_text">They can\'t be brought back. Your activities stay in Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Remove</string>
+    <string name="login_joined_removed">Joined sessions removed</string>
 </resources>

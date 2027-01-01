@@ -47,4 +47,10 @@
     <string name="joined_part_details">பகுதி %1$s: விவரங்கள்</string>
     <string name="joined_no_value">மதிப்பு இல்லை</string>
     <string name="joined_more">மேலும் விருப்பங்கள்</string>
+    <string name="login_joined_note">நீங்கள் இணைத்த அமர்வுகள் இன்னும் இந்த மொபைலில் உள்ளன. %1$s நாட்களுக்குள் அதே Garmin கணக்கில் உள்நுழைந்தால், அவை மீண்டும் வரும்.</string>
+    <string name="login_joined_remove">இணைத்த அமர்வுகளை அகற்று</string>
+    <string name="login_joined_remove_title">இணைத்த அமர்வுகளை அகற்றவா?</string>
+    <string name="login_joined_remove_text">அவற்றை மீட்டெடுக்க முடியாது. உங்கள் பயிற்சிகள் Garmin Connect-இல் அப்படியே இருக்கும்.</string>
+    <string name="login_joined_remove_confirm">அகற்று</string>
+    <string name="login_joined_removed">இணைத்த அமர்வுகள் அகற்றப்பட்டன</string>
 </resources>

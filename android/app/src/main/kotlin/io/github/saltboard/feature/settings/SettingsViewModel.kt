@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.auth.SessionEnd
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.devlog.DeveloperOptions
 import io.github.saltboard.data.model.AppTheme
@@ -191,8 +192,13 @@ class SettingsViewModel(
     /** The message about [outcome] was shown. */
     fun resetMessageShown(outcome: ResetOutcome) = reset.messageShown(outcome)
 
-    /** Wipes key, token and cache; the app then shows Login (SessionManager.authState). */
+    /** "Log out": wipes everything; the app then shows Login (SessionManager.authState). */
     fun signOut() {
         viewModelScope.launch { session.signOut() }
+    }
+
+    /** "Replace key": the same, but joined sessions wait for the same account. */
+    fun replaceKey() {
+        viewModelScope.launch { session.signOut(SessionEnd.KeyChange) }
     }
 }

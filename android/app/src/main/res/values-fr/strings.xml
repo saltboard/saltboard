@@ -68,9 +68,10 @@
     <string name="settings_section_key">Clé API</string>
     <string name="settings_key_note">Les clés Personal API expirent à la fin de la durée choisie lors de leur création (un an au maximum). Créez-en une nouvelle avant l’expiration.</string>
     <string name="settings_replace_key">Remplacer la clé</string>
-    <string name="settings_replace_key_hint">Supprime la clé actuelle, les données enregistrées et les séances réunies, puis ouvre la connexion</string>
+    <string name="settings_replace_key_hint">Supprime la clé actuelle et les données enregistrées, puis ouvre la connexion</string>
     <string name="settings_replace_key_title">Remplacer votre clé API ?</string>
-    <string name="settings_replace_key_text">Préparez votre nouvelle clé. La clé actuelle, toutes les données enregistrées et vos séances réunies seront supprimées de ce téléphone, puis l’écran de connexion s’ouvrira. La langue de l’application reviendra à Automatique, vos choix pour les images partagées seront oubliés et votre photo de profil sera désactivée. Vos activités restent dans Garmin Connect.</string>
+    <string name="settings_replace_key_text">Préparez votre nouvelle clé. La clé actuelle et toutes les données enregistrées seront supprimées de ce téléphone, puis l’écran de connexion s’ouvrira. La langue de l’application reviendra à Automatique, vos choix pour les images partagées seront oubliés et votre photo de profil sera désactivée. Vos activités restent dans Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Vos séances réunies reviendront si vous vous connectez au même compte Garmin dans les %1$s jours.</string>
     <string name="settings_profile_picture">Afficher ma photo de profil Garmin</string>
     <string name="settings_profile_picture_hint">Charge la photo depuis le serveur indiqué par Garmin (actuellement celui d’Amazon), qui voit votre adresse IP et l’adresse de la photo.</string>
     <string name="settings_section_appearance">Apparence</string>

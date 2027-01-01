@@ -76,10 +76,11 @@ import io.github.saltboard.data.auth.SessionManager
 
 /**
  * The Login form, in the order of docs/ux-art.md 5.1: title, key field, Sign in, Create a key,
- * units, time format and the notes: where the key stays, the clipboard, "Unofficial, not
- * affiliated with Garmin" and "Built with AI. AI can make mistakes." (#157), each a plain text
- * that TalkBack reads once. Paste, show/hide, one shake + `Reject` haptic on error, and the
- * loading indicator next to the Sign in label.
+ * joined sessions that wait for their account ([JoinedSessionsNote], only then), units, time format
+ * and the notes: where the key stays, the clipboard, "Unofficial, not affiliated with Garmin" and
+ * "Built with AI. AI can make mistakes." (#157), each a plain text that TalkBack reads once.
+ * Paste, show/hide, one shake + `Reject` haptic on error, and the loading indicator next to the
+ * Sign in label.
  */
 @Composable
 internal fun ColumnScope.LoginForm(
@@ -89,6 +90,7 @@ internal fun ColumnScope.LoginForm(
     onSignIn: () -> Unit,
     onUnitSystem: (UnitSystem) -> Unit,
     onClockFormat: (ClockFormat) -> Unit,
+    onRemoveJoined: () -> Unit,
 ) {
     var keyVisible by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -180,6 +182,7 @@ internal fun ColumnScope.LoginForm(
             modifier = Modifier.padding(start = SaltboardSpacing.xs),
         )
     }
+    if (state.joinedSetAside) JoinedSessionsNote(onRemoveJoined)
     UnitsRow(onUnitSystem)
     ClockFormatRow(onClockFormat)
     for (note in listOf(

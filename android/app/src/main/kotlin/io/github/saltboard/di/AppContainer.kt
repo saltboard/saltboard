@@ -16,9 +16,11 @@ import io.github.saltboard.core.ui.map.clearMapTileCache
 import io.github.saltboard.core.ui.systemRegion
 import io.github.saltboard.data.activities.ActivityIndexStore
 import io.github.saltboard.data.activities.OutingStore
+import io.github.saltboard.data.auth.AccountCodes
 import io.github.saltboard.data.auth.CredentialStore
 import io.github.saltboard.data.auth.DataStoreCredentialStore
 import io.github.saltboard.data.auth.HttpTokenExchanger
+import io.github.saltboard.data.auth.KeystoreAccountCodes
 import io.github.saltboard.data.auth.LocalDataWiper
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.auth.SessionManager
@@ -83,9 +85,9 @@ import kotlinx.coroutines.withContext
  *
  * Open for the JVM screenshot renders (android/docs/qa-screenshots.md): they replace only what
  * reaches outside the app ([appLanguage], [preferences], [credentials], [tokenManager],
- * [repository], [updates], [profilePicture]) and the remembered share choices ([shareOptions]) with
- * synthetic, in-memory versions, draw maps without MapLibre ([mapEngine]), stop the time ([clock])
- * and keep everything else as the app builds it.
+ * [repository], [updates], [profilePicture], [accountCodes]) and the remembered share choices
+ * ([shareOptions]) with synthetic, in-memory versions, draw maps without MapLibre ([mapEngine]),
+ * stop the time ([clock]) and keep everything else as the app builds it.
  */
 open class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -195,7 +197,7 @@ open class AppContainer(context: Context) {
             io = dispatchers.io,
             compute = dispatchers.compute,
             // Every lost login goes to the session once (it signs out and Login explains why).
-            onAuthFailure = { session.reportAuthFailure(it) },
+            onAuthFailure = { error, began -> session.reportAuthFailure(error, began) },
             log = networkLog,
         )
     }
@@ -213,6 +215,7 @@ open class AppContainer(context: Context) {
                 val session = sessionFence.generation();
                 { own, fetchedAt -> profilePictureStore.offer(own, fetchedAt, session) }
             },
+            accountReports = { outings.accountReport() },
         )
     }
 
@@ -269,9 +272,19 @@ open class AppContainer(context: Context) {
         )
     }
 
+    /** Tells whether joined sessions that were set aside belong to the account (ADR 0026). */
+    open val accountCodes: AccountCodes by lazy { KeystoreAccountCodes() }
+
     /** The sessions the user joined; outside [cacheDir], which "Clear saved data" empties. */
     val outings: OutingStore by lazy {
-        OutingStore(File(appContext.filesDir, "outings.json"), sessionFence, dispatchers.io)
+        OutingStore(
+            File(appContext.filesDir, "outings.json"),
+            sessionFence,
+            accountCodes,
+            clock = clock,
+            io = dispatchers.io,
+            reread = { enough -> repository.rereadSavedActivities(clock.today(), enough) },
+        )
     }
 
     /** Saves or shares the Share screen's image (Pictures, or the share sheet). */
@@ -408,7 +421,8 @@ open class AppContainer(context: Context) {
 
     /**
      * Every place that holds the signed-in user's data on the device; sign-out empties each one. A
-     * new on-disk store adds its wiper here.
+     * new on-disk store adds its wiper here. The joined sessions ([outings]) are not in the list:
+     * they alone outlive a change of the key.
      */
     private val localDataWipers: List<LocalDataWiper> by lazy {
         listOf(
@@ -416,7 +430,6 @@ open class AppContainer(context: Context) {
             LocalDataWiper { cache.clear() },
             activityIndex,
             activityRuns,
-            outings,
             shareImages,
             mapTiles,
             shareOptions,
@@ -437,6 +450,7 @@ open class AppContainer(context: Context) {
             localDataWipers,
             // After the key: resetting the language recreates the activity, which then shows Login.
             afterKeyRemoved = listOf(languageWiper(appLanguage)),
+            ownWork = outings,
         )
     }
 

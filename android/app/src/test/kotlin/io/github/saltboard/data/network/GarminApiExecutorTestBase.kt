@@ -106,7 +106,7 @@ open class GarminApiExecutorTestBase {
         status = status,
         io = StandardTestDispatcher(testScheduler),
         compute = compute,
-        onAuthFailure = { reported += it },
+        onAuthFailure = { error, _ -> reported += error },
     )
 
     protected val TestScope.elapsed: Long get() = testScheduler.currentTime

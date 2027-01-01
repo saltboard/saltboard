@@ -69,9 +69,10 @@
     <string name="settings_section_key">Chave da API</string>
     <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido na criação (até um ano). Crie uma nova antes que a sua expire.</string>
     <string name="settings_replace_key">Substituir chave</string>
-    <string name="settings_replace_key_hint">Remove a chave atual, os dados salvos e as sessões unidas e depois abre a tela de entrada</string>
+    <string name="settings_replace_key_hint">Remove a chave atual e os dados salvos e depois abre a tela de entrada</string>
     <string name="settings_replace_key_title">Substituir sua chave da API?</string>
-    <string name="settings_replace_key_text">Tenha sua nova chave em mãos. Isso remove a chave atual, todos os dados salvos e suas sessões unidas deste celular e depois abre a tela de entrada. O idioma do app volta para Automático, suas escolhas para as imagens compartilhadas são esquecidas e sua foto de perfil é desativada. Suas atividades continuam no Garmin Connect.</string>
+    <string name="settings_replace_key_text">Tenha sua nova chave em mãos. Isso remove a chave atual e todos os dados salvos deste celular e depois abre a tela de entrada. O idioma do app volta para Automático, suas escolhas para as imagens compartilhadas são esquecidas e sua foto de perfil é desativada. Suas atividades continuam no Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Suas sessões unidas voltam se você entrar na mesma conta Garmin em até %1$s dias.</string>
     <string name="settings_profile_picture">Mostrar minha foto de perfil do Garmin</string>
     <string name="settings_profile_picture_hint">Carrega a foto do servidor indicado pela Garmin (atualmente o da Amazon), que vê o seu endereço IP e o endereço da foto.</string>
     <string name="settings_section_appearance">Aparência</string>

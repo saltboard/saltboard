@@ -52,4 +52,10 @@
     <string name="joined_part_details">Detalles de la parte %1$s</string>
     <string name="joined_no_value">sin valor</string>
     <string name="joined_more">Más opciones</string>
+    <string name="login_joined_note">Tus sesiones unidas siguen en este teléfono. Volverán si inicias sesión en la misma cuenta de Garmin en un plazo de %1$s días.</string>
+    <string name="login_joined_remove">Eliminar sesiones unidas</string>
+    <string name="login_joined_remove_title">¿Eliminar las sesiones unidas?</string>
+    <string name="login_joined_remove_text">No se podrán recuperar. Tus actividades siguen en Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Eliminar</string>
+    <string name="login_joined_removed">Sesiones unidas eliminadas</string>
 </resources>

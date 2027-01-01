@@ -95,6 +95,7 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         LoginViewModel(
             it.session,
             AndroidKeyClipboard(context),
+            it.outings,
             saveUnitSystem = it.preferences::setUnitSystem,
             saveClockFormat = it.preferences::setClockFormat,
         )
@@ -115,6 +116,16 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         }
     }
 
+    val removedText = stringResource(R.string.login_joined_removed)
+    val notRemovedText = stringResource(R.string.settings_not_complete)
+    LaunchedEffect(state.joinedRemoved) {
+        state.joinedRemoved?.let { removed ->
+            val text = if (removed) removedText else notRemovedText
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            viewModel.joinedRemovalShown()
+        }
+    }
+
     LoginScreenContent(
         state = state,
         onKeyChange = viewModel::onKeyChange,
@@ -122,6 +133,7 @@ fun LoginScreen(onSignedIn: () -> Unit) {
         onSignIn = viewModel::signIn,
         onUnitSystem = viewModel::setUnitSystem,
         onClockFormat = viewModel::setClockFormat,
+        onRemoveJoined = viewModel::removeJoinedSessions,
     )
 }
 
@@ -131,7 +143,8 @@ fun LoginScreen(onSignedIn: () -> Unit) {
  * form on a `surface` sheet below. With the keyboard open the scene collapses to a 250 dp header;
  * in landscape or from 600 dp wide the scene and the form are two panes. One entrance animation,
  * none with "Remove animations". The units and time toggles show [LocalUnitSystem] and
- * [LocalClockFormat] and report a tap to [onUnitSystem] and [onClockFormat].
+ * [LocalClockFormat] and report a tap to [onUnitSystem] and [onClockFormat]. [onRemoveJoined] is
+ * called once the person has confirmed that joined sessions that were set aside go.
  *
  * Security (PRIVACY.md, docs/ux-art.md §5.4): the window is `FLAG_SECURE` while Login is shown,
  * the key field asks the keyboard not to learn it, and after signing in the clipboard is cleared if
@@ -145,11 +158,20 @@ fun LoginScreenContent(
     onSignIn: () -> Unit,
     onUnitSystem: (UnitSystem) -> Unit,
     onClockFormat: (ClockFormat) -> Unit,
+    onRemoveJoined: () -> Unit,
 ) {
     SecureWindowEffect()
     val entrance = rememberSurfEntrance()
     val form: @Composable ColumnScope.() -> Unit = {
-        LoginForm(state, onKeyChange, onPaste, onSignIn, onUnitSystem, onClockFormat)
+        LoginForm(
+            state,
+            onKeyChange,
+            onPaste,
+            onSignIn,
+            onUnitSystem,
+            onClockFormat,
+            onRemoveJoined,
+        )
     }
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {

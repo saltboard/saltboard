@@ -43,4 +43,10 @@
     <string name="joined_part_details">パート %1$s の詳細</string>
     <string name="joined_no_value">値なし</string>
     <string name="joined_more">その他のオプション</string>
+    <string name="login_joined_note">結合したセッションの記録はまだこのスマートフォンにあります。%1$s 日以内に同じ Garmin アカウントでサインインすると、元に戻ります。</string>
+    <string name="login_joined_remove">結合したセッションの記録を削除</string>
+    <string name="login_joined_remove_title">結合したセッションの記録を削除しますか？</string>
+    <string name="login_joined_remove_text">削除すると元に戻せません。アクティビティは Garmin Connect に残ります。</string>
+    <string name="login_joined_remove_confirm">削除</string>
+    <string name="login_joined_removed">結合したセッションの記録を削除しました</string>
 </resources>

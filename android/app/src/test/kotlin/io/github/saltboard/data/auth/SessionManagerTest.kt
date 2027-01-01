@@ -59,11 +59,16 @@ class SessionManagerTest {
             if (fail) throw IllegalStateException(name)
         }
 
+    private val fence = SessionFence()
+
+    /** Reports [error] of a request that began in the session of now. */
+    private fun SessionManager.report(error: GarminException) =
+        reportAuthFailure(error, fence.session())
+
     private fun TestScope.newSession(
         log: MutableList<String>,
         store: FakeStore = FakeStore(log),
         wipers: List<LocalDataWiper> = listOf(wiper(log, "cache"), wiper(log, "files")),
-        fence: SessionFence = SessionFence(),
     ) = SessionManager(
         store,
         TokenManager(store, { AccessToken("t", Long.MAX_VALUE) }),
@@ -99,9 +104,8 @@ class SessionManagerTest {
     @Test
     fun signOutEndsTheSessionSoEarlierWritesAreDropped() = runTest {
         val log = mutableListOf<String>()
-        val fence = SessionFence()
         val started = fence.generation()
-        newSession(log, fence = fence).signOut()
+        newSession(log).signOut()
         assertFalse(fence.write(started) { log += "late write" })
         assertEquals(listOf("cache", "files", "key"), log)
     }
@@ -114,7 +118,7 @@ class SessionManagerTest {
         assertEquals(AuthState.SignedIn, session.authState.value)
         assertNull(session.signOutReason.value)
 
-        session.reportAuthFailure(GarminException.InvalidApiKey(401))
+        session.report(GarminException.InvalidApiKey(401))
         session.awaitAuthSignOut()
         settle()
 
@@ -127,9 +131,9 @@ class SessionManagerTest {
     fun parallelAuthFailuresSignOutOnce() = runTest {
         val log = mutableListOf<String>()
         val session = newSession(log)
-        session.reportAuthFailure(GarminException.Unauthorized())
-        session.reportAuthFailure(GarminException.Unauthorized())
-        session.reportAuthFailure(GarminException.InvalidApiKey(403))
+        session.report(GarminException.Unauthorized())
+        session.report(GarminException.Unauthorized())
+        session.report(GarminException.InvalidApiKey(403))
         session.awaitAuthSignOut()
         settle()
         assertEquals(listOf("cache", "files", "key"), log)
@@ -139,10 +143,10 @@ class SessionManagerTest {
     fun aLateFailureAfterTheSignOutWipesNothingMore() = runTest {
         val log = mutableListOf<String>()
         val session = newSession(log)
-        session.reportAuthFailure(GarminException.Unauthorized())
+        session.report(GarminException.Unauthorized())
         session.awaitAuthSignOut()
         // A request still running during the sign-out finds no key.
-        session.reportAuthFailure(GarminException.NoApiKey())
+        session.report(GarminException.NoApiKey())
         session.awaitAuthSignOut()
         settle()
         assertEquals(listOf("cache", "files", "key"), log)
@@ -153,7 +157,7 @@ class SessionManagerTest {
         val log = mutableListOf<String>()
         val session = newSession(log)
         session.signOut()
-        session.reportAuthFailure(GarminException.NoApiKey())
+        session.report(GarminException.NoApiKey())
         session.awaitAuthSignOut()
         settle()
         assertEquals(listOf("cache", "files", "key"), log)
@@ -164,9 +168,9 @@ class SessionManagerTest {
     fun errorsThatKeepTheLoginAreIgnored() = runTest {
         val log = mutableListOf<String>()
         val session = newSession(log)
-        session.reportAuthFailure(GarminException.Http(403, "summary"))
-        session.reportAuthFailure(GarminException.RateLimited(60))
-        session.reportAuthFailure(GarminException.Network(IOException("offline")))
+        session.report(GarminException.Http(403, "summary"))
+        session.report(GarminException.RateLimited(60))
+        session.report(GarminException.Network(IOException("offline")))
         session.awaitAuthSignOut()
         settle()
         assertTrue(log.isEmpty())
@@ -178,7 +182,7 @@ class SessionManagerTest {
     fun signingInAgainClearsTheReasonAndArmsTheNextSignOut() = runTest {
         val log = mutableListOf<String>()
         val session = newSession(log)
-        session.reportAuthFailure(GarminException.Unauthorized())
+        session.report(GarminException.Unauthorized())
         session.awaitAuthSignOut()
 
         session.signIn("new-key")
@@ -186,7 +190,7 @@ class SessionManagerTest {
         assertNull(session.signOutReason.value)
         assertEquals(AuthState.SignedIn, session.authState.value)
 
-        session.reportAuthFailure(GarminException.Unauthorized())
+        session.report(GarminException.Unauthorized())
         session.awaitAuthSignOut()
         settle()
         assertEquals(listOf("cache", "files", "key", "cache", "files", "key"), log)
@@ -202,7 +206,7 @@ class SessionManagerTest {
         val executor = GarminApiExecutor(
             TokenManager(store, { AccessToken("t", Long.MAX_VALUE) }),
             MemoryResponseCache(),
-            SessionFence(),
+            fence,
             io = StandardTestDispatcher(testScheduler),
             onAuthFailure = session::reportAuthFailure,
         )

@@ -60,9 +60,10 @@
     <string name="settings_section_key">API 密钥</string>
     <string name="settings_key_note">个人 API 密钥会在创建时选择的期限后过期（最长一年）。请在到期前创建新密钥。</string>
     <string name="settings_replace_key">更换密钥</string>
-    <string name="settings_replace_key_hint">删除当前密钥、已保存的数据和合并活动的记录，然后打开登录页</string>
+    <string name="settings_replace_key_hint">删除当前密钥和已保存的数据，然后打开登录页</string>
     <string name="settings_replace_key_title">要更换 API 密钥吗？</string>
-    <string name="settings_replace_key_text">请先准备好新密钥。这会从这部手机上删除当前密钥、所有已保存的数据和合并活动的记录，然后打开登录页。应用语言会恢复为“自动”，你为分享的图片所做的选择会被清除，个人资料照片会关闭。你的活动仍保留在 Garmin Connect 中。</string>
+    <string name="settings_replace_key_text">请先准备好新密钥。这会从这部手机上删除当前密钥和所有已保存的数据，然后打开登录页。应用语言会恢复为“自动”，你为分享的图片所做的选择会被清除，个人资料照片会关闭。你的活动仍保留在 Garmin Connect 中。</string>
+    <string name="settings_replace_key_joined">如果你在 %1$s 天内登录同一个 Garmin 账号，已合并的活动会恢复。</string>
     <string name="settings_profile_picture">显示我的 Garmin 个人资料照片</string>
     <string name="settings_profile_picture_hint">从 Garmin 指定的服务器（目前是 Amazon）加载照片，该服务器能看到你的 IP 地址和照片的地址。</string>
     <string name="settings_section_appearance">外观</string>

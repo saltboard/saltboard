@@ -45,7 +45,7 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   sets its `Last updated:` date to the merge day (UTC).
 - Key and token only encrypted with the Android Keystore (AES-256-GCM, StrongBox when available);
   never logged, never in plain storage, URLs, intents, backups or screenshots. Sign-out wipes
-  everything.
+  everything; the one exception are joined sessions, which a changed key only sets aside for up to 30 days (ADR 0026).
 - No secrets in the repo (keys, tokens, keystores, `local.properties`). Fixtures are synthetic; never commit
   real health data, tracks or activity ids.
 - **No AI session links**: never add a link to an AI agent session (such as `claude.ai/code/session_…` or

@@ -67,4 +67,10 @@
     <string name="joined_part_details">تفاصيل الجزء %1$s</string>
     <string name="joined_no_value">لا توجد قيمة</string>
     <string name="joined_more">خيارات أخرى</string>
+    <string name="login_joined_note">لا تزال معلومات جلساتك المدمجة على هذا الهاتف. تعود الجلسات المدمجة عند تسجيل الدخول إلى حساب Garmin نفسه خلال %1$s يومًا.</string>
+    <string name="login_joined_remove">إزالة الجلسات المدمجة</string>
+    <string name="login_joined_remove_title">إزالة الجلسات المدمجة؟</string>
+    <string name="login_joined_remove_text">لا يمكن استعادتها. تبقى أنشطتك في Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">إزالة</string>
+    <string name="login_joined_removed">أُزيلت الجلسات المدمجة</string>
 </resources>

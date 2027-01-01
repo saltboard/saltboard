@@ -57,4 +57,10 @@
     <string name="joined_part_details">Szczegóły części %1$s</string>
     <string name="joined_no_value">brak wartości</string>
     <string name="joined_more">Więcej opcji</string>
+    <string name="login_joined_note">Informacja o połączonych sesjach jest nadal w tym telefonie. Połączone sesje wrócą, gdy w ciągu %1$s dni zalogujesz się na to samo konto Garmin.</string>
+    <string name="login_joined_remove">Usuń połączone sesje</string>
+    <string name="login_joined_remove_title">Usunąć połączone sesje?</string>
+    <string name="login_joined_remove_text">Nie da się ich przywrócić. Twoje aktywności zostaną w Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Usuń</string>
+    <string name="login_joined_removed">Usunięto połączone sesje</string>
 </resources>

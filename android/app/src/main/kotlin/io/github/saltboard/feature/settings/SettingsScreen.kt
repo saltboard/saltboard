@@ -210,7 +210,9 @@ fun SettingsScreen(
             onConfirm = {
                 question = null
                 when (asked) {
-                    SettingsQuestion.ReplaceKey, SettingsQuestion.LogOut -> viewModel.signOut()
+                    SettingsQuestion.ReplaceKey -> viewModel.replaceKey()
+
+                    SettingsQuestion.LogOut -> viewModel.signOut()
 
                     SettingsQuestion.ClearSavedData -> viewModel.clearCache { complete ->
                         val text = if (complete) clearedText else notComplete

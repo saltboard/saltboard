@@ -80,9 +80,10 @@
     <string name="settings_section_key">Klucz API</string>
     <string name="settings_key_note">Klucze Personal API wygasają po okresie wybranym przy ich tworzeniu (maksymalnie rok). Utwórz nowy, zanim wygaśnie.</string>
     <string name="settings_replace_key">Zmień klucz</string>
-    <string name="settings_replace_key_hint">Usuwa obecny klucz, zapisane dane i informację o połączonych sesjach, a potem otwiera logowanie</string>
+    <string name="settings_replace_key_hint">Usuwa obecny klucz i zapisane dane, a potem otwiera logowanie</string>
     <string name="settings_replace_key_title">Zmienić klucz API?</string>
-    <string name="settings_replace_key_text">Przygotuj nowy klucz. Obecny klucz, wszystkie zapisane dane i informacja o połączonych sesjach zostaną usunięte z tego telefonu, a potem otworzy się logowanie. Język aplikacji wróci do ustawienia „Automatycznie”, opcje udostępnianych obrazów wrócą do domyślnych, a zdjęcie profilowe zostanie wyłączone. Twoje aktywności zostaną w Garmin Connect.</string>
+    <string name="settings_replace_key_text">Przygotuj nowy klucz. Obecny klucz i wszystkie zapisane dane zostaną usunięte z tego telefonu, a potem otworzy się logowanie. Język aplikacji wróci do ustawienia „Automatycznie”, opcje udostępnianych obrazów wrócą do domyślnych, a zdjęcie profilowe zostanie wyłączone. Twoje aktywności zostaną w Garmin Connect.</string>
+    <string name="settings_replace_key_joined">Połączone sesje wrócą, gdy w ciągu %1$s dni zalogujesz się na to samo konto Garmin.</string>
     <string name="settings_profile_picture">Pokazuj moje zdjęcie profilowe z Garmina</string>
     <string name="settings_profile_picture_hint">Pobiera zdjęcie z serwera, który wskazuje Garmin (obecnie Amazon) i który widzi Twój adres IP oraz adres zdjęcia.</string>
     <string name="settings_section_appearance">Wygląd</string>

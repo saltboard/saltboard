@@ -225,7 +225,7 @@ class QaShareTest {
     @Test
     fun theListTodayAndTheJoinedViewTakeTheParts() {
         val three = "data_set" to "three-wakesurf-sessions"
-        listOf("today", "activities").forEach { screen ->
+        listOf("today", "activities", "login").forEach { screen ->
             val case = parse(screen, "share_parts=3", three, "scroll_to" to "end").cases().single()
             assertEquals(3, case.share?.parts)
             assertTrue(case.fileName, case.fileName.endsWith("_light_at-end.png"))

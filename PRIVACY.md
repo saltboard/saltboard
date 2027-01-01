@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-12-29.
+Last updated: 2027-01-01.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -15,7 +15,7 @@ This page describes the Android app as built from this repository. It is checked
 |---|---|---|
 | Your Personal API key and the current access token | the app's private storage (`files/datastore/saltboard_secure.preferences_pb`) | **only as ciphertext**: AES-256-GCM with a non-exportable key in the **Android Keystore**. The key is created in **StrongBox** (a separate secure chip) when the phone has one and it works, otherwise in the phone's Trusted Execution Environment (TEE). The key material never leaves that hardware; the app only asks it to encrypt or decrypt. |
 | Garmin data (daily summaries, sleep, activities, FIT files) | the app's private storage and cache | plain files readable only by Saltboard (Android app sandbox), so screens open fast and work offline. Size-limited and pruned automatically. |
-| Which sessions you joined into one, and which you chose to keep separate | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" and "Reset to defaults" keep it; signing out deletes it |
+| Which sessions you joined into one, and which you chose to keep separate | the app's private storage (`files/outings.json`) | only the ids of those activities, no name, time or place. Garmin does not have this, so "Clear saved data" and "Reset to defaults" keep it; "Log out" deletes it. With them stands a code of your Garmin account, made from the account's number with a key that never leaves the Android Keystore; the number itself is not stored with them. After a key that Garmin rejects and after "Replace key" they wait for the same account ([below](#joined-sessions-after-a-change-of-the-key)) |
 | Your Garmin profile picture, only if you turn it on | the app's private storage (`files/profile-picture`) | a small copy that the app draws itself, without anything else the file held, and a hash of its address, not the address. Turning the setting off, "Clear saved data", "Reset to defaults" and signing out delete it |
 | Settings (units, theme, filters) and how far back you loaded your VO2max history (a date) | the app's private storage | no health data; signing out forgets the filters and that date, and turns the profile picture off; "Reset to defaults" resets all of them |
 | The app's language, if you choose one | Android's per-app language setting, kept by Android outside Saltboard's storage (also in the system's Settings → Apps → Saltboard → Language), so the backup rules below do not cover it | no personal data; reset to Automatic by "Reset to defaults" and on sign-out |
@@ -42,12 +42,29 @@ This page describes the Android app as built from this repository. It is checked
   the update check and the developer options off, empties their network log, and sets every other setting and the app's
   language back. You stay signed in: your key and token and your joined sessions stay, and so do the last
   required-update file and the pictures you saved to the gallery.
-- **Sign out** (Settings) deletes the key, the token, all cached data, your joined sessions, your profile picture, the map tile cache, the share images in its cache, and
-  the Android Keystore key itself, so any leftover ciphertext can never be decrypted again, empties the network log
+- **Log out** (Settings) deletes the key, the token, all cached data, your joined sessions, your profile picture, the map tile cache, the share images in its cache, and
+  the app's keys in the Android Keystore, so any leftover ciphertext can never be decrypted again, empties the network log
   of the developer options and sets the app's language back to Automatic.
+- **Replace key** (Settings) and a key that Garmin rejects (expired or revoked) sign you out and delete the same, except
+  for your joined sessions ([below](#joined-sessions-after-a-change-of-the-key)). Where this page says "signing out", it
+  means all three.
 - Uninstalling the app deletes everything above.
 - **Pictures you saved with "Save image" stay**: neither signing out nor uninstalling the app removes them
   ([Share images](#share-images)).
+
+### Joined sessions after a change of the key
+
+Only your phone knows which sessions you joined, so a new key for the same account does not lose them.
+
+- **What stays:** the ids of the activities you joined or chose to keep separate, the time they were set aside and the code
+  of your account. No name, place or health data, and no key.
+- **What happens to them:** the app shows them nowhere and sends them nowhere. After the next sign-in it compares the owner
+  that Garmin's activity list names with the code, without a request of its own: for the same account the sessions are
+  joined again, for another account they are deleted at once. If the app does not know your account when the key changes,
+  it deletes them right away.
+- **How long:** 30 days. Then they are deleted the next time you open the app.
+- **Remove them yourself:** "Remove joined sessions" on the sign-in screen, which is there as long as they wait, "Log out"
+  once you are signed in, or uninstalling the app.
 
 ## Network connections
 
@@ -190,7 +207,7 @@ built app ([privacy/permissions.txt](privacy/permissions.txt)), so a library can
 
 ## Your rights
 
-All your data is on your phone and under your control: sign out or uninstall to delete it, and delete pictures you
+All your data is on your phone and under your control: log out or uninstall to delete it, and delete pictures you
 saved to the gallery there. Saltboard's developers never receive it, so there is nothing for them to export or
 delete. Garmin's handling of your data is governed by Garmin's own privacy policy.
 

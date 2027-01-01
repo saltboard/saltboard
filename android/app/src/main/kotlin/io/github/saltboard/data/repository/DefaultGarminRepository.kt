@@ -48,8 +48,10 @@ class DefaultGarminRepository(
     private val statusTracker: SyncStatusTracker = SyncStatusTracker(),
     /** Where the activity file is written to disk; tests pass their own dispatcher. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
-    /** Asked before the first page of an activity list is loaded ([reportingPicture]). */
+    /** Asked before the first page of an activity list is loaded ([reportingAccount]). */
     private val ownPictureReports: () -> OwnPictureReport = { { _, _ -> } },
+    /** The same for the account the list belongs to. */
+    private val accountReports: () -> AccountReport = { {} },
 ) : GarminRepository {
 
     // ---------------------------------------------------------------- helpers
@@ -265,7 +267,11 @@ class DefaultGarminRepository(
             api.searchActivities(start, limit, range?.start, range?.endInclusive, activityType)
         }
         // Later pages are older activities of the same account: they say nothing new.
-        val page = if (start == 0) reportingPicture(ownPictureReports, ::load) else load()
+        val page = if (start == 0) {
+            reportingAccount(ownPictureReports, accountReports, ::load)
+        } else {
+            load()
+        }
         return page?.items.orEmpty()
     }
 

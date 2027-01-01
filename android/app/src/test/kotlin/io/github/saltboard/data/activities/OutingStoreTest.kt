@@ -6,6 +6,8 @@ package io.github.saltboard.data.activities
 import io.github.saltboard.data.auth.SessionFence
 import io.github.saltboard.data.model.Outings
 import io.github.saltboard.data.model.OutingsNotice
+import io.github.saltboard.testing.FakeAccountCodes
+import io.github.saltboard.testing.FakeClock
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,7 +38,13 @@ class OutingStoreTest {
 
     private suspend fun OutingStore.now() = outings.first()
 
-    private fun TestScope.store() = OutingStore(file, fence, StandardTestDispatcher(testScheduler))
+    private fun TestScope.store() = OutingStore(
+        file,
+        fence,
+        FakeAccountCodes(),
+        FakeClock(),
+        StandardTestDispatcher(testScheduler),
+    )
 
     @Test
     fun joinsAreReadBackByAnotherInstance() = runTest {

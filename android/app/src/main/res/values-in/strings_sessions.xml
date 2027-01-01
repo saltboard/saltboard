@@ -42,4 +42,10 @@
     <string name="joined_part_details">Detail bagian %1$s</string>
     <string name="joined_no_value">tidak ada nilai</string>
     <string name="joined_more">Opsi lainnya</string>
+    <string name="login_joined_note">Sesi yang digabungkan masih ada di ponsel ini. Sesi itu akan kembali jika Anda masuk ke akun Garmin yang sama dalam %1$s hari.</string>
+    <string name="login_joined_remove">Hapus sesi yang digabungkan</string>
+    <string name="login_joined_remove_title">Hapus sesi yang digabungkan?</string>
+    <string name="login_joined_remove_text">Sesi gabungan ini tidak dapat dipulihkan. Aktivitas Anda tetap ada di Garmin Connect.</string>
+    <string name="login_joined_remove_confirm">Hapus</string>
+    <string name="login_joined_removed">Sesi yang digabungkan dihapus</string>
 </resources>

@@ -612,6 +612,7 @@ class ArchitectureRulesTest {
          */
         val FEATURE_PUBLIC_TYPES = setOf(
             "di.saltboardViewModel",
+            "data.auth.SessionEnd",
             "data.auth.SessionManager",
             "data.auth.SignOutReason",
             "data.prefs.AppPreferences",

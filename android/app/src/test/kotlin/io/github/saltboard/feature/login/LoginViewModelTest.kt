@@ -12,6 +12,8 @@ import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.auth.TokenExchanger
 import io.github.saltboard.data.auth.TokenManager
 import io.github.saltboard.data.error.GarminException
+import io.github.saltboard.data.repository.SetAsideSessions
+import io.github.saltboard.testing.FakeSetAside
 import io.github.saltboard.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,6 +63,7 @@ class LoginViewModelTest {
 
     private fun viewModel(
         clipboard: KeyClipboard,
+        setAside: SetAsideSessions = FakeSetAside(),
         saveUnitSystem: suspend (UnitSystem) -> Unit = {},
         saveClockFormat: suspend (ClockFormat) -> Unit = {},
         exchanger: TokenExchanger,
@@ -73,7 +76,7 @@ class LoginViewModelTest {
             SessionFence(),
             emptyList(),
         )
-        return LoginViewModel(session, clipboard, saveUnitSystem, saveClockFormat)
+        return LoginViewModel(session, clipboard, setAside, saveUnitSystem, saveClockFormat)
     }
 
     @Test
@@ -126,6 +129,26 @@ class LoginViewModelTest {
         assertFalse(clipHoldsKey("abcd", "abc"))
         assertFalse(clipHoldsKey(null, "abc"))
         assertFalse(clipHoldsKey("  ", " "))
+    }
+
+    @Test
+    fun joinedSessionsThatWaitAreShownUntilTheyAreRemoved() {
+        val vm = viewModel(FakeClipboard(null), FakeSetAside(waits = true)) { error("no sign-in") }
+        assertTrue(vm.state.value.joinedSetAside)
+        vm.removeJoinedSessions()
+        assertFalse(vm.state.value.joinedSetAside)
+        assertEquals(true, vm.state.value.joinedRemoved)
+        vm.joinedRemovalShown()
+        assertNull(vm.state.value.joinedRemoved)
+    }
+
+    @Test
+    fun aRemovalThatFailsIsSaidAndTheNoteStays() {
+        val setAside = FakeSetAside(waits = true, failing = true)
+        val vm = viewModel(FakeClipboard(null), setAside) { error("no sign-in") }
+        vm.removeJoinedSessions()
+        assertEquals(false, vm.state.value.joinedRemoved)
+        assertTrue(vm.state.value.joinedSetAside)
     }
 
     @Test
