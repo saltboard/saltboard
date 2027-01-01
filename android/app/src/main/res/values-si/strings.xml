@@ -77,6 +77,10 @@
     <string name="settings_profile_picture">මගේ Garmin පැතිකඩ පින්තූරය පෙන්වන්න</string>
     <string name="settings_profile_picture_hint">Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) පින්තූරය ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ.</string>
     <string name="settings_section_appearance">පෙනුම</string>
+    <string name="settings_theme">තේමාව</string>
+    <string name="theme_system">පද්ධතිය</string>
+    <string name="theme_light">ආලෝකමත්</string>
+    <string name="theme_dark">අඳුරු</string>
     <string name="settings_color_style">වර්ණ</string>
     <string name="settings_color_style_hint">කාඩ්පත් සහ ප්‍රස්තාරවල වර්ණ කොතරම් තදද යන්න. බෙදාගන්නා රූප වෙනස් නොවේ.</string>
     <string name="color_style_calm">සන්සුන්</string>

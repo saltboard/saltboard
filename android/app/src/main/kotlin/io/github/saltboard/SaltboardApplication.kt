@@ -4,6 +4,8 @@
 package io.github.saltboard
 
 import android.app.Application
+import io.github.saltboard.core.ui.PlatformAppNightMode
+import io.github.saltboard.core.ui.follow
 import io.github.saltboard.core.ui.map.MapLibreSetup
 import io.github.saltboard.data.auth.AuthState
 import io.github.saltboard.data.sync.FreshDataWorker
@@ -23,6 +25,10 @@ class SaltboardApplication : Application() {
         MapLibreSetup.httpClient = { container.mapHttpClient }
         // Read beside the start of the activity, whose first frame waits for it (SaltboardRoot).
         container.appScope.launch { container.look.first { it != null } }
+        // The one place that passes "Theme" to the system (ADR 0025).
+        container.appScope.launch {
+            PlatformAppNightMode(this@SaltboardApplication).follow(container.preferences.theme)
+        }
         // The developer options' network log runs from the start when they are on (#224).
         container.developerOptions.start()
         // Bounded cache: leftovers, size budgets, abandoned temp files and old share images. A few

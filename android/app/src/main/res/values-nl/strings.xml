@@ -79,6 +79,10 @@
     <string name="settings_profile_picture">Mijn Garmin-profielfoto tonen</string>
     <string name="settings_profile_picture_hint">Laadt de foto van de server die Garmin ervoor opgeeft (nu die van Amazon), die je IP-adres en het adres van de foto ziet.</string>
     <string name="settings_section_appearance">Weergave</string>
+    <string name="settings_theme">Thema</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
     <string name="settings_color_style">Kleuren</string>
     <string name="settings_color_style_hint">Hoe sterk de kleuren van blokken en grafieken zijn. Gedeelde afbeeldingen blijven hetzelfde.</string>
     <string name="color_style_calm">Rustig</string>

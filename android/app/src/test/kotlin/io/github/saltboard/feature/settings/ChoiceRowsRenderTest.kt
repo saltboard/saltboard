@@ -21,6 +21,7 @@ import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.feature.login.ClockFormatRow as LoginClockFormatRow
 import io.github.saltboard.feature.login.UnitsRow as LoginUnitsRow
@@ -44,9 +45,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The choices on connected buttons, in Settings (units, time format, colours) and on Login (units,
- * time format), in every shipped language on phones from 320 dp and at up to 200 % font: every
- * title, hint and button label is whole, and every label lies inside its button.
+ * The choices on connected buttons, in Settings (units, time format, theme, colours) and on Login
+ * (units, time format), in every shipped language on phones from 320 dp and at up to 200 % font:
+ * every title, hint and button label is whole, and every label lies inside its button.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,6 +65,7 @@ class ChoiceRowsRenderTest(private val language: String) {
                 SegmentedGroup {
                     row { UnitsRow(UnitSystem.Metric, {}, it) }
                     row { ClockFormatRow(ClockFormat.System, {}, it) }
+                    row { ThemeRow(AppTheme.System, {}, it) }
                     row { ColorStyleRow(ColorStyle.Calm, {}, it) }
                 }
                 LoginUnitsRow {}
@@ -111,8 +113,8 @@ class ChoiceRowsRenderTest(private val language: String) {
         private val BUTTON =
             SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 
-        /** Two units and three formats, twice, and two colour styles. */
-        private const val CHOICES = 12
+        /** Two units and three formats, twice, three themes and two colour styles. */
+        private const val CHOICES = 15
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

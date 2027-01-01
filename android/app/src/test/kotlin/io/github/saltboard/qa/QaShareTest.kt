@@ -263,6 +263,9 @@ class QaShareTest {
             assertTrue(message, message.contains(it.first))
         }
         assertTrue(failure("share-image", "units=imperial").contains("units"))
+        // The image alone takes the theme from `system`; on the Share screen the app's theme wins.
+        assertTrue(failure("share-image", "theme=dark").contains("theme"))
+        assertEquals(listOf(true), parse("share-screen", "theme=dark").cases().map { it.dark })
         val dark = parse(
             "share-image",
             "share_style=match-theme",

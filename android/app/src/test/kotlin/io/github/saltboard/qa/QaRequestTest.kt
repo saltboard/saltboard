@@ -171,6 +171,21 @@ class QaRequestTest {
         assertEquals(names.first(), names.last())
     }
 
+    /** "Theme" of the app wins over the phone's; the name says what the image shows. */
+    @Test
+    fun theThemeOfTheAppWinsOverThePhones() {
+        fun themes(app: String, phone: String) = parse(
+            "languages" to "en",
+            "app_settings" to app,
+            "system" to "theme=$phone",
+        ).cases().map { it.fileName.substringAfterLast('_').removeSuffix(".png") }
+        assertEquals(listOf("dark"), themes("theme=dark", "light"))
+        assertEquals(listOf("light"), themes("theme=light", "dark"))
+        assertEquals(listOf("dark"), themes("theme=dark", "light,dark"))
+        assertEquals(listOf("light", "dark"), themes("theme=system", "light,dark"))
+        assertEquals(listOf("dark"), themes("units=metric", "dark"))
+    }
+
     @Test
     fun tooManyScreenshotsFail() {
         val message = failure(

@@ -203,7 +203,7 @@ internal fun ColumnScope.LoginForm(
  */
 @Composable
 internal fun UnitsRow(onSelect: (UnitSystem) -> Unit) = LabelledChoice(R.string.login_units_label) {
-    UnitSystemToggle(LocalUnitSystem.current, onSelect)
+    UnitSystemToggle(LocalUnitSystem.current, onSelect, title = it)
 }
 
 /**
@@ -213,15 +213,19 @@ internal fun UnitsRow(onSelect: (UnitSystem) -> Unit) = LabelledChoice(R.string.
 @Composable
 internal fun ClockFormatRow(onSelect: (ClockFormat) -> Unit) =
     LabelledChoice(R.string.login_clock_format_label) {
-        ClockFormatToggle(LocalClockFormat.current, onSelect)
+        ClockFormatToggle(LocalClockFormat.current, onSelect, title = it)
     }
 
-/** [toggle] beside its [label], or under it with very large text, so its labels stay whole. */
+/**
+ * [toggle] beside its [label], or under it with very large text, so its labels stay whole. It gets
+ * the label to read.
+ */
 @Composable
-private fun LabelledChoice(@StringRes label: Int, toggle: @Composable () -> Unit) {
+private fun LabelledChoice(@StringRes label: Int, toggle: @Composable (String) -> Unit) {
+    val text = stringResource(label)
     val name = @Composable {
         Text(
-            stringResource(label),
+            text,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -232,7 +236,7 @@ private fun LabelledChoice(@StringRes label: Int, toggle: @Composable () -> Unit
             verticalArrangement = Arrangement.spacedBy(SaltboardSpacing.xs),
         ) {
             name()
-            toggle()
+            toggle(text)
         }
         return
     }
@@ -242,7 +246,7 @@ private fun LabelledChoice(@StringRes label: Int, toggle: @Composable () -> Unit
         horizontalArrangement = Arrangement.spacedBy(SaltboardSpacing.m),
     ) {
         name()
-        Box(Modifier.weight(1f)) { toggle() }
+        Box(Modifier.weight(1f)) { toggle(text) }
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
@@ -76,7 +77,16 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
     /** The value set for [name], if any. */
     operator fun get(name: String): Any? = values.entries.firstOrNull { it.key.name == name }?.value
 
+    /** The themes (true = dark) the app is in where the phone has [ofPhone]: "Theme" wins. */
+    fun darkThemes(ofPhone: List<Boolean>): List<Boolean> = when (this[THEME]) {
+        AppTheme.Light.key -> listOf(false)
+        AppTheme.Dark.key -> listOf(true)
+        else -> ofPhone
+    }
+
     companion object {
+        private const val THEME = "theme"
+
         /**
          * String settings whose stored value must be one of a set, from the enums that read them,
          * so a typo fails instead of silently showing the default.
@@ -84,6 +94,7 @@ class QaAppSettings private constructor(val values: Map<PreferenceSchema.Entry, 
         val KNOWN_VALUES: Map<String, List<String>> = mapOf(
             "units" to UnitSystem.entries.map { it.key },
             "clock_format" to ClockFormat.entries.map { it.key },
+            THEME to AppTheme.entries.map { it.key },
             "color_style" to ColorStyle.entries.map { it.key },
             "last_tab" to TopLevelDestination.entries.map { it.name },
             "trends_length" to TrendsPeriod.entries.map { it.name },

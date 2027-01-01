@@ -40,7 +40,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
 **App settings** are checked against the real preference keys of `AppPreferences` (read from the class, so every
 current and future setting works, experimental ones such as `use_translucent_bars` and `use_smooth_corners` (smooth
 corners, design.md §2.3) included): booleans take `on`/`off`
-(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `color_style` `calm`/`vivid`, `last_tab` a tab name, `trends_length`
+(or `true`/`false`), `units` takes `metric`/`imperial`, `clock_format` `system`/`12h`/`24h`, `color_style` `calm`/`vivid`, `theme` `system`/`light`/`dark`, `last_tab` a tab name, `trends_length`
 `Week`/`Month` (the `screen` input decides both). `today_order` and `today_hidden` take the ids of Today's movable cards (`body-battery`,
 `intensity`, `calories`, `sleep`, `vitals`, `hr`, `bb-stress`, `spo2`, `vo2-max`), joined with dots and each once:
 `today_order=sleep.vitals.calories`, or `today_hidden=all`. A card that is not in `today_order` stands after the one it follows by default.
@@ -50,6 +50,10 @@ closest key (`translucent_bars` → `use_translucent_bars`). Without `units`, th
 is shown with a US region, so imperial). A key that is not given keeps the app's default, so the bars are the
 translucent ones unless `use_translucent_bars=off`, corners are smooth unless `use_smooth_corners=off`, and the colours are the
 calm ones unless `color_style=vivid` (`design.md` §2.1). `share-image` takes no `color_style`: the image is the same in both.
+
+`theme=light` or `theme=dark` wins over the `theme` of `system`, as the choice in the app wins over the phone: the images are in
+that theme and named after it, one for each even with `theme=light,dark` in `system`. `share-image` takes the theme only from
+`system`; `share-screen` takes both.
 
 `show_profile_picture=on` shows a made-up profile picture (`SyntheticPicture`: four plain fields in two colours) in the top bar
 of Me, on the Me tab and in Settings; without it, and with `empty-account`, whose missing activities name no picture, the
@@ -62,7 +66,7 @@ glyph stands there. Nothing is loaded in either case.
 | `font_scale` | 0.85 to 2.0 (2.0 = 200 %), a list makes one screenshot each |
 | `screen` | window size `WIDTHxHEIGHT` in dp, e.g. `320x640`, `360x800`, `411x914`, `600x960`, `840x1200` (tablet); a list |
 | `density` | `mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi` (one); the image is the window size times the density |
-| `theme` | `light`, `dark`, or both |
+| `theme` | `light`, `dark`, or both; the app setting `theme` wins over it |
 | `battery_saver` | `on`/`off`: Battery Saver, which the translucent bars look reads (opaque bars without blur) |
 | `reduce_transparency` | `on`/`off`: the "Reduce transparency" accessibility setting, also read by the translucent bars look |
 | `time` | the time of day, four digits from `0000` to `2359` (one), e.g. `0630`; without it 15:42 ([Time](#time)). It is not in the file name, so several times are [several sets](#several-sets-in-one-run) |

@@ -9,6 +9,7 @@ import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.SessionManager
 import io.github.saltboard.data.devlog.DeveloperOptions
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
@@ -30,6 +31,8 @@ import kotlinx.coroutines.launch
  * it from `LocalSurfArt`, like every other screen.
  */
 data class SettingsUiState(
+    /** "Theme": like the phone, light or dark (ADR 0025). */
+    val theme: AppTheme = AppPreferences.DEFAULT_THEME,
     /** "Colors": how strong the colours of cards and charts are. */
     val colorStyle: ColorStyle = AppPreferences.DEFAULT_COLOR_STYLE,
     val useDynamicColor: Boolean = AppPreferences.DEFAULT_DYNAMIC_COLOR,
@@ -73,8 +76,10 @@ class SettingsViewModel(
         combine(
             preferences.look,
             preferences.surfMode,
-        ) { look, surfMode ->
+            preferences.theme,
+        ) { look, surfMode, theme ->
             SettingsUiState(
+                theme = theme,
                 colorStyle = look.colorStyle,
                 useDynamicColor = look.dynamicColor,
                 useTranslucentBars = look.translucentBars,
@@ -117,6 +122,11 @@ class SettingsViewModel(
     /** Stores [mode]; turning the check on checks right away (then at most once a day). */
     fun setUpdateCheckMode(mode: UpdateCheckMode) {
         updates?.setMode(mode)
+    }
+
+    /** Only stores [theme]: the app follows the stored value (`SaltboardApplication`). */
+    fun setTheme(theme: AppTheme) {
+        viewModelScope.launch { preferences.setTheme(theme) }
     }
 
     fun setColorStyle(style: ColorStyle) {

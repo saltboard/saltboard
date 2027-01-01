@@ -246,6 +246,7 @@ private fun AppearanceGroup(
     surfArt: Boolean,
     onArrangeToday: () -> Unit,
 ) = SegmentedGroup {
+    row { shapes -> ThemeRow(state.theme, viewModel::setTheme, shapes) }
     row { shapes -> ColorStyleRow(state.colorStyle, viewModel::setColorStyle, shapes) }
     row { shapes ->
         SwitchListItem(

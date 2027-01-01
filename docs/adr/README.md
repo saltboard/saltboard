@@ -30,6 +30,7 @@ deleted but marked **Superseded by NNNN**.
 | [0022](0022-own-profile-picture-from-an-open-host.md) | The own Garmin profile picture, off by default: the one request without a fixed host | Accepted |
 | [0023](0023-translucent-bars-by-default.md) | The translucent bars by default; the standard bars as the other choice | Accepted |
 | [0024](0024-round-ends-and-smooth-corners.md) | Fully rounded elements always have round ends; smooth corners only for rounded rectangles | Accepted |
+| [0025](0025-theme-through-the-system.md) | Theme (System, Light, Dark): one stored choice, handed to the system's night mode of the app | Accepted |
 
 Template: `# NNNN. Title`, then **Status**, **Date** (the day the decision is accepted, `YYYY-MM-DD`, UTC),
 **Context**, **Decision**, **Consequences**; at most one screen. A superseded ADR keeps its date; the superseding ADR

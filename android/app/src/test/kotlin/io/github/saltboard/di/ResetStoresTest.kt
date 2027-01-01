@@ -248,6 +248,7 @@ class ResetStoresTest {
         )
 
         val RESET_SETTINGS = setOf(
+            "theme",
             "color_style",
             "use_dynamic_color",
             "use_translucent_bars",

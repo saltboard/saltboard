@@ -20,7 +20,8 @@ import java.util.Locale
  * @property fontScales the system font size, 0.85 to 2.0 (2.0 = 200 %).
  * @property screens window sizes in dp.
  * @property density the screen density bucket (`xxhdpi`: 3 px per dp).
- * @property darkThemes false = light, true = dark.
+ * @property darkThemes the phone's, false = light, true = dark; the app setting `theme` wins over
+ *   it ([QaAppSettings.darkThemes]).
  * @property batterySaver Battery Saver on (the translucent bars look then drops its blur).
  * @property reduceTransparency the "Reduce transparency" accessibility setting (the same).
  * @property contrast the system's contrast ([CONTRASTS]): from medium on the app has borders on
@@ -169,6 +170,8 @@ data class QaWindow(val width: Int, val height: Int) {
 /**
  * One screenshot: the screen, data set and state of the run in one [language] (an
  * [AppLocale.SHIPPED] tag or a pseudo-locale), [fontScale], [window], theme and [scroll] position.
+ * [dark] is the theme the app is in: on a phone the system changes the configuration to the chosen
+ * "Theme", here the render starts with it.
  * [share] holds the share choices of `share-image` and `share-screen`; the [window] of a
  * `share-image` is the image's own size in px.
  */
@@ -241,7 +244,7 @@ data class QaRequest(
     private fun casesOf(share: QaShare?): List<QaCase> = languages.flatMap { language ->
         system.fontScales.flatMap { font ->
             windows(share).flatMap { window ->
-                system.darkThemes.flatMap { dark ->
+                appSettings.darkThemes(system.darkThemes).flatMap { dark ->
                     scrolls.map { scroll ->
                         QaCase(this, language, font, window, dark, scroll, share)
                     }

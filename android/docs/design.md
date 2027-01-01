@@ -72,6 +72,9 @@ applied at once).
   shows a look the person has not chosen. The window background is Calm's page, so with Vivid the light page changes by one
   small step.
 
+**Light or dark** is "Theme" in Settings → Appearance: System (the default), Light or Dark (ADR 0025). The system changes the
+app's configuration, so a screen asks `isSystemInDarkTheme()` or takes a token, never the setting.
+
 **High contrast.** With the system's "High contrast text" on, or its contrast at least "Medium" (Android 14 and later),
 three things change in both styles, both themes and with wallpaper colors; without them nothing does:
 
@@ -654,7 +657,7 @@ functions, `CompactLayoutTest`); screens read the window width with `windowWidth
 | Legends and other small entries | `EvenColumns`: as many equal columns as the widest entry allows, down to one. `BesideOrBelow`: two parts side by side while both fit, else one under the other. |
 | The two buttons at the bottom of Share (`ExportButtons`) | Side by side, "Share…" 1.4 times as wide, while every word of both labels fits its button; otherwise one under the other, each as wide as the bar. |
 | Chip rows | Scroll horizontally (Activities filter bar) or wrap (`FlowRow`, Share options); never squeeze. |
-| Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch that must show all its choices (`wraps`: the own months of Me; units and time format in Settings and on Login; colors in Settings; format and map on Share; the sport of VO2max) puts them two in a row, or one, instead. Never an ellipsis, never a word cut in the middle. |
+| Connected button groups (History range buttons, metric switches, Week and Month of Trends) | `ConnectedChoiceRow`: the buttons share the row while every label fits its share whole (at most two lines, range labels one, broken only between words, `ChoiceLabelFit`); otherwise the group scrolls horizontally at the labels' natural one-line width, with the edge spring and edge haptics, and the selected choice is scrolled into view. A switch that must show all its choices (`wraps`: the own months of Me; units and time format in Settings and on Login; theme and colors in Settings; format and map on Share; the sport of VO2max) puts them two in a row, or one, instead. In Settings and on Login TalkBack reads the title with every choice ("Theme, System"). Never an ellipsis, never a word cut in the middle. |
 | Card headers with a title and a value (History card: "History" and its date range) | `FlowRow`: the value sits at the end of the title's line while both fit, otherwise it moves under the title, which keeps the whole width and wraps only between words. Never squeezed into a mid-word break. |
 | Main top bar (`SaltboardMainTopBar`) | By **effective width** (`CompactLayout.topBarForm`): from 340 dp one row of 64 dp; below 340 dp the date has the whole width under the row of title and arrows; the arrows go under the date only where the widest title of the screen does not fit beside them, so they never move while the user steps; below 240 dp the bar scrolls away with the content, too (`rememberTopBarScroll`). Heights are minimums. A long title gets smaller down to `titleMedium`, then wraps between words; never an ellipsis. |
 | Other top app bars, dialogs, sheets | M3E components wrap their titles. |

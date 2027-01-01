@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import io.github.saltboard.R
 import io.github.saltboard.core.ui.AppLocale
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.feature.activities.ActivityFilter
@@ -171,6 +172,34 @@ class ResetAppTest {
         recreate(app, "+pl-rPL")
         AppLocale.load(language)
         assertEquals("pl", AppLocale.current().language)
+        waitForMessage()
+        assertNoMessageAfterIt(app)
+    }
+
+    /**
+     * A dark app in English on a light Polish phone: the theme and the language go one after the
+     * other, and each creates the activity again. The message comes once, after both.
+     */
+    @Test
+    @Config(qualifiers = "+night")
+    fun theMessageOutlivesTheChangeOfThemeAndLanguage() {
+        val app = open("theme=dark", phone = Locale.forLanguageTag("pl-PL"))
+        val language = app.container.appLanguage as FakeAppLanguage
+        language.chosen = "en"
+        AppLocale.load(language)
+        openSettings()
+        reset()
+        compose.settleUntil(STEPS, "Today") {
+            !compose.shows(text(R.string.settings_reset)) && compose.shows(text(R.string.nav_today))
+        }
+        assertEquals(AppTheme.System, runBlocking { app.container.preferences.theme.first() })
+
+        recreate(app, "+notnight")
+        compose.settle(STEPS)
+        assertFalse("in English", compose.shows(text(R.string.settings_reset_done)))
+
+        recreate(app, "+pl-rPL")
+        AppLocale.load(language)
         waitForMessage()
         assertNoMessageAfterIt(app)
     }

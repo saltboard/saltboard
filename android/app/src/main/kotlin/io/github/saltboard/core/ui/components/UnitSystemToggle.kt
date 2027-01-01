@@ -12,19 +12,21 @@ import io.github.saltboard.core.units.UnitSystem
 /**
  * Connected Metric | Imperial toggle ([ConnectedChoiceRow]): Login preselects the region default
  * with it and Settings changes it at any time (docs/ux-units.md 3). TalkBack reads each button with
- * its examples ("Metric, km, kg, ml, °C"). Where a label does not fit half of the row, the buttons
- * stand under each other.
+ * the [title] of the setting and its examples ("Units, Metric, km, kg, ml, °C"). Where a label does
+ * not fit half of the row, the buttons stand under each other.
  */
 @Composable
-fun UnitSystemToggle(selected: UnitSystem, onSelect: (UnitSystem) -> Unit) = ConnectedChoiceRow(
-    options = UnitSystem.entries,
-    selected = selected,
-    label = { stringResource(it.labelRes()) },
-    onSelect = onSelect,
-    description = { spokenParts(stringResource(it.labelRes()), stringResource(it.hintRes())) },
-    maxLines = 1,
-    wraps = true,
-)
+fun UnitSystemToggle(selected: UnitSystem, onSelect: (UnitSystem) -> Unit, title: String) =
+    ConnectedChoiceRow(
+        options = UnitSystem.entries,
+        selected = selected,
+        label = { stringResource(it.labelRes()) },
+        onSelect = onSelect,
+        description = { spokenParts(stringResource(it.labelRes()), stringResource(it.hintRes())) },
+        title = title,
+        maxLines = 1,
+        wraps = true,
+    )
 
 private fun UnitSystem.labelRes(): Int = when (this) {
     UnitSystem.Metric -> R.string.units_metric

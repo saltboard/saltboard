@@ -64,6 +64,10 @@
     <string name="settings_profile_picture">显示我的 Garmin 个人资料照片</string>
     <string name="settings_profile_picture_hint">从 Garmin 指定的服务器（目前是 Amazon）加载照片，该服务器能看到你的 IP 地址和照片的地址。</string>
     <string name="settings_section_appearance">外观</string>
+    <string name="settings_theme">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
     <string name="settings_color_style">颜色</string>
     <string name="settings_color_style_hint">卡片和图表颜色的浓淡。分享的图片保持不变。</string>
     <string name="color_style_calm">柔和</string>

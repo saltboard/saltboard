@@ -84,6 +84,10 @@
     <string name="settings_profile_picture">Pokazuj moje zdjęcie profilowe z Garmina</string>
     <string name="settings_profile_picture_hint">Pobiera zdjęcie z serwera, który wskazuje Garmin (obecnie Amazon) i który widzi Twój adres IP oraz adres zdjęcia.</string>
     <string name="settings_section_appearance">Wygląd</string>
+    <string name="settings_theme">Motyw</string>
+    <string name="theme_system">Systemowy</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
     <string name="settings_color_style">Kolory</string>
     <string name="settings_color_style_hint">Jak mocne są kolory kart i wykresów. Udostępniane obrazy się nie zmieniają.</string>
     <string name="color_style_calm">Spokojne</string>
