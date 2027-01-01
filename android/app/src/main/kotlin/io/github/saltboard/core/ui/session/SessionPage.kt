@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -63,11 +61,15 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.ClearOfBars
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.TranslucentBottomBarContainer
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import kotlin.math.roundToInt
 
-/** Wider than this (dp) the cards stand in the middle: lines stay readable on a tablet. */
+/**
+ * Wider than this (dp) the cards and the buttons under them stand in the middle: lines stay
+ * readable on a tablet.
+ */
 internal val SESSION_PAGE_WIDTH = 640.dp
 
 /** The bar at the top of a [SessionPage]; [menu] is one button. */
@@ -114,7 +116,9 @@ fun SessionPage(
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = { if (onShare != null) ShareBar(onShare) },
+        bottomBar = {
+            if (onShare != null) TranslucentBottomBarContainer { ShareButton(onShare) }
+        },
     ) { padding ->
         SaltboardScreenContent(padding) {
             SaltboardPullToRefreshBox(
@@ -238,30 +242,23 @@ const val PAGE_PART_TAG = "part:"
 
 /** The one action of the page, always in reach. */
 @Composable
-private fun ShareBar(onShare: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Box(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(SaltboardSpacing.m),
-            contentAlignment = Alignment.Center,
-        ) {
-            Button(
-                onClick = onShare,
-                shapes = saltboardButtonShapes(),
-                modifier = Modifier
-                    .widthIn(max = SESSION_PAGE_WIDTH)
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp),
-            ) {
-                Icon(
-                    Icons.Filled.Share,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                )
-                Text(
-                    stringResource(R.string.share_action),
-                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
-                )
-            }
-        }
+private fun ShareButton(onShare: () -> Unit) {
+    Button(
+        onClick = onShare,
+        shapes = saltboardButtonShapes(),
+        modifier = Modifier
+            .widthIn(max = SESSION_PAGE_WIDTH)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Icon(
+            Icons.Filled.Share,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+        )
+        Text(
+            stringResource(R.string.share_action),
+            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+        )
     }
 }

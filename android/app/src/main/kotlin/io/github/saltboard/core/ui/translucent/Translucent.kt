@@ -15,11 +15,14 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -32,12 +35,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
@@ -51,9 +56,12 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
+import io.github.saltboard.core.ui.theme.SaltboardSpacing
 
 /*
  * Translucent bars (the default look of the bars, docs/translucent-bars.md). A backdrop blur
@@ -62,14 +70,14 @@ import io.github.saltboard.core.ui.theme.LocalSaltboardLook
  * - Screen content is a backdrop *source* ([SaltboardScreenContent]): it records its drawing into
  *   a GraphicsLayer and registers it in the shell's [TranslucentBackdrop], tagged with the
  *   destination it belongs to ([LocalTranslucentScope]).
- * - Chrome (top bars, the floating tab bar) draws a translucent *background*
+ * - Chrome (top bars, bottom bars, the floating tab bar) draws a translucent *background*
  *   ([TranslucentBackground]): it records the sources of its own destination again, shifted to its
  *   own position, into its own backdrop layer with a blur + colour (saturation, luminosity)
  *   RenderEffect, then a tint on top.
  *
- * Chrome never sits inside a source (top bars are Scaffold siblings of the content, the tab bar is
- * outside the NavHost), so nothing draws itself. With the Expressive look none of this exists:
- * [LocalSaltboardLook] gates every entry.
+ * Chrome never sits inside a source (top and bottom bars are Scaffold siblings of the content, the
+ * tab bar is outside the NavHost), so nothing draws itself. With the Expressive look none of this
+ * exists: [LocalSaltboardLook] gates every entry.
  */
 
 /**
@@ -78,8 +86,8 @@ import io.github.saltboard.core.ui.theme.LocalSaltboardLook
  *
  * During a navigation transition the NavHost keeps the outgoing destination composed (and its
  * source registered) until its exit animation ends, and a recorded layer has none of the
- * transition's fade or slide. So chrome never samples every source: a top bar samples only its own
- * destination's sources and the shell's tab bar only the [current] destination's
+ * transition's fade or slide. So chrome never samples every source: a screen's bar samples only its
+ * own destination's sources and the shell's tab bar only the [current] destination's
  * ([sourcesFor]); otherwise a new screen's bar would show the previous screen's content for a
  * moment (#117).
  */
@@ -138,9 +146,9 @@ val LocalTranslucentQuality = compositionLocalOf { TranslucentQuality.Opaque }
 val LocalTabBarInsets = compositionLocalOf<WindowInsets?> { null }
 
 /**
- * Space taken by chrome that content scrolls under: the top bar and the system/tab bars at the
- * bottom. Lists add it to their content padding ([withTranslucentChrome]). With the Expressive look
- * that is only the tab bar.
+ * Space taken by chrome that content scrolls under: the top bar, and at the bottom the system's
+ * bar, the tab bar or the screen's own bar. Lists add it to their content padding
+ * ([withTranslucentChrome]). With the Expressive look that is only the tab bar.
  */
 @Immutable
 data class TranslucentChrome(val top: Dp = 0.dp, val bottom: Dp = 0.dp)
@@ -150,12 +158,12 @@ val LocalTranslucentChrome = compositionLocalOf { TranslucentChrome() }
 /**
  * The translucent material behind chrome ([TranslucentMaterial]): a blurred, saturated,
  * luminosity-compressed copy of the content underneath under a milky `surface` tint, flat as
- * Material 3 Expressive is. It is the same for the top bars and the floating tab bar; what differs
- * is the [shape], and the edge and shadow that the tab bar draws itself (`FloatingTabBarDefaults`).
- * It takes no parameter for the material: [TranslucentMaterial] is the one place to change it, for
- * every bar at once. Give it the chrome's size (e.g. `Modifier.matchParentSize()`) and draw the
- * chrome's content on top. Plain `surface` when [LocalTranslucentQuality] is
- * [TranslucentQuality.Opaque] or there is no backdrop.
+ * Material 3 Expressive is. It is the same for the top and bottom bars and the floating tab bar;
+ * what differs is the [shape], and the edge and shadow that the tab bar draws itself
+ * (`FloatingTabBarDefaults`). It takes no parameter for the material: [TranslucentMaterial] is the
+ * one place to change it, for every bar at once. Give it the chrome's size (e.g.
+ * `Modifier.matchParentSize()`) and draw the chrome's content on top. Plain `surface` when
+ * [LocalTranslucentQuality] is [TranslucentQuality.Opaque] or there is no backdrop.
  *
  * The backdrop is drawn into its own [GraphicsLayer] (a copy of the recorded content layers,
  * shifted to this element's position), and the `RenderEffect` is set on that layer, so the blur
@@ -239,9 +247,10 @@ private fun translucentRenderEffect(blurPx: Float, matrix: FloatArray): RenderEf
  * `Box(Modifier.fillMaxSize().padding(padding))`, but on a tab the content runs on behind the tab
  * bar, so nothing under a detail that opens or closes changes its size while the bar leaves or
  * returns; the lists get the bar's place as [LocalTranslucentChrome]. Translucent bars: content
- * fills the whole window so it scrolls under the top bar and the floating tab bar, is recorded as a
- * backdrop source, and the top/bottom [padding] is handed to the lists as [LocalTranslucentChrome].
- * In both looks a focused item stays clear of what the content runs on behind ([ClearOfBars]).
+ * fills the whole window so it scrolls under the top bar and the bar at the bottom, is recorded as
+ * a backdrop source, and the top/bottom [padding] is handed to the lists as
+ * [LocalTranslucentChrome]. In both looks a focused item stays clear of what the content runs on
+ * behind ([ClearOfBars]).
  */
 @Composable
 fun SaltboardScreenContent(
@@ -349,11 +358,45 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         return
     }
     Box {
-        // The material is shared with the tab bar (TranslucentMaterial).
+        // The material is shared with the other bars (TranslucentMaterial).
         TranslucentBackground(
             shape = RectangleShape,
             modifier = Modifier.matchParentSize(),
         )
         content()
+    }
+}
+
+/**
+ * The bar of a screen whose actions stay in reach at the bottom, for its Scaffold's `bottomBar`: a
+ * full-width band with [content] in its middle, [SaltboardSpacing.m] from every side. The band runs
+ * on behind the system's navigation bar and the content stays above it, so a screen adds no inset
+ * of its own. It is translucent with the translucent bars look and `surfaceContainer` with M3E; in
+ * both it takes the touches beside its content, and TalkBack reads it after the page.
+ */
+@Composable
+fun TranslucentBottomBarContainer(content: @Composable () -> Unit) {
+    val translucent = LocalSaltboardLook.current.isTranslucentBars
+    Surface(
+        modifier = Modifier.semantics { traversalIndex = 1f },
+        color = if (translucent) {
+            Color.Transparent
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box {
+            if (translucent) {
+                TranslucentBackground(
+                    shape = RectangleShape,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+            Box(
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(SaltboardSpacing.m),
+                contentAlignment = Alignment.Center,
+            ) { content() }
+        }
     }
 }

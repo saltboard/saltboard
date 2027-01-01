@@ -137,7 +137,7 @@ internal fun FloatingTabBar(
                 .clip(shape)
                 .border(edge, shape),
         ) {
-            // The material is shared with the top bars (TranslucentMaterial).
+            // The material is shared with the other bars (TranslucentMaterial).
             TranslucentBackground(shape, Modifier.matchParentSize())
             Tabs(current, itemWidth, layout.labelStyle, onSelect)
         }

@@ -10,9 +10,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The top bars and the floating tab bar share one translucent material
- * (android/docs/translucent-bars.md §3 "Change the material"): only [DRAWING] reads its numbers and
- * blurs, and `TranslucentBackground` takes no parameter for them, so no bar can have its own.
+ * All bars share one translucent material (android/docs/translucent-bars.md §3 "Change the
+ * material"): only [DRAWING] reads its numbers and blurs, and `TranslucentBackground` takes no
+ * parameter for them, so no bar can have its own. A screen's bottom bar sits on the shared band
+ * (§1 "The rule for a fixed bar").
  */
 class BarMaterialRulesTest {
     private val root: File = listOf(File("src/main/kotlin"), File("app/src/main/kotlin"))
@@ -48,6 +49,29 @@ class BarMaterialRulesTest {
         assertFalse(drawsMaterial(" * [TranslucentMaterial.TINT]\n// TranslucentMaterial.BAND"))
     }
 
+    @Test
+    fun everyBottomBarSitsOnTheSharedBand() {
+        val bars = root.walkTopDown().filter { it.extension == "kt" }
+            .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+            .filterValues { SLOT.containsMatchIn(it) }
+        assertTrue("the rule finds the bars", bars.size >= 2)
+        val own = bars.filterValues(::hasBarOfItsOwn).keys
+        assertEquals("Use TranslucentBottomBarContainer", emptySet<String>(), own)
+    }
+
+    @Test
+    fun theRuleFindsABarOfItsOwn() {
+        assertTrue(hasBarOfItsOwn("bottomBar = { ShareBar(onShare) },"))
+        assertTrue(hasBarOfItsOwn("bottomBar = { if (shown) BottomAppBar { } },"))
+        assertTrue(hasBarOfItsOwn("bottomBar = bar,"))
+        assertTrue(hasBarOfItsOwn("bottomBar = { $BAND { } }\nbottomBar = { Surface { } }"))
+        assertFalse(hasBarOfItsOwn("bottomBar = { $BAND { Share() } },"))
+        assertFalse(hasBarOfItsOwn("bottomBar = {\n  if (a != null) {\n    $BAND {"))
+    }
+
+    private fun hasBarOfItsOwn(text: String): Boolean =
+        SLOT.findAll(text).count() != SHARED_SLOT.findAll(text).count()
+
     private fun drawsMaterial(text: String): Boolean = text.lines().any { raw ->
         val line = raw.trim()
         !line.startsWith("*") && !line.startsWith("/") && MATERIAL.containsMatchIn(line)
@@ -62,6 +86,12 @@ class BarMaterialRulesTest {
                 """\bBlurEffect\(|\.blur\(""",
         )
         val BACKGROUND = Regex("""fun TranslucentBackground\(([^)]*)\)""")
+        const val BAND = "TranslucentBottomBarContainer"
+
+        /** The slot of a Scaffold, and the slot with the shared band first, maybe after an `if`. */
+        val SLOT = Regex("""\bbottomBar\s*=(?!=)""")
+        val SHARED_SLOT =
+            Regex("""\bbottomBar\s*=\s*\{\s*(if \([^)]*\)\s*\{?\s*)?$BAND\s*\{""")
         val PARAMETER = Regex("""(\w+)\s*:""")
     }
 }

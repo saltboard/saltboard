@@ -99,7 +99,6 @@
     <ID>SwallowedException:Prefetcher.kt$Prefetcher$e: Exception</ID>
     <ID>SwallowedException:SessionManager.kt$SessionManager$e: Exception</ID>
     <ID>SwallowedException:ShareFiles.kt$ShareFiles$e: Exception</ID>
-    <ID>SwallowedException:ShareScreen.kt$e: ActivityNotFoundException</ID>
     <ID>SwallowedException:TrendsViewModel.kt$TrendsViewModel$e: GarminException</ID>
     <ID>ThrowsCount:FitParser.kt$FitParser$fun parse(bytes: ByteArray): List&lt;Message&gt;</ID>
     <ID>ThrowsCount:GarminApiExecutor.kt$GarminApiExecutor$suspend fun getRaw( cacheKey: String, freshness: Freshness, refresh: Boolean, call: suspend () -&gt; Response&lt;ResponseBody&gt;, ): String?</ID>
