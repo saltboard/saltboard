@@ -83,13 +83,18 @@ class StuckMonthRenderTest {
         }
 
         // Through the first months, a little at a time.
+        var stuck = 0
         repeat(8) {
             scroll(170f)
             val shown = months().first()
             val image = compose.pixels()
             assertSharp(shown, image)
-            if (shown.top == list.top) assertNoSeam(image, shown.bottom.toInt())
+            if (shown.top == list.top) {
+                stuck++
+                assertNoSeam(image, shown.bottom.toInt())
+            }
         }
+        assertTrue("$stuck", stuck > 4)
 
         // Two months meet.
         repeat(MOST_ROWS) { if (months().size < 2) scroll(80f) }
@@ -153,12 +158,19 @@ class StuckMonthRenderTest {
                 val name = node.config.getOrNull(SemanticsProperties.ContentDescription)
                 node.layoutInfo.isPlaced && MONTH.containsMatchIn(name?.firstOrNull().orEmpty())
             }
-            .map { it.wholeBounds }.sortedBy { it.top }
+            .map { node ->
+                // The whole header: TalkBack frames only its text.
+                node.wholeBounds.let {
+                    it.copy(top = it.top - PADDING, bottom = it.bottom + PADDING)
+                }
+            }
+            .sortedBy { it.top }
 
     private companion object {
         const val SETTLE_STEPS = 40
         const val SCROLL_STEPS = 12
         const val MOST_ROWS = 30
+        const val PADDING = 8f
 
         /** A column in the gutter of the page. */
         const val EDGE = 3

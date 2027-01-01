@@ -511,7 +511,7 @@ never for body text.
 | Status chips (HRV "Balanced") | `AssistChip` (non-clickable → `SuggestionChip`) with trend-color leading icon | stable |
 | Activity filters | `ChoiceChip` row: the period, every sport, a chip per sport with its time, "More sports" with a sheet (`docs/ux-activities.md` §3) | stable |
 | Activity rows | `ActivityRow`: `SaltboardCard` in the sport's tone (§2.1) with `ActivityLine` (glyph, name, date and time, duration and distance, key value with its name, `rowMetric`) and a chevron; the card of Today uses the same line | custom |
-| Month group headers | sticky `stickyHeader` with `titleLarge` and the month's number and time at the end (`BesideOrBelow`) | stable |
+| Month group headers | sticky `stickyHeader` with `titleLarge` and the month's number and time at the end (`BesideOrBelow`); with translucent bars a part of the top bar while it is stuck (§11) | stable |
 | Metric explanation | `ModalBottomSheet` opened by tapping the card's `ⓘ` | stable |
 | Refresh (user pull) | `SaltboardPullToRefreshBox`: `PullToRefreshBox` + `PullToRefreshDefaults.IndicatorBox` (56×40 dp pill, loading-indicator colors) with the surf wave inside, `GestureThresholdActivate` haptic | stable / [exp] |
 | Background refresh (automatic) | `SaltboardRefreshBar`: the surf wave as a 16 dp full-width bar (primary on `secondaryContainer`) under the top bar, never together with the pull indicator | custom |
@@ -1050,6 +1050,8 @@ Mapping, values and contrast numbers: `translucent-bars.md`.
   in sections 2–10.
 - **Content under chrome.** Screens use `SaltboardScreenContent` + `withTranslucentChrome()` so lists scroll under the bars and
   still end above them; screens pass `saltboardScaffoldInsets()` so snackbars float above the tab bar.
+- **What sticks under the top bar**, the chips of an activity and the header of a month, is one bar with it while it is stuck
+  (`liftedOntoBar`, `StuckUnderTopBar`), and has no background while it scrolls with the page.
 - **Material.** One for all bars: blur (30 dp) + saturation ×1.6 of the recorded content (`RenderEffect`) under a milky
   `surface` tint at 65 %, flat (no bevel). Opaque without blur in Battery Saver, with One UI
   "Reduce transparency and blur", "High contrast text" or increased contrast, followed at once.

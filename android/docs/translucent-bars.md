@@ -17,10 +17,13 @@ is the floating tab bar (`FloatingTabBar`).
 - **The rule for a fixed bar.** A bar fixed to the top or bottom edge with content scrolling under it sits in the
   Scaffold's bar slot on the shared full-width band (`TranslucentTopBarContainer`, `TranslucentBottomBarContainer`),
   without an edge, a shadow or a divider; only the tab bar floats. Its screen uses `SaltboardScreenContent`, and the content
-  ends above the bar. What sticks inside the content (month headers, the chips of an activity) stays solid in the colour
-  of the page: the material would have to blur the very content it is part of. Solid, too: a bar that nothing scrolls
-  under (the filters of Activities, the top bar of Share), the small buttons on the map, sheets, dialogs, menus and
+  ends above the bar. Solid: a bar that nothing scrolls under (the top bar of Share), the small buttons on the map, sheets, dialogs, menus and
   snackbars, and loading, error and empty states. `BarMaterialRulesTest` checks every `bottomBar`.
+- **The rule for what sticks under the top bar.** The chips of an activity and of joined sessions and the header of a month
+  are one bar with the top bar while they are stuck: one material, one blur, no seam, with their text and chips sharp on
+  top. What stands between the two, the source line and the filters of Activities, joins them. While such a strip still
+  scrolls with the page it has no background of its own. It gets there through `liftedOntoBar` (section 4), never
+  through a second blur or a background under the bar.
 - **Legibility first.** The material blurs the content behind it and lays a milky tint on top, so
   buttons stay legible whatever is behind them. The pill is told from the bar over every content.
 - **Flat, Material 3 Expressive.** No bevels, specular highlights or refraction; only a thin, quiet edge and a soft shadow
@@ -38,6 +41,7 @@ is the floating tab bar (`FloatingTabBar`).
 | Floating tab bar | Translucent capsule, 64 dp high at 100 % font and growing with the label, with round ends of 32 dp radius at every height, 16 dp from the sides like the cards (8 dp below 360 dp), 8 dp above the gesture bar (max 560 dp wide, centred on large screens), with a thin, quiet edge (row "Edge"). Every tab shows its whole label, all in one size (design.md §4.1). Replaces the M3E short bar / wide rail; hidden on detail screens. `FloatingTabBarLayout` works out its height, and the shell measures it and gives the tabs exactly that room and 8 dp (`TabBarShell`, design.md §4) | `navigation/FloatingTabBar.kt` (sizes in `FloatingTabBarDefaults.kt`, the lens motion in `FloatingTabBarLens.kt`, the labels in `TabLabels.kt`), `SaltboardApp.TranslucentBarsShell` over `TabBarShell.kt` |
 | Selection lens | The selected tab lies on a **lens**, the only selection visual (no per-tab background): a flat, opaque pill in `primary` (in Calm the quiet one, design.md §2.1), one tab wide and 4 dp inside the bar (concentric), so its tone never depends on the content. It highlights the whole button, not only the icon; the selected icon is filled and icon and label are `onPrimary`, the label in the same style and size as the others. At least 3:1 against the bar and 4.5:1 for its label over every content (section 3). On a tab change it **springs** to the new tab (design.md §11): its two edges move on the motion scheme's springs, the leading edge (in the direction of travel) on `fastSpatialSpec` and the trailing edge on `defaultSpatialSpec`, so the pill stretches while travelling (at most +24 % of its resting width, capped at 24 dp, on a jump to the next tab, where the stretch shows most; +16 %, capped at 16 dp, on a longer jump, where the springs' lag always reaches the limit; never narrower than 90 %; no change in height), overshoots the target and settles. The overshoot goes through a soft limit, `cap × tanh(excess / cap)`: the cap is the room between a tab's end and its label (the label inset below, 5 dp), so it never reaches the neighbouring label, and 4 dp past the first or last tab, the bar's inner padding, so it never runs into the bar's rounded end. A new tap mid-flight continues from the current position and velocity. The tab switches to its selected look at once when the lens's centre crosses into a tab, so exactly one tab looks selected at any moment. A tap on another tab clicks (`VirtualKey`). A **horizontal drag** across the bar moves the same lens 1:1 with the finger, with one haptic click (`VirtualKey`, a step above a tick, as a page change) at each tab it crosses, selects the nearest tab on release with a light tick (`SegmentTick`) and springs there with the finger's velocity, at least 400 dp/s towards the tab, so the settle always shows a bounce (about 5 dp) even when the finger stopped. The haptics go through `SaltboardHaptic` and follow the system's touch-feedback setting. Positions are in start/end terms, mirrored in RTL both when drawn and when dragged. Labels are inset from the pill's ends by 5 dp, the depth of the round end where the letters stand. Reduced motion ("Remove animations"): the lens jumps | `SelectionLens` (`core/ui/translucent/SelectionLens.kt`), `FloatingTabBar` |
 | Bars / toolbars | `SaltboardTopAppBar` and `SaltboardMainTopBar` keep their content (titles, morphing icon buttons) but have no container; they sit on a full-width translucent band without a dividing line | `TranslucentTopBarContainer` |
+| What sticks under the top bar | The band of the top bar reaches down behind it. It grows in the first 8 dp that the page scrolls on, with the scrolling and not with time, so nothing jumps. The next month pushes the last one out at the top of the list, and the band goes from the height of the one to that of the other. Unselected chips there are filled with `surface`. The refresh bar and the pull indicator lie over it, sharp. With the switch off a strip has the colour of the page | `StuckStrips.kt`, `SessionPageScope.Sticky`, `ActivityList` with `StuckMonths.kt` |
 | Bottom bars | The actions that stay in reach at the bottom of a screen: "Share" of an activity and of joined sessions, "Save image" and "Share…" of the Share screen. They sit on a full-width translucent band, like the top bars, 16 dp from its edges; the band runs on behind the gesture area and a display cutout, and the buttons stay clear of both. On a wide window the band keeps the full width and the buttons the width of the page (640 dp). A capsule around a full-width button would be a pill in a pill and look like a second tab bar. "Save image" has a label in `onSurfaceVariant` and an outline in `outline` there. TalkBack reads the bar after the page; snackbars stand above it. With the switch off the bar is `surfaceContainer` | `TranslucentBottomBarContainer`, `SessionPage`, `ShareExportBar` |
 | Content under chrome | Screen content fills the window (`SaltboardScreenContent`); lists add the bar heights as content padding (`withTranslucentChrome()`), so cards scroll under the top bar and the bar at the bottom and the last card still ends above it. On the Share screen only the options do; the preview above them ends above the bar, keeps its size and is not recorded. An item with the keyboard's focus scrolls clear of both (`ClearOfBars`, design.md §8). Pull-to-refresh and the surf-wave bar start below the top bar | `core/ui/translucent/Translucent.kt` |
 | Translucent material | One material for the top bars, the bottom bars and the floating tab bar, in both themes. The content under a bar is redrawn from the recorded content layers into the element's own backdrop `GraphicsLayer`, which carries a `RenderEffect` chain: blur 30 dp, saturation ×1.6 and a luminosity band that keeps 74 % of the content's brightness range (26–100 % of white in light, 0–74 % in dark), narrowed only as far as section 3 needs it. A milky `surface` tint of 65 % lies on top, so about 26 % of the content shows through: its colours show clearly and its text is a smudge. Flat: no highlight or refraction. The bars differ in their shape, and in the edge and shadow of the tab bar | `TranslucentBackground`, `TranslucentMaterial` |
@@ -62,7 +66,8 @@ show a stand-in in its place, so the real map under the bar is a check on a phon
   keep the M3E content colours (`onSurface` titles, `onSurfaceVariant` subtitles and icons). An arrow that leads nowhere has M3's disabled
   look (38 % of the icon's colour), and the badge of the build's channel its own opaque colour. The outlined button of a
   bottom bar has the strength of a subtitle (`onSurfaceVariant`) and the full `outline`, which is at least 2:1 from the bar
-  over every content; `outlineVariant` would vanish over some. The filled button is `primary`, as the pill is.
+  over every content; `outlineVariant` would vanish over some. So an unselected chip that sticks under the top bar has an
+  opaque `surface` fill (`chipColorOnBar`), which shows its shape where its outline does not. The filled button is `primary`, as the pill is.
 - **Worst case, not average.** The luminosity band bounds what the content can do (in light the darkest content becomes
   26 % grey, in dark the brightest becomes 74 % grey), then the tint is composited. The band is set by the quietest text
   on a bar, the subtitle (`onSurfaceVariant`): with 75 % of the range Calm's would fall to 4.47:1.
@@ -106,7 +111,7 @@ destination** (a top or bottom bar: its screen; the tab bar, outside every desti
 shell sets), shifted to its own position (in its own pixels, so a screen that the back gesture shrinks keeps its bars aligned), into **its own backdrop layer** and sets `GraphicsLayer.renderEffect` on that layer:
 `RenderEffect.createChainEffect(colorFilter(saturation + luminosity), createBlurEffect(…, CLAMP))`. The effect
 therefore applies to the captured copy of the content, never to the chrome drawn on top (the tint, the lens, labels
-and icons stay sharp). The `RenderEffect` is rebuilt only when the element's size changes; the lens is drawn over
+and icons stay sharp). The `RenderEffect` is rebuilt only when the theme or the density changes; the lens is drawn over
 the material, so a slide never rebuilds it. With the standard bars nothing is recorded or blurred. Chrome never
 sits inside a source (top and bottom bars are Scaffold siblings of the content, the tab bar is outside the NavHost). The NavHost keeps
 the outgoing screen composed until its exit animation ends, and a recorded layer carries none of the transition's fade or
@@ -114,6 +119,20 @@ slide, so sampling every registered layer would show the previous screen under t
 The NavHost
 is `movableContentOf`, so switching the look keeps the back stack. `LocalSaltboardLook` (theme) gates everything; with M3E
 the wrappers return the exact M3E defaults.
+
+**What sticks under the top bar** is part of the content, and the blur would show it as a smudge behind itself. So only its
+drawing moves. A strip with `Modifier.liftedOntoBar` stays in the page, with its touches, its keyboard focus and its place
+for TalkBack. While it is stuck it records itself into a layer of its own and draws nothing in the page; the top bar
+(`TopBarBand`) draws its material over the bar and the strip in one piece, and then the layers of the strips on top. The
+band only draws below the bar: it takes no touches there and has no semantics.
+
+- The screen says with `StuckUnderTopBar` what is stuck, as a `StuckZone`: how far the band reaches below the bar and how much
+  of it is there. Page and band read the same zone while they draw, so a strip is in exactly one of the two in every frame,
+  and scrolling composes nothing again.
+- The blur takes in the place of the strip also before anything is stuck, and a strip that has just left the page fades out of the blurred
+  copy as the band grows, so the bar does not change when the band starts.
+- The zone and the strips belong to the `TranslucentSource` of their screen and so to its destination.
+- A strip that is not stuck is in the recorded content like every card, so the tab bar and the bar under "Share" show it.
 
 ## 5. Device checklist
 
@@ -127,7 +146,7 @@ clearly different; every tab shows its whole label at every font size; tapping a
 for neighbouring and first-to-last jumps, and rapid taps continue smoothly) and only one tab ever looks selected; dragging along the bar moves the lens, clicks
 at each tab, selects on release and springs there with the finger's speed, with a visible bounce; with "Remove animations" the lens jumps; the tab bar never moves while scrolling; detail
 screens hide it; the last card and the snackbar sit above it; the map and the photos of an activity show softly through the band
-under "Share", the options of the Share screen scroll smoothly under "Save image" and "Share…", and both buttons are easy to read; Battery Saver, switched from the quick settings (or One UI
+under "Share", the chips of an activity (over the map, too) and the months of Activities are one bar with the top bar while they are stuck, without a seam, and a quick fling through many months stays smooth; a stuck chip shows its ripple and a tap beside it opens nothing; the options of the Share screen scroll smoothly under "Save image" and "Share…", and both buttons are easy to read; Battery Saver, switched from the quick settings (or One UI
 "Reduce transparency and blur"), makes all bars opaque at once, and see-through again when it goes off, and so do "High contrast text" and increased contrast; TalkBack reads tabs as before; turning the switch off
 restores the M3E bars without leaving Settings and changes no corner; after a navigation (Settings → App language, a tab change, opening a
 detail screen and going back) the new screen's bars never show the previous screen's colours, not even for a frame.

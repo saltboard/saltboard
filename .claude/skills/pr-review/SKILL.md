@@ -121,8 +121,8 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
 - **Round ends**: a fully rounded element (button, toggle, pill, bar with round ends) has half circles with "Smooth corners"
   on and off, and one kind of corner through press and selection (`android/docs/design.md` §2.3).
 - **Fixed bars**: a bar fixed to the top or bottom edge with content scrolling under it sits in the Scaffold's bar slot on
-  the shared translucent band, and the content ends above it; what sticks inside the content is solid
-  (`android/docs/translucent-bars.md` §1).
+  the shared translucent band, and the content ends above it; what sticks directly under the top bar joins its band
+  through `liftedOntoBar`, never with a second blur (`android/docs/translucent-bars.md` §1).
 - **No visual state across navigation**: state that draws one screen's content into shared chrome (the
   translucent bars' backdrop sources and samples, snapshots, `remember` in the shell or outside the
   destination) is keyed to its destination (`LocalTranslucentScope`), so a new screen never shows the previous
