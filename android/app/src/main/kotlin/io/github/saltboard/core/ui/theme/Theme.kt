@@ -19,7 +19,7 @@ import io.github.saltboard.data.model.ColorStyle
 
 /**
  * App theme: Material 3 Expressive (expressive motion scheme, stable in material3 1.5.0), dynamic
- * color when [dynamicColor] is on (always available: minSdk 35), otherwise the app's own Lagoon
+ * color when [dynamicColor] is on (always available: minSdk 31), otherwise the app's own Lagoon
  * schemes. Explicit [saltboardShapes] and [SaltboardTypography]. Extended colors (trend, data
  * series, activity) via [LocalSaltboardColors] and topic colors via [LocalSaltboardTopicColors];
  * they never follow dynamic color, so cards, rings and charts keep their colors (design.md §2.1,
@@ -34,6 +34,9 @@ import io.github.saltboard.data.model.ColorStyle
  *
  * New colors reach the whole page in one frame, whatever a component animates
  * ([rememberMotionFor]).
+ *
+ * [darkTheme] is the configuration's: "Theme" in Settings changes that for the whole app (ADR 0025,
+ * [io.github.saltboard.core.ui.AppNightMode]), so nothing here asks for the stored choice.
  *
  * This is the single theme entry point. [look] is the look of the bars (docs/translucent-bars.md),
  * published as [LocalSaltboardLook]; colors, shapes, type and motion are the same in both.

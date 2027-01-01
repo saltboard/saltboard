@@ -4,7 +4,9 @@
 package io.github.saltboard.data.prefs
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
 import io.github.saltboard.core.units.ClockFormat
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import io.github.saltboard.data.model.TodayCard
@@ -131,6 +133,25 @@ class AppPreferencesTest {
         assertEquals(ClockFormat.TwelveHour, reopened.clockFormat.first())
         reopened.setClockFormat(ClockFormat.TwentyFourHour)
         assertEquals(ClockFormat.TwentyFourHour, reopened.clockFormat.first())
+    }
+
+    @Test
+    fun theThemeIsThePhonesUntilChosenAndEveryChoiceIsKept() = runBlocking {
+        var preferences = open()
+        assertEquals(AppTheme.System, preferences.theme.first())
+        for (theme in listOf(AppTheme.Dark, AppTheme.Light, AppTheme.System)) {
+            preferences.setTheme(theme)
+            closeAll()
+            preferences = open()
+            assertEquals(theme, preferences.theme.first())
+        }
+    }
+
+    @Test
+    fun anUnknownThemeMeansThePhones() = runBlocking {
+        val store = store()
+        store.edit { it[AppPreferences.KEY_THEME] = "sepia" }
+        assertEquals(AppTheme.System, AppPreferences(store) { "PL" }.theme.first())
     }
 
     @Test

@@ -72,6 +72,10 @@
     <string name="settings_profile_picture">Показывать моё фото профиля Garmin</string>
     <string name="settings_profile_picture_hint">Загружает фото с сервера, который указывает Garmin (сейчас это Amazon); он видит ваш IP-адрес и адрес фото.</string>
     <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
     <string name="settings_color_style">Цвета</string>
     <string name="settings_color_style_hint">Насыщенность цветов карточек и графиков. Изображения, которыми вы делитесь, не меняются.</string>
     <string name="color_style_calm">Мягкие</string>

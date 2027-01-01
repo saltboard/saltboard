@@ -62,7 +62,8 @@ io.github.saltboard
 │       ├── map/TrackMap                 MapLibre track map (one track, or one per part), map tile cache, MapLibreSetup (MapLibre start, its HTTP client)
 │       ├── art/                         illustrations: sport art, scenes, metric icons (generated data in app/src/generated/kotlin)
 │       ├── UiState, Format, Browser
-│       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014)
+│       ├── AppLocale (formatting locale), AppLanguage (per-app language: the only LocaleManager caller, ADR 0014),
+│       │   AppNightMode (theme: the only caller of setApplicationNightMode, ADR 0025)
 ├── data/
 │   ├── auth/                            CredentialStore (encrypted DataStore), KeystoreCipher, AccessToken/TokenParser,
 │   │                                    TokenManager (+HttpTokenExchanger), SessionManager (auth state, sign in/out),
@@ -344,7 +345,7 @@ Compose screen ──collectAsStateWithLifecycle── ViewModel(StateFlow<UiSta
   `LocalDataWiper`s in `AppContainer` decide it: the saved data, which "Clear saved data" uses alone, and all steps of a
   reset around it.
   - *Order:* profile picture, update check and developer options off; the saved data; the other settings in one
-    DataStore write, so the look changes in one step; the map tiles; the app language last, because it creates the
+    DataStore write, so the look changes in one step (another theme creates the activity again); the map tiles; the app language last, because it creates the
     activity again.
     Every step runs even when another fails, and can be repeated. A deletion that leaves a file counts as failed
     (`assertEmpty`), and so do map tiles that MapLibre does not confirm.
@@ -585,6 +586,10 @@ Planned structural changes are tracked as GitHub issues.
   `AppLocale` and `FormatSymbols` on every start; a new choice recreates the activity. Sign-out resets it through a
   `LocalDataWiper` that `SessionManager` runs after the key is removed (`afterKeyRemoved`), so the recreated screen
   is Login; "Reset to defaults" resets it as its last step. Tests use `FakeAppLanguage`.
+- **Theme** (ADR 0025): `AppPreferences.theme` is the one stored choice. `SaltboardApplication` collects it and hands it to
+  `UiModeManager.setApplicationNightMode` (`core/ui/AppNightMode`), at the start and after each change; the ViewModel and a
+  reset only write the key. The system then changes the app's configuration and creates the activity again, and everything
+  dark follows the configuration. `AppNightModeTest` fails when a second place calls the system.
 - **Trends** (`feature/trends`): one route and one `TrendsViewModel` for both lengths (ADR 0020): its state holds the shown
   `TrendsPeriod` and range, and its memory the pages of weeks and months side by side, so `showLength` is a move to
   another range like a swipe (`TrendsPeriod.counterpart` says to which). The length the tab opens with comes from

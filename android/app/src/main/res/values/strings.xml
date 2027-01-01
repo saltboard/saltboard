@@ -100,6 +100,13 @@
     <string name="settings_profile_picture">Show my Garmin profile picture</string>
     <string name="settings_profile_picture_hint">Loads the picture from the server Garmin names for it (today Amazon\'s), which sees your IP address and the address of the picture.</string>
     <string name="settings_section_appearance">Appearance</string>
+    <!-- "Theme: System | Light | Dark": three buttons side by side, so at most about 10 letters each. They agree with
+         the title. "System" is light or dark as the phone is; it is a string of its own, as in some languages it has
+         another form than "System" of the time format. -->
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <!-- "Colors: Calm | Vivid": the two choices are adjectives for colors, not moods, and agree with the title. They
          stand on two buttons side by side, so at most about 9 letters each. -->
     <string name="settings_color_style">Colors</string>

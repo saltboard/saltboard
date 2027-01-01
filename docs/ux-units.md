@@ -115,7 +115,7 @@ time in Settings) follows one setting:
 - **Where:** Login, a "Time [System | 12-hour | 24-hour]" connected toggle under the units toggle, System
   preselected and stored on tap; **Settings → Units**, "Time format" under "Measurement system", hint "Bedtime,
   wake-up and start times. System follows the phone's setting." Screen readers: each button is a radio button
-  read with an example in that format ("12-hour, for example 1:05 PM"; System gives the phone's current form).
+  read with the title and an example in that format ("Time format, 12-hour, for example 1:05 PM"; System gives the phone's current form).
 - **Locale-aware:** the formatting locale (`ux-i18n.md` §3.1: the shown language with the phone's region) decides
   separators, padding and where the AM/PM marker
   goes (`13.05` in Finnish, `1:05 pm` in British English, `오후 1:05` in Korean, `ප.ව. 1.05` in Sinhala); the setting only switches

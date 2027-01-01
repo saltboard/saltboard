@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
 import io.github.saltboard.data.auth.LocalDataWiper
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.prefs.AppPreferences
 import io.github.saltboard.data.repository.ProfilePicture
@@ -99,6 +100,7 @@ class SettingsViewModelTest {
         assertEquals(defaults, vm.state.value)
         assertEquals(defaults, vm.state.first { it == defaults })
 
+        vm.setTheme(AppTheme.Dark)
         vm.setColorStyle(ColorStyle.Vivid)
         vm.setUseDynamicColor(false)
         vm.setUseTranslucentBars(false)
@@ -110,6 +112,7 @@ class SettingsViewModelTest {
         vm.setClockFormat(ClockFormat.TwentyFourHour)
 
         val saved = SettingsUiState(
+            theme = AppTheme.Dark,
             colorStyle = ColorStyle.Vivid,
             useDynamicColor = false,
             useTranslucentBars = false,
@@ -120,6 +123,7 @@ class SettingsViewModelTest {
             clockFormat = ClockFormat.TwentyFourHour,
         )
         assertEquals(saved, vm.state.first { it == saved })
+        assertEquals(AppTheme.Dark, preferences.theme.first())
         assertEquals(ColorStyle.Vivid, preferences.colorStyle.first())
         assertFalse(preferences.useDynamicColor.first())
         assertFalse(preferences.useTranslucentBars.first())

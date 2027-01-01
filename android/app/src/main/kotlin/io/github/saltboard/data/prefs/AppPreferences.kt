@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.saltboard.core.units.ClockFormat
 import io.github.saltboard.core.units.UnitSystem
+import io.github.saltboard.data.model.AppTheme
 import io.github.saltboard.data.model.ColorStyle
 import io.github.saltboard.data.model.TodayArrangement
 import java.time.LocalDate
@@ -64,6 +65,17 @@ class AppPreferences internal constructor(
 
     suspend fun setClockFormat(format: ClockFormat) {
         store.edit { it[KEY_CLOCK_FORMAT] = format.key }
+    }
+
+    /**
+     * "Theme" (ADR 0025): like the phone ([DEFAULT_THEME]), light or dark. The one truth about the
+     * choice; `SaltboardApplication` passes it to the system, which changes the whole app.
+     */
+    val theme: Flow<AppTheme> =
+        store.data.map { AppTheme.fromKey(it[KEY_THEME]) ?: DEFAULT_THEME }
+
+    suspend fun setTheme(theme: AppTheme) {
+        store.edit { it[KEY_THEME] = theme.key }
     }
 
     /**
@@ -283,11 +295,13 @@ class AppPreferences internal constructor(
          * Defaults of the look settings (#236), shared with the values Settings has before
          * DataStore answers.
          */
+        val DEFAULT_THEME = AppTheme.System
         val DEFAULT_COLOR_STYLE = ColorStyle.Calm
         const val DEFAULT_DYNAMIC_COLOR = false
         const val DEFAULT_TRANSLUCENT_BARS = true
         const val DEFAULT_SMOOTH_CORNERS = true
 
+        val KEY_THEME = stringPreferencesKey("theme")
         val KEY_COLOR_STYLE = stringPreferencesKey("color_style")
         val KEY_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val KEY_TRANSLUCENT_BARS = booleanPreferencesKey("use_translucent_bars")

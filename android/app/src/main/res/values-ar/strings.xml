@@ -85,6 +85,10 @@
     <string name="settings_profile_picture">إظهار صورة ملفي الشخصي على Garmin</string>
     <string name="settings_profile_picture_hint">يحمّل الصورة من الخادم الذي يحدده Garmin لها (خادم Amazon حاليًا)، ويرى هذا الخادم عنوان IP الخاص بك وعنوان الصورة.</string>
     <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_theme">السمة</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتحة</string>
+    <string name="theme_dark">داكنة</string>
     <string name="settings_color_style">الألوان</string>
     <string name="settings_color_style_hint">مدى قوة ألوان البطاقات والرسوم البيانية. لا تتغيّر الصور التي تشاركها.</string>
     <string name="color_style_calm">هادئة</string>

@@ -62,6 +62,7 @@ import io.github.saltboard.core.ui.haptics.rememberScrollHaptics
 import io.github.saltboard.core.ui.inWords
 import io.github.saltboard.core.ui.motion.edgeSpring
 import io.github.saltboard.core.ui.motion.rememberEdgeSpring
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.SidewaysScroll
 import java.text.BreakIterator
@@ -88,6 +89,8 @@ import kotlinx.coroutines.flow.first
  *
  * [label] names each of [options]; [description], when given, is what TalkBack reads instead (the
  * range buttons' short "30D" reads "30 days"), else it reads the label in whole words ([inWords]).
+ * With a [title], the name of the setting beside or above the group, TalkBack reads it before each
+ * choice ("Theme, System"), as a label such as "System" says little by itself.
  * [maxLines] is 1 where a label must stay on one line (a number and its unit). [buttonHeight] is
  * the least height of the buttons: 40 dp inside a card (the touch target is 48 dp all the same),
  * more where the group steers a whole screen. [colors] are those of the buttons on a card in a
@@ -101,6 +104,7 @@ fun <T> ConnectedChoiceRow(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     description: (@Composable (T) -> String)? = null,
+    title: String? = null,
     maxLines: Int = 2,
     buttonHeight: Dp = ToggleButtonDefaults.MinHeight,
     colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
@@ -108,7 +112,8 @@ fun <T> ConnectedChoiceRow(
 ) {
     val labels = options.map { label(it) }
     val choices = options.mapIndexed { i, option ->
-        val spoken = description?.invoke(option) ?: labels[i].inWords()
+        val words = description?.invoke(option) ?: labels[i].inWords()
+        val spoken = if (title == null) words else spokenParts(title, words)
         Choice(option, labels[i], spoken.takeIf { it != labels[i] }, option == selected)
     }
     val style = MaterialTheme.typography.labelLarge

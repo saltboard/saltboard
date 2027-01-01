@@ -45,20 +45,20 @@ class SharedControlsTalkBackTest {
 
     @Test
     fun theUnitToggleReadsEachSystemOnce() {
-        val buttons = show { UnitSystemToggle(UnitSystem.Metric, onSelect = {}) }
+        val buttons = show { UnitSystemToggle(UnitSystem.Metric, {}, title = "Units") }
         assertEquals(2, buttons.size)
-        buttons[0].assertReadsOnly("Metric, km, kg, ml, °C")
-        buttons[1].assertReadsOnly("Imperial, mi, lb, fl oz, °F")
+        buttons[0].assertReadsOnly("Units, Metric, km, kg, ml, °C")
+        buttons[1].assertReadsOnly("Units, Imperial, mi, lb, fl oz, °F")
     }
 
     @Test
     fun theClockToggleReadsEachFormatOnce() {
-        val buttons = show { ClockFormatToggle(ClockFormat.System, onSelect = {}) }
+        val buttons = show { ClockFormatToggle(ClockFormat.System, {}, title = "Time format") }
         assertEquals(3, buttons.size)
         listOf("System", "12-hour", "24-hour").zip(buttons).forEach { (label, button) ->
             val spoken = button.talkBackText()
             button.assertReadsOnly(spoken)
-            assertTrue(spoken, spoken.startsWith("$label, for example "))
+            assertTrue(spoken, spoken.startsWith("Time format, $label, for example "))
         }
     }
 

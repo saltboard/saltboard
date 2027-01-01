@@ -14,12 +14,13 @@ import java.time.LocalTime
 
 /**
  * Connected System | 12-hour | 24-hour toggle ([ConnectedChoiceRow]) for the "Time format" setting
- * on Login and in Settings (docs/ux-units.md 6). TalkBack reads each button with an example time in
- * that format ("12-hour, 1:05 PM"); "System" names what the phone uses now. Where a label does not
- * fit a third of the row, the buttons stand two in a row or under each other.
+ * on Login and in Settings (docs/ux-units.md 6). TalkBack reads each button with the [title] of the
+ * setting and an example time in that format ("Time format, 12-hour, for example 1:05 PM");
+ * "System" names what the phone uses now. Where a label does not fit a third of the row, the
+ * buttons stand two in a row or under each other.
  */
 @Composable
-fun ClockFormatToggle(selected: ClockFormat, onSelect: (ClockFormat) -> Unit) {
+fun ClockFormatToggle(selected: ClockFormat, onSelect: (ClockFormat) -> Unit, title: String) {
     val systemIs24Hour = LocalSystemIs24Hour.current
     ConnectedChoiceRow(
         options = ClockFormat.entries,
@@ -30,6 +31,7 @@ fun ClockFormatToggle(selected: ClockFormat, onSelect: (ClockFormat) -> Unit) {
             val example = Format.timeOfDay(EXAMPLE_TIME, it.is24Hour(systemIs24Hour))
             stringResource(R.string.clock_format_option_a11y, it.spokenLabel(), example)
         },
+        title = title,
         maxLines = 1,
         wraps = true,
     )

@@ -72,6 +72,10 @@
     <string name="settings_profile_picture">Mostrar mi foto de perfil de Garmin</string>
     <string name="settings_profile_picture_hint">Carga la foto desde el servidor que indica Garmin (actualmente el de Amazon), que ve tu dirección IP y la dirección de la foto.</string>
     <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
     <string name="settings_color_style">Colores</string>
     <string name="settings_color_style_hint">Intensidad de los colores de las tarjetas y los gráficos. Las imágenes compartidas no cambian.</string>
     <string name="color_style_calm">Suaves</string>

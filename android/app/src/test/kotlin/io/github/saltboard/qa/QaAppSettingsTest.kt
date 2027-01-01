@@ -106,6 +106,7 @@ class QaAppSettingsTest {
         assertTrue(failure("units=furlongs").contains("expected metric or imperial"))
         assertTrue(failure("clock_format=13h").contains("24h"))
         assertTrue(failure("color_style=loud").contains("expected calm or vivid"))
+        assertTrue(failure("theme=sepia").contains("expected system or light or dark"))
         assertTrue(failure("last_tab=Home").contains("Trends"))
         assertTrue(failure("trends_length=Year").contains("Month"))
         assertTrue(failure("units").contains("not key=value"))
