@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
@@ -393,7 +394,10 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
 fun TranslucentBottomBarContainer(content: @Composable () -> Unit) {
     val translucent = LocalSaltboardLook.current.isTranslucentBars
     Surface(
-        modifier = Modifier.semantics { traversalIndex = 1f },
+        modifier = Modifier.semantics {
+            isTraversalGroup = true
+            traversalIndex = 1f
+        },
         color = if (translucent) {
             Color.Transparent
         } else {
