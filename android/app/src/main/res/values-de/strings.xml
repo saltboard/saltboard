@@ -68,7 +68,9 @@
     <string name="settings_section_key">API-Schlüssel</string>
     <string name="settings_key_note">Personal-API-Schlüssel gelten für den beim Erstellen gewählten Zeitraum (höchstens ein Jahr). Erstelle rechtzeitig einen neuen.</string>
     <string name="settings_replace_key">Schlüssel ersetzen</string>
-    <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel und öffnet die Anmeldung</string>
+    <string name="settings_replace_key_hint">Entfernt den aktuellen Schlüssel, gespeicherte Daten und die Verbindungen deiner Sessions und öffnet dann die Anmeldung</string>
+    <string name="settings_replace_key_title">API-Schlüssel ersetzen?</string>
+    <string name="settings_replace_key_text">Halte deinen neuen Schlüssel bereit. Der aktuelle Schlüssel, alle gespeicherten Daten und die Verbindungen deiner Sessions werden von diesem Telefon entfernt, dann öffnet sich die Anmeldung. Die App-Sprache steht danach wieder auf „Automatisch“, deine Auswahl für geteilte Bilder wird vergessen und dein Profilbild ausgeschaltet. Deine Aktivitäten bleiben in Garmin Connect.</string>
     <string name="settings_profile_picture">Mein Garmin-Profilbild anzeigen</string>
     <string name="settings_profile_picture_hint">Lädt das Bild von dem Server, den Garmin dafür nennt (derzeit Amazon); er sieht deine IP-Adresse und die Adresse des Bildes.</string>
     <string name="settings_section_appearance">Darstellung</string>
@@ -86,8 +88,9 @@
     <string name="settings_translucent_bars_hint">Navigationsleiste und obere Leisten schweben durchscheinend und weichgezeichnet über dem Inhalt. Bei aktivem Energiesparmodus oder reduzierter Transparenz sind sie undurchsichtig.</string>
     <string name="settings_smooth_corners">Weiche Ecken (experimentell)</string>
     <string name="settings_smooth_corners_hint">Abgerundete Ecken gehen fließend in die geraden Kanten über, statt einem Kreisbogen zu folgen.</string>
+    <string name="settings_section_today">Heute und Gewicht</string>
     <string name="settings_show_weight">Gewicht anzeigen</string>
-    <string name="settings_show_weight_hint">Blendet Wiegungen in ganz Saltboard aus. Deine Daten bleiben in Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Ist die Einstellung aus, sind Wiegungen in ganz Saltboard ausgeblendet. Deine Daten bleiben in Garmin Connect.</string>
     <string name="settings_section_about">Über</string>
     <string name="settings_version">Saltboard %1$s (Build %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -101,9 +104,13 @@
     <string name="settings_contributors">Mitwirkende</string>
     <string name="settings_contact">Kontakt &amp; Feedback</string>
     <string name="settings_email">E-Mail an den Entwickler</string>
+    <string name="settings_section_clear">Löschen und zurücksetzen</string>
     <string name="settings_clear_cache">Gespeicherte Daten löschen</string>
     <string name="settings_cache_cleared">Gespeicherte Daten gelöscht. Verbundene Sessions bleiben verbunden.</string>
     <string name="settings_clear_cache_hint">Lädt deine Daten neu von Garmin. Einstellungen und verbundene Sessions bleiben.</string>
+    <string name="settings_clear_cache_title">Gespeicherte Daten löschen?</string>
+    <string name="settings_clear_cache_text">Die auf diesem Telefon gespeicherten Garmin-Daten werden gelöscht. Sie werden neu geladen, sobald du online bist; bis dahin gibt es nichts anzuzeigen. Einstellungen und verbundene Sessions bleiben.</string>
+    <string name="settings_clear_cache_confirm">Löschen</string>
     <string name="settings_reset">Auf Standard zurücksetzen</string>
     <string name="settings_reset_hint">Setzt alle Einstellungen zurück und löscht gespeicherte Daten. Du bleibst angemeldet.</string>
     <string name="settings_reset_title">Auf Standard zurücksetzen?</string>
@@ -118,6 +125,7 @@
 
     <string name="hint_open_garmin_connect">Garmin Connect öffnen</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect öffnen, öffnet eine andere App</string>
+    <string name="opens_outside_app">Öffnet sich außerhalb der App</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

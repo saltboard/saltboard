@@ -75,7 +75,7 @@ The default; a person can change it from point 3 on (§4.1).
 ### 4.1 Arrange Today
 
 A page that moves the cards of Today and hides them, for every day alike. It opens from a quiet button at the end of
-Today and of every other day, and from Settings → Appearance.
+Today and of every other day, and from Settings → Today and weight.
 
 What Today is made of, and what can be done with it:
 

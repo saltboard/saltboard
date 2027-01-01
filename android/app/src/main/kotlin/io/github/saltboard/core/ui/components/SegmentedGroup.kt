@@ -17,8 +17,8 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import io.github.saltboard.R
 
 /** Collects the rows of a [SegmentedGroup]; a row that is not added leaves no trace. */
 class SegmentedRows {
@@ -52,31 +52,46 @@ fun PageRow(
     @StringRes hint: Int,
     shapes: ListItemShapes,
     onClick: () -> Unit,
-) = OpeningRow(title, hint, shapes, Icons.AutoMirrored.Filled.KeyboardArrowRight, onClick)
+) = OpeningRow(title, hint, shapes, onClick) {
+    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+}
 
-/** A row that leaves the app: [onClick] is a `linkOut`. */
+/**
+ * A row that leaves the app: [onClick] is a `linkOut`. TalkBack hears once that it does: a [hint]
+ * says what opens ("Opens GitHub"), and without one the icon speaks.
+ */
 @Composable
 fun LinkRow(
     @StringRes title: Int,
     shapes: ListItemShapes,
     onClick: () -> Unit,
     @StringRes hint: Int? = null,
-) = OpeningRow(title, hint, shapes, Icons.AutoMirrored.Filled.OpenInNew, onClick)
+) = OpeningRow(title, hint, shapes, onClick) { OutsideIcon(spoken = hint == null) }
 
-/** The [icon] says where the row leads; it is decoration, as the title names the place. */
+/**
+ * The icon at the end of a row that leaves the app. [spoken], TalkBack reads "Opens outside the
+ * app" after the texts of the row; otherwise one of them says it.
+ */
+@Composable
+fun OutsideIcon(spoken: Boolean = true) = Icon(
+    Icons.AutoMirrored.Filled.OpenInNew,
+    contentDescription = if (spoken) stringResource(R.string.opens_outside_app) else null,
+)
+
+/** The [icon] says where the row leads. */
 @Composable
 private fun OpeningRow(
     @StringRes title: Int,
     @StringRes hint: Int?,
     shapes: ListItemShapes,
-    icon: ImageVector,
     onClick: () -> Unit,
+    icon: @Composable () -> Unit,
 ) {
     val supporting = hint?.let { @Composable { Text(stringResource(it)) } }
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
         supportingContent = supporting,
-        trailingContent = { Icon(icon, contentDescription = null) },
+        trailingContent = icon,
     ) { Text(stringResource(title)) }
 }

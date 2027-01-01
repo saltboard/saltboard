@@ -77,7 +77,9 @@
     <string name="settings_section_key">Chiave API</string>
     <string name="settings_key_note">Le chiavi Personal API scadono dopo il periodo scelto al momento della creazione (al massimo un anno). Creane una nuova prima che la tua scada.</string>
     <string name="settings_replace_key">Sostituisci chiave</string>
-    <string name="settings_replace_key_hint">Rimuove la chiave attuale e apre l’accesso</string>
+    <string name="settings_replace_key_hint">Rimuove la chiave attuale, i dati salvati e le sessioni unite, poi apre l’accesso</string>
+    <string name="settings_replace_key_title">Vuoi sostituire la chiave API?</string>
+    <string name="settings_replace_key_text">Tieni pronta la nuova chiave. Da questo telefono vengono rimossi la chiave attuale, tutti i dati salvati e le tue sessioni unite, poi si apre l’accesso. La lingua dell’app torna su Automatica, le tue scelte per le immagini condivise vengono dimenticate e la foto del profilo viene disattivata. Le tue attività restano in Garmin Connect.</string>
     <string name="settings_profile_picture">Mostra la mia foto del profilo Garmin</string>
     <string name="settings_profile_picture_hint">Carica la foto dal server indicato da Garmin (oggi di Amazon), che vede il tuo indirizzo IP e l’indirizzo della foto.</string>
     <string name="settings_section_appearance">Aspetto</string>
@@ -95,6 +97,7 @@
     <string name="settings_translucent_bars_hint">La barra di navigazione e quella superiore fluttuano sopra il contenuto, traslucide e sfocate. Sono opache quando è attivo il risparmio energetico o la trasparenza ridotta.</string>
     <string name="settings_smooth_corners">Angoli morbidi (sperimentale)</string>
     <string name="settings_smooth_corners_hint">Gli angoli arrotondati si raccordano gradualmente ai lati dritti, invece di seguire un arco di cerchio.</string>
+    <string name="settings_section_today">Oggi e peso</string>
     <string name="settings_show_weight">Mostra il peso</string>
     <string name="settings_show_weight_hint">Se è disattivato, le pesate sono nascoste ovunque in Saltboard. I tuoi dati restano in Garmin Connect.</string>
     <string name="settings_section_about">Informazioni</string>
@@ -109,9 +112,13 @@
     <string name="settings_contributors">Chi ha contribuito</string>
     <string name="settings_contact">Contatti e feedback</string>
     <string name="settings_email">Scrivi un’email allo sviluppatore</string>
+    <string name="settings_section_clear">Cancellazione e ripristino</string>
     <string name="settings_clear_cache">Cancella i dati salvati</string>
     <string name="settings_cache_cleared">Dati salvati cancellati. Le sessioni unite restano unite.</string>
     <string name="settings_clear_cache_hint">Ricarica i tuoi dati da Garmin. Le impostazioni e le sessioni unite restano.</string>
+    <string name="settings_clear_cache_title">Vuoi cancellare i dati salvati?</string>
+    <string name="settings_clear_cache_text">I dati di Garmin salvati su questo telefono vengono cancellati. Si ricaricano quando sei online; fino ad allora non c’è nulla da mostrare. Le impostazioni e le sessioni unite restano.</string>
+    <string name="settings_clear_cache_confirm">Cancella</string>
     <string name="settings_reset">Ripristina impostazioni predefinite</string>
     <string name="settings_reset_hint">Ripristina le impostazioni predefinite e cancella i dati salvati. L’accesso resta attivo.</string>
     <string name="settings_reset_title">Ripristinare le impostazioni predefinite?</string>
@@ -126,6 +133,7 @@
 
     <string name="hint_open_garmin_connect">Apri Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Apri Garmin Connect, apre un’altra app</string>
+    <string name="opens_outside_app">Si apre fuori dall’app</string>
 
     <string name="settings_section_language">Lingua</string>
     <string name="settings_ai_note">Tradotto con l’IA</string>

@@ -80,7 +80,9 @@
     <string name="settings_section_key">Klucz API</string>
     <string name="settings_key_note">Klucze Personal API wygasają po okresie wybranym przy ich tworzeniu (maksymalnie rok). Utwórz nowy, zanim wygaśnie.</string>
     <string name="settings_replace_key">Zmień klucz</string>
-    <string name="settings_replace_key_hint">Usuwa obecny klucz i otwiera logowanie</string>
+    <string name="settings_replace_key_hint">Usuwa obecny klucz, zapisane dane i informację o połączonych sesjach, a potem otwiera logowanie</string>
+    <string name="settings_replace_key_title">Zmienić klucz API?</string>
+    <string name="settings_replace_key_text">Przygotuj nowy klucz. Obecny klucz, wszystkie zapisane dane i informacja o połączonych sesjach zostaną usunięte z tego telefonu, a potem otworzy się logowanie. Język aplikacji wróci do ustawienia „Automatycznie”, opcje udostępnianych obrazów wrócą do domyślnych, a zdjęcie profilowe zostanie wyłączone. Twoje aktywności zostaną w Garmin Connect.</string>
     <string name="settings_profile_picture">Pokazuj moje zdjęcie profilowe z Garmina</string>
     <string name="settings_profile_picture_hint">Pobiera zdjęcie z serwera, który wskazuje Garmin (obecnie Amazon) i który widzi Twój adres IP oraz adres zdjęcia.</string>
     <string name="settings_section_appearance">Wygląd</string>
@@ -98,8 +100,9 @@
     <string name="settings_translucent_bars_hint">Pasek nawigacji i górne paski unoszą się nad treścią, półprzezroczyste i rozmyte. Są nieprzezroczyste, gdy włączone jest oszczędzanie baterii lub ograniczona przezroczystość.</string>
     <string name="settings_smooth_corners">Gładkie narożniki (eksperymentalne)</string>
     <string name="settings_smooth_corners_hint">Zaokrąglone narożniki płynnie przechodzą w proste krawędzie zamiast biec po łuku koła.</string>
+    <string name="settings_section_today">Dziś i waga</string>
     <string name="settings_show_weight">Pokazuj wagę</string>
-    <string name="settings_show_weight_hint">Ukrywa pomiary wagi w całym Saltboard. Dane zostają w Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Po wyłączeniu pomiary wagi są ukryte w całym Saltboard. Dane zostają w Garmin Connect.</string>
     <string name="settings_section_about">O aplikacji</string>
     <string name="settings_version">Saltboard %1$s (kompilacja %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -113,9 +116,13 @@
     <string name="settings_contributors">Współtwórcy</string>
     <string name="settings_contact">Kontakt i opinie</string>
     <string name="settings_email">Napisz e-mail do autora</string>
+    <string name="settings_section_clear">Czyszczenie i resetowanie</string>
     <string name="settings_clear_cache">Wyczyść zapisane dane</string>
     <string name="settings_cache_cleared">Zapisane dane wyczyszczone. Połączone sesje pozostają połączone.</string>
     <string name="settings_clear_cache_hint">Wczytuje Twoje dane od nowa z Garmina. Ustawienia i połączone sesje zostają.</string>
+    <string name="settings_clear_cache_title">Wyczyścić zapisane dane?</string>
+    <string name="settings_clear_cache_text">Dane z Garmina zapisane na tym telefonie zostaną usunięte. Wczytają się ponownie, gdy będziesz online; do tego czasu nie będzie czego pokazać. Ustawienia i połączone sesje zostaną.</string>
+    <string name="settings_clear_cache_confirm">Wyczyść</string>
     <string name="settings_reset">Przywróć ustawienia domyślne</string>
     <string name="settings_reset_hint">Przywraca ustawienia domyślne i czyści zapisane dane. Nie wylogowuje Cię.</string>
     <string name="settings_reset_title">Przywrócić ustawienia domyślne?</string>
@@ -131,6 +138,7 @@
     <!-- Hint cards -->
     <string name="hint_open_garmin_connect">Otwórz Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Otwórz Garmin Connect, otwiera inną aplikację</string>
+    <string name="opens_outside_app">Otwiera się poza aplikacją</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

@@ -1,9 +1,12 @@
-// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-FileCopyrightText: 2027 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
 package io.github.saltboard.feature.settings
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -16,11 +19,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.saltboard.R
-import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.shippedLanguages
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -31,13 +34,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The rows and the question of "Reset to defaults" in every language: TalkBack reads a row as one
- * button, and on a small window with 200 % font the whole question and both buttons can be reached.
+ * What Settings asks before it removes something, and the rows that ask, in every language:
+ * TalkBack reads a row as one button, and on a small window with 200 % font the whole question and
+ * both buttons can be reached.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
-class ResetToDefaultsTest(language: String) {
+class SettingsQuestionTest(language: String) {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
@@ -49,16 +53,7 @@ class ResetToDefaultsTest(language: String) {
         val done = mutableListOf<String>()
         compose.setContent {
             SaltboardTheme(dynamicColor = false) {
-                SegmentedGroup {
-                    row { shapes ->
-                        StoredDataRow(
-                            R.string.settings_clear_cache,
-                            R.string.settings_clear_cache_hint,
-                            shapes,
-                        ) { done += "clear" }
-                    }
-                    row { shapes -> ResetRow(shapes) { done += "reset" } }
-                }
+                ClearAndResetGroup(onClear = { done += "clear" }, onReset = { done += "reset" })
             }
         }
         val rows = listOf(
@@ -74,36 +69,58 @@ class ResetToDefaultsTest(language: String) {
     }
 
     @Test
-    fun theWholeQuestionCanBeReadOnASmallWindow() {
+    fun everyWholeQuestionCanBeReadOnASmallWindow() {
         RuntimeEnvironment.setFontScale(2f)
+        var question by mutableStateOf(SettingsQuestion.ReplaceKey)
         val done = mutableListOf<String>()
         compose.setContent {
             SaltboardTheme(dynamicColor = false) {
-                ResetDialog(
+                SettingsQuestionDialog(
+                    question,
                     weightHidden = true,
-                    onReset = { done += "reset" },
+                    onConfirm = { done += "$question" },
                     onDismiss = { done += "cancel" },
                 )
             }
         }
-        compose.onNodeWithText(text(R.string.settings_reset_weight)).performScrollTo()
-            .assertIsDisplayed()
-        listOf(R.string.settings_reset_confirm, R.string.action_cancel).forEach {
-            compose.onNode(hasText(text(it)) and hasClickAction()).assertIsDisplayed()
-                .performClick()
+        for (asked in SettingsQuestion.entries) {
+            question = asked
+            compose.waitForIdle()
+            done.clear()
+            compose.onNodeWithText(text(asked.title)).assertExists()
+            val last = R.string.settings_reset_weight.takeIf { asked == SettingsQuestion.Reset }
+            compose.onNodeWithText(text(last ?: asked.text)).performScrollTo().assertIsDisplayed()
+            listOf(asked.confirm, R.string.action_cancel).forEach {
+                compose.onNode(hasText(text(it)) and hasClickAction()).assertIsDisplayed()
+                    .performClick()
+            }
+            assertEquals(listOf("$asked", "cancel"), done)
         }
-        assertEquals(listOf("reset", "cancel"), done)
     }
 
     @Test
     fun theWeightIsNamedOnlyWhileItIsHidden() {
         compose.setContent {
             SaltboardTheme(dynamicColor = false) {
-                ResetDialog(weightHidden = false, onReset = {}, onDismiss = {})
+                SettingsQuestionDialog(
+                    SettingsQuestion.Reset,
+                    weightHidden = false,
+                    onConfirm = {},
+                    onDismiss = {},
+                )
             }
         }
         compose.onNodeWithText(text(R.string.settings_reset_text)).assertExists()
         compose.onNodeWithText(text(R.string.settings_reset_weight)).assertDoesNotExist()
+    }
+
+    /** What a person may not expect from a new key, in the words of the page it changes. */
+    @Test
+    fun replacingTheKeyNamesThePictureAndWhereTheDataStays() {
+        val question = text(R.string.settings_replace_key_text)
+        listOf(text(R.string.settings_picture_title), "Garmin Connect").forEach {
+            assertTrue("$it: $question", question.contains(it, ignoreCase = true))
+        }
     }
 
     private fun text(string: Int): String = compose.activity.getString(string)

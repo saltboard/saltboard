@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Bartłomiej Krukowski and the Saltboard contributors
+// SPDX-FileCopyrightText: 2027 Bartłomiej Krukowski and the Saltboard contributors
 // SPDX-License-Identifier: Apache-2.0
 
 package io.github.saltboard.qa
@@ -19,28 +19,28 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.window.DialogWindowProvider
-import io.github.saltboard.feature.settings.RESET_ROW_TAG
+import io.github.saltboard.feature.settings.SettingsQuestion
 
 /**
- * Opens the question of "Reset to defaults" on the settings the way a finger does, and draws what
- * the phone shows. A dialog is a window of its own, which no capture of the page holds: the image
+ * Opens a question of the settings ([SettingsQuestion]) the way a finger does, and draws what the
+ * phone shows. A dialog is a window of its own, which no capture of the page holds: the image
  * is the page, dimmed as much as the dialog's window asks for, with the dialog in the middle.
  * [settle] lets the screen settle for a number of its steps (the test's clock).
  */
-class QaResetDialog(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {
-    fun openAndCapture(): Bitmap {
+class QaSettingsQuestion(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {
+    fun openAndCapture(question: SettingsQuestion): Bitmap {
+        val opens = hasTestTag(question.opensTag)
         // The row goes to the top of the page: a scroll action, as TalkBack scrolls.
-        val top = compose.onNodeWithTag(RESET_ROW_TAG).fetchSemanticsNode().positionInRoot.y
+        val top = compose.onNode(opens).fetchSemanticsNode().positionInRoot.y
         val page = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
-            hasAnyDescendant(hasTestTag(RESET_ROW_TAG))
+            hasAnyDescendant(opens)
         compose.onNode(page).performSemanticsAction(SemanticsActions.ScrollBy) {
             val _ = it(0f, top)
         }
         settle(STEPS)
-        compose.onNodeWithTag(RESET_ROW_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNode(opens).performSemanticsAction(SemanticsActions.OnClick)
         settle(STEPS)
         val behind = compose.onNode(isRoot() and !hasAnyDescendant(isDialog()))
             .captureToImage().asAndroidBitmap()
@@ -67,8 +67,16 @@ class QaResetDialog(private val compose: ComposeTestRule, private val settle: (I
             .first().window.attributes.dimAmount
     }
 
-    private companion object {
+    companion object {
+        /** The screens of the job that open a question, each with its question. */
+        val SCREENS: Map<QaScreen.Kind, SettingsQuestion> = mapOf(
+            QaScreen.Kind.SettingsReplaceKey to SettingsQuestion.ReplaceKey,
+            QaScreen.Kind.SettingsClear to SettingsQuestion.ClearSavedData,
+            QaScreen.Kind.SettingsReset to SettingsQuestion.Reset,
+            QaScreen.Kind.SettingsLogOut to SettingsQuestion.LogOut,
+        )
+
         /** Settle steps after the scroll and after the tap: the dialog fades in. */
-        const val STEPS = 20
+        private const val STEPS = 20
     }
 }

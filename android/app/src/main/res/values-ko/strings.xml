@@ -69,7 +69,9 @@
     <string name="settings_section_key">API 키</string>
     <string name="settings_key_note">Personal API 키는 만들 때 선택한 기간(최대 일 년)이 지나면 만료돼요. 만료되기 전에 새 키를 만드세요.</string>
     <string name="settings_replace_key">키 교체</string>
-    <string name="settings_replace_key_hint">현재 키를 삭제하고 로그인 화면을 열어요</string>
+    <string name="settings_replace_key_hint">현재 키, 저장된 데이터, 합친 세션 정보를 삭제한 다음 로그인 화면을 열어요</string>
+    <string name="settings_replace_key_title">API 키를 교체할까요?</string>
+    <string name="settings_replace_key_text">새 키를 준비하세요. 이 휴대전화에서 현재 키, 저장된 모든 데이터, 합친 세션 정보가 삭제되고 로그인 화면이 열려요. 앱 언어는 ‘자동’으로 돌아가고, 공유 이미지에서 선택한 내용은 지워지며, 프로필 사진은 꺼져요. 활동은 Garmin Connect에 그대로 남아요.</string>
     <string name="settings_profile_picture">내 Garmin 프로필 사진 표시</string>
     <string name="settings_profile_picture_hint">Garmin이 지정한 서버(현재 Amazon 서버)에서 사진을 불러오며, 이 서버는 내 IP 주소와 사진의 주소를 볼 수 있어요.</string>
     <string name="settings_section_appearance">화면 스타일</string>
@@ -87,6 +89,7 @@
     <string name="settings_translucent_bars_hint">내비게이션 바와 상단 바가 반투명하고 흐릿하게 콘텐츠 위에 떠 있어요. 절전 모드나 투명도 줄이기가 켜져 있으면 불투명해져요.</string>
     <string name="settings_smooth_corners">부드러운 모서리(실험용)</string>
     <string name="settings_smooth_corners_hint">둥근 모서리가 원호를 따르지 않고 직선으로 서서히 이어져요.</string>
+    <string name="settings_section_today">오늘과 체중</string>
     <string name="settings_show_weight">체중 표시</string>
     <string name="settings_show_weight_hint">끄면 Saltboard 전체에서 체중 기록을 숨겨요. 데이터는 Garmin Connect에 그대로 남아요.</string>
     <string name="settings_section_about">정보</string>
@@ -101,9 +104,13 @@
     <string name="settings_contributors">기여자</string>
     <string name="settings_contact">문의 및 의견</string>
     <string name="settings_email">관리자에게 이메일 보내기</string>
+    <string name="settings_section_clear">지우기 및 재설정</string>
     <string name="settings_clear_cache">저장된 데이터 지우기</string>
     <string name="settings_cache_cleared">저장된 데이터를 지웠어요. 합친 세션은 그대로 유지돼요.</string>
     <string name="settings_clear_cache_hint">Garmin에서 데이터를 다시 불러와요. 설정과 합친 세션은 그대로 유지돼요.</string>
+    <string name="settings_clear_cache_title">저장된 데이터를 지울까요?</string>
+    <string name="settings_clear_cache_text">이 휴대전화에 저장된 Garmin 데이터를 지워요. 온라인 상태가 되면 다시 불러오지만, 그때까지는 표시할 내용이 없어요. 설정과 합친 세션은 그대로 유지돼요.</string>
+    <string name="settings_clear_cache_confirm">지우기</string>
     <string name="settings_reset">기본값으로 재설정</string>
     <string name="settings_reset_hint">모든 설정을 재설정하고 저장된 데이터를 지워요. 로그인은 유지돼요.</string>
     <string name="settings_reset_title">기본값으로 재설정할까요?</string>
@@ -117,6 +124,7 @@
     <string name="settings_log_out_text">이 휴대전화에서 API 키, 저장된 모든 데이터, 합친 세션 정보가 삭제돼요. 활동은 Garmin Connect에 그대로 남아요.</string>
     <string name="hint_open_garmin_connect">Garmin Connect 열기</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect 열기, 다른 앱이 열려요</string>
+    <string name="opens_outside_app">앱 밖에서 열려요</string>
     <string name="settings_section_language">언어</string>
     <string name="settings_ai_note">AI로 번역했어요</string>
     <string name="settings_ai_note_hint">AI는 실수할 수 있어서 틀린 표현이 있을 수 있어요.</string>

@@ -68,7 +68,9 @@
     <string name="settings_section_key">Ключ API</string>
     <string name="settings_key_note">Ключи Personal API действуют в течение срока, выбранного при создании (не более года). Создайте новый до истечения срока.</string>
     <string name="settings_replace_key">Заменить ключ</string>
-    <string name="settings_replace_key_hint">Удаляет текущий ключ и открывает вход</string>
+    <string name="settings_replace_key_hint">Удаляет текущий ключ, сохранённые данные и сведения об объединённых сессиях, затем открывает вход</string>
+    <string name="settings_replace_key_title">Заменить ключ API?</string>
+    <string name="settings_replace_key_text">Подготовьте новый ключ. Текущий ключ, все сохранённые данные и сведения об объединённых сессиях будут удалены с этого телефона, затем откроется вход. Язык приложения снова будет выбираться автоматически, ваш выбор для изображений, которыми вы делитесь, будет забыт, а фото профиля отключится. Ваши активности останутся в Garmin Connect.</string>
     <string name="settings_profile_picture">Показывать моё фото профиля Garmin</string>
     <string name="settings_profile_picture_hint">Загружает фото с сервера, который указывает Garmin (сейчас это Amazon); он видит ваш IP-адрес и адрес фото.</string>
     <string name="settings_section_appearance">Оформление</string>
@@ -86,8 +88,9 @@
     <string name="settings_translucent_bars_hint">Панель навигации и верхние панели парят над содержимым, полупрозрачные и размытые. В режиме энергосбережения или при уменьшенной прозрачности они непрозрачны.</string>
     <string name="settings_smooth_corners">Плавные углы (экспериментально)</string>
     <string name="settings_smooth_corners_hint">Скруглённые углы плавно переходят в прямые края, а не следуют дуге окружности.</string>
+    <string name="settings_section_today">Сегодня и вес</string>
     <string name="settings_show_weight">Показывать вес</string>
-    <string name="settings_show_weight_hint">Скрывает взвешивания во всём Saltboard. Данные остаются в Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Если выключить, взвешивания будут скрыты во всём Saltboard. Данные остаются в Garmin Connect.</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_version">Saltboard %1$s (сборка %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -101,9 +104,13 @@
     <string name="settings_contributors">Участники</string>
     <string name="settings_contact">Связь и отзывы</string>
     <string name="settings_email">Написать автору</string>
+    <string name="settings_section_clear">Удаление и сброс</string>
     <string name="settings_clear_cache">Удалить сохранённые данные</string>
     <string name="settings_cache_cleared">Сохранённые данные удалены. Объединённые сессии остаются объединёнными.</string>
     <string name="settings_clear_cache_hint">Загружает данные из Garmin заново. Настройки и объединённые сессии остаются.</string>
+    <string name="settings_clear_cache_title">Удалить сохранённые данные?</string>
+    <string name="settings_clear_cache_text">Данные Garmin, сохранённые на этом телефоне, будут удалены. Они загрузятся снова, когда появится сеть; до этого показывать будет нечего. Настройки и объединённые сессии останутся.</string>
+    <string name="settings_clear_cache_confirm">Удалить</string>
     <string name="settings_reset">Сбросить настройки</string>
     <string name="settings_reset_hint">Сбрасывает все настройки и удаляет сохранённые данные. Вы останетесь в аккаунте.</string>
     <string name="settings_reset_title">Сбросить настройки?</string>
@@ -118,6 +125,7 @@
 
     <string name="hint_open_garmin_connect">Открыть Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Открыть Garmin Connect, откроется другое приложение</string>
+    <string name="opens_outside_app">Открывается вне приложения</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

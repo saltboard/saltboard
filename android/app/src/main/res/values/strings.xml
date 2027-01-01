@@ -94,7 +94,10 @@
     <string name="settings_section_key">API key</string>
     <string name="settings_key_note">Personal API keys expire after the period you chose when creating them (up to one year). Create a new one before yours expires.</string>
     <string name="settings_replace_key">Replace key</string>
-    <string name="settings_replace_key_hint">Removes the current key and opens sign-in</string>
+    <string name="settings_replace_key_hint">Removes the current key, saved data and joined sessions, then opens sign-in</string>
+    <!-- Names what a person would miss after a new key (docs/product.md "Settings" has every item); "Automatic" is the app language's first choice. -->
+    <string name="settings_replace_key_title">Replace your API key?</string>
+    <string name="settings_replace_key_text">Have your new key ready. This removes the current key, all saved data and your joined sessions from this phone, then opens sign-in. The app language returns to Automatic, your choices for shared images are forgotten and your profile picture is turned off. Your activities stay in Garmin Connect.</string>
     <!-- Settings → API key: a switch, off by default (docs/adr/0022). "the address of the picture" is
          its web address. The hint is one sentence and names Amazon and the IP address. -->
     <string name="settings_profile_picture">Show my Garmin profile picture</string>
@@ -119,8 +122,10 @@
     <string name="settings_translucent_bars_hint">Navigation and top bars float above the content, translucent and blurred. They are opaque while Battery Saver or reduced transparency is on.</string>
     <string name="settings_smooth_corners">Smooth corners (experimental)</string>
     <string name="settings_smooth_corners_hint">Rounded corners curve gradually into the straight edges instead of following a circular arc.</string>
+    <!-- The title of a group: what Today shows, and the weight in the whole app. -->
+    <string name="settings_section_today">Today and weight</string>
     <string name="settings_show_weight">Show weight</string>
-    <string name="settings_show_weight_hint">Hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Off hides weigh-ins everywhere in Saltboard. Your data stays in Garmin Connect.</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Saltboard %1$s (build %2$d)</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -134,9 +139,13 @@
     <string name="settings_contributors">Contributors</string>
     <string name="settings_contact">Contact &amp; feedback</string>
     <string name="settings_email">Email the maintainer</string>
+    <string name="settings_section_clear">Clear and reset</string>
     <string name="settings_clear_cache">Clear saved data</string>
     <string name="settings_cache_cleared">Saved data cleared. Joined sessions stay joined.</string>
     <string name="settings_clear_cache_hint">Loads your data again from Garmin. Settings and joined sessions stay.</string>
+    <string name="settings_clear_cache_title">Clear saved data?</string>
+    <string name="settings_clear_cache_text">This removes the Garmin data saved on this phone. It loads again when you\'re online; until then there is nothing to show. Settings and joined sessions stay.</string>
+    <string name="settings_clear_cache_confirm">Clear</string>
     <string name="settings_reset">Reset to defaults</string>
     <string name="settings_reset_hint">Resets all settings and clears saved data. You stay signed in.</string>
     <string name="settings_reset_title">Reset to defaults?</string>
@@ -152,6 +161,8 @@
     <!-- Hint cards (core/ui/components/SaltboardHintCard.kt) -->
     <string name="hint_open_garmin_connect">Open Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Open Garmin Connect, opens another app</string>
+    <!-- TalkBack: what the icon at the end of a link row says, after the title of the row. -->
+    <string name="opens_outside_app">Opens outside the app</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1), in every language. The note and the report row
          describe the text of this language itself: English is the source, written with AI, so it
@@ -162,6 +173,7 @@
     <string name="settings_ai_note_hint">AI can make mistakes, so some words may be wrong.</string>
     <!-- Opens a GitHub issue form for a wrong text, prefilled with the language and app version. -->
     <string name="settings_report_mistake">Report a text mistake</string>
+    <!-- Also under "Contact and feedback" in About. -->
     <string name="settings_report_mistake_hint">Opens GitHub; needs a free account.</string>
     <!-- Settings → Language → App language (docs/ux-i18n.md 1.1): the row and the picker's title. -->
     <string name="settings_app_language">App language</string>

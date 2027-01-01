@@ -69,7 +69,9 @@
     <string name="settings_section_key">Chave da API</string>
     <string name="settings_key_note">As chaves da Personal API expiram após o prazo escolhido na criação (até um ano). Crie uma nova antes que a sua expire.</string>
     <string name="settings_replace_key">Substituir chave</string>
-    <string name="settings_replace_key_hint">Remove a chave atual e abre a tela de entrada</string>
+    <string name="settings_replace_key_hint">Remove a chave atual, os dados salvos e as sessões unidas e depois abre a tela de entrada</string>
+    <string name="settings_replace_key_title">Substituir sua chave da API?</string>
+    <string name="settings_replace_key_text">Tenha sua nova chave em mãos. Isso remove a chave atual, todos os dados salvos e suas sessões unidas deste celular e depois abre a tela de entrada. O idioma do app volta para Automático, suas escolhas para as imagens compartilhadas são esquecidas e sua foto de perfil é desativada. Suas atividades continuam no Garmin Connect.</string>
     <string name="settings_profile_picture">Mostrar minha foto de perfil do Garmin</string>
     <string name="settings_profile_picture_hint">Carrega a foto do servidor indicado pela Garmin (atualmente o da Amazon), que vê o seu endereço IP e o endereço da foto.</string>
     <string name="settings_section_appearance">Aparência</string>
@@ -87,8 +89,9 @@
     <string name="settings_translucent_bars_hint">A barra de navegação e as barras superiores flutuam sobre o conteúdo, translúcidas e desfocadas. Ficam opacas quando a Economia de bateria ou a redução de transparência está ativa.</string>
     <string name="settings_smooth_corners">Cantos suaves (experimental)</string>
     <string name="settings_smooth_corners_hint">Os cantos arredondados passam gradualmente para as bordas retas em vez de seguir um arco de círculo.</string>
+    <string name="settings_section_today">Hoje e peso</string>
     <string name="settings_show_weight">Mostrar peso</string>
-    <string name="settings_show_weight_hint">Oculta as pesagens em todo o Saltboard. Seus dados continuam no Garmin Connect.</string>
+    <string name="settings_show_weight_hint">Quando desativado, as pesagens ficam ocultas em todo o Saltboard. Seus dados continuam no Garmin Connect.</string>
     <string name="settings_section_about">Sobre</string>
     <string name="settings_version">Saltboard %1$s (build %2$d)</string>
     <string name="channel_beta_description">Versão beta</string>
@@ -101,9 +104,13 @@
     <string name="settings_contributors">Colaboradores</string>
     <string name="settings_contact">Contato e feedback</string>
     <string name="settings_email">Enviar e-mail ao mantenedor</string>
+    <string name="settings_section_clear">Limpar e restaurar</string>
     <string name="settings_clear_cache">Limpar dados salvos</string>
     <string name="settings_cache_cleared">Dados salvos apagados. As sessões unidas continuam unidas.</string>
     <string name="settings_clear_cache_hint">Carrega seus dados da Garmin de novo. As configurações e as sessões unidas são mantidas.</string>
+    <string name="settings_clear_cache_title">Limpar os dados salvos?</string>
+    <string name="settings_clear_cache_text">Isso remove os dados da Garmin salvos neste celular. Eles serão carregados de novo quando houver conexão; até lá, não haverá nada para mostrar. As configurações e as sessões unidas são mantidas.</string>
+    <string name="settings_clear_cache_confirm">Limpar</string>
     <string name="settings_reset">Restaurar configurações padrão</string>
     <string name="settings_reset_hint">Redefine todas as configurações e apaga os dados salvos. Sua conta continua conectada.</string>
     <string name="settings_reset_title">Restaurar configurações padrão?</string>
@@ -118,6 +125,7 @@
 
     <string name="hint_open_garmin_connect">Abrir o Garmin Connect</string>
     <string name="hint_open_garmin_connect_a11y">Abrir o Garmin Connect, abre outro app</string>
+    <string name="opens_outside_app">Abre fora do app</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

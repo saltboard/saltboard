@@ -15,7 +15,12 @@
     <string name="settings_source_title">ඔබේ දත්ත ලැබෙන්නේ කොහෙන්ද</string>
     <string name="settings_source_text">ඔබේම යතුරක් සමඟ, Garmin හි නිල Personal API වෙතින්. Saltboard ඔබේ දත්ත පෙන්වීම පමණක් කරයි: ඔරලෝසුව සමමුහුර්ත කිරීමට සහ උපාංග, සැකසීම් සහ ඉලක්ක කළමනාකරණයට Garmin Connect යෙදුම දිගටම භාවිත කරන්න.</string>
     <string name="settings_privacy_title">පෞද්ගලිකත්වය</string>
-    <string name="settings_privacy_text">ඔබේ යතුර සහ දත්ත මෙම දුරකථනයේම පවතී. Saltboard සේවාදායකයක් නැත, භාවිත විශ්ලේෂණ නැත, දැන්වීම් නැත. ඔබේ දත්ත කිසිදා බෙදා නොගනී, විකුණන්නේ නැත, AI ආකෘති පුහුණුවට භාවිත කරන්නේද නැත. සිතියම් ලැබෙන්නේ OpenFreeMap වෙතින් වන අතර ඔබ බලන සිතියම් ප්‍රදේශ සහ ඔබේ IP ලිපිනය එයට පෙනේ. යාවත්කාලීනයක් අනිවාර්යද යන්න යෙදුම දිනකට වරක් GitHub වෙතින් විමසයි; ඔබේ IP ලිපිනය, වේලාව සහ යෙදුමේ අනුවාදය GitHub වෙත පෙනේ. ඔබ Garmin පැතිකඩ පින්තූරය ක්‍රියාත්මක කළහොත්, එය Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ. ව්‍යායාමය කළ ස්ථානයට ගැළපෙන දර්ශන චිත්‍රය තීරණය කරන්නේ මෙම දුරකථනයේදීමය; ව්‍යායාමයේ ස්ථානය කිසිදා කොහේවත් යවන්නේ නැත.</string>
+    <string name="settings_privacy_text">ඔබේ යතුර සහ දත්ත මෙම දුරකථනයේම පවතී. Saltboard සේවාදායකයක් නැත, භාවිත විශ්ලේෂණ නැත, දැන්වීම් නැත. ඔබේ දත්ත කිසිදා බෙදා නොගනී, විකුණන්නේ නැත, AI ආකෘති පුහුණුවට භාවිත කරන්නේද නැත. ව්‍යායාමය කළ ස්ථානයට ගැළපෙන දර්ශන චිත්‍රය තීරණය කරන්නේ මෙම දුරකථනයේදීමය; ව්‍යායාමයේ ස්ථානය කිසිදා කොහේවත් යවන්නේ නැත.</string>
+    <string name="settings_maps_title">සිතියම්</string>
+    <string name="settings_maps_text">සිතියම් ලැබෙන්නේ OpenFreeMap වෙතින් වන අතර ඔබ බලන සිතියම් ප්‍රදේශ සහ ඔබේ IP ලිපිනය එයට පෙනේ.</string>
+    <string name="settings_github_text">යාවත්කාලීනයක් අනිවාර්යද යන්න යෙදුම දිනකට වරක් GitHub වෙතින් විමසයි; ඔබේ IP ලිපිනය, වේලාව සහ යෙදුමේ අනුවාදය GitHub වෙත පෙනේ.</string>
+    <string name="settings_picture_title">පැතිකඩ පින්තූරය</string>
+    <string name="settings_picture_text">ඔබ Garmin පැතිකඩ පින්තූරය ක්‍රියාත්මක කළහොත්, එය Garmin එය සඳහා දක්වන සේවාදායකයෙන් (දැනට Amazon හි) ලබා ගනී. එම සේවාදායකයට ඔබේ IP ලිපිනය සහ පින්තූරයේ ලිපිනය පෙනේ.</string>
     <string name="settings_privacy_policy">සම්පූර්ණ පෞද්ගලිකත්ව ප්‍රතිපත්තිය</string>
     <string name="settings_privacy_policy_hint">විස්තර සහ අවසන් වරට වෙනස් කළ දිනය. GitHub විවෘත වේ.</string>
     <string name="settings_trademarks_title">වෙළඳ ලකුණු</string>

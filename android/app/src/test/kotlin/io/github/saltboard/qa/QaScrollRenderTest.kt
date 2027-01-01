@@ -70,10 +70,10 @@ class QaScrollRenderTest {
     @Test
     fun settingsScrollsToItsEnd() {
         render("settings")
-        val contributors = compose.activity.getString(R.string.settings_contributors)
-        assertTrue("About is below the window at first", !onScreen(contributors))
+        val reset = compose.activity.getString(R.string.settings_reset)
+        assertTrue("Clear and reset is below the window at first", !onScreen(reset))
         scroller.scrollTo(QaScroll.End)
-        waitOnScreen("About", contributors)
+        waitOnScreen("Clear and reset", reset)
     }
 
     @Test

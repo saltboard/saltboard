@@ -60,7 +60,9 @@
     <string name="settings_section_key">API キー</string>
     <string name="settings_key_note">Personal API キーの有効期限は作成時に選んだ期間です（最長一年）。期限が切れる前に新しいキーを作成してください。</string>
     <string name="settings_replace_key">キーを置き換える</string>
-    <string name="settings_replace_key_hint">現在のキーを削除してサインイン画面を開きます</string>
+    <string name="settings_replace_key_hint">現在のキー、保存済みのデータ、結合したセッションの記録を削除してから、サインイン画面を開きます</string>
+    <string name="settings_replace_key_title">API キーを置き換えますか？</string>
+    <string name="settings_replace_key_text">新しいキーを用意してください。このスマートフォンから現在のキー、保存済みのデータ、結合したセッションの記録がすべて削除され、サインイン画面が開きます。アプリの言語は「自動」に戻り、共有する画像で選んだ内容は消去され、プロフィール写真はオフになります。アクティビティは Garmin Connect に残ります。</string>
     <string name="settings_profile_picture">Garmin のプロフィール写真を表示</string>
     <string name="settings_profile_picture_hint">写真は Garmin が指定するサーバー（現在は Amazon）から読み込まれ、そのサーバーには IP アドレスと写真のアドレスが伝わります。</string>
     <string name="settings_section_appearance">外観</string>
@@ -78,8 +80,9 @@
     <string name="settings_translucent_bars_hint">ナビゲーション バーと上部のバーが、半透明でぼかされた状態でコンテンツの上に浮かびます。バッテリーセーバーまたは透明度を下げる設定がオンのときは、不透明になります。</string>
     <string name="settings_smooth_corners">なめらかな角（試験運用版）</string>
     <string name="settings_smooth_corners_hint">角の丸みが円弧ではなく、連続した曲線で直線の辺へ自然につながります。</string>
+    <string name="settings_section_today">今日と体重</string>
     <string name="settings_show_weight">体重を表示</string>
-    <string name="settings_show_weight_hint">Saltboard 全体で体重の記録を非表示にします。データは Garmin Connect に残ります。</string>
+    <string name="settings_show_weight_hint">オフにすると、Saltboard 全体で体重の記録が非表示になります。データは Garmin Connect に残ります。</string>
     <string name="settings_section_about">このアプリについて</string>
     <string name="settings_version">Saltboard %1$s（ビルド %2$d）</string>
     <!-- Accessibility description of the build-channel badge (ChannelBadge). -->
@@ -93,9 +96,13 @@
     <string name="settings_contributors">コントリビューター</string>
     <string name="settings_contact">お問い合わせ・フィードバック</string>
     <string name="settings_email">開発者にメール</string>
+    <string name="settings_section_clear">消去とリセット</string>
     <string name="settings_clear_cache">保存済みのデータを消去</string>
     <string name="settings_cache_cleared">保存済みのデータを消去しました。結合したセッションはそのままです。</string>
     <string name="settings_clear_cache_hint">Garmin からデータを読み込み直します。設定と結合したセッションは残ります。</string>
+    <string name="settings_clear_cache_title">保存済みのデータを消去しますか？</string>
+    <string name="settings_clear_cache_text">このスマートフォンに保存された Garmin のデータを消去します。データはオンラインになると再び読み込まれますが、それまでは表示できるものがありません。設定と結合したセッションは残ります。</string>
+    <string name="settings_clear_cache_confirm">消去</string>
     <string name="settings_reset">デフォルトに戻す</string>
     <string name="settings_reset_hint">すべての設定をリセットし、保存済みのデータを消去します。サインインしたままです。</string>
     <string name="settings_reset_title">デフォルトに戻しますか？</string>
@@ -109,6 +116,7 @@
     <string name="settings_log_out_text">このスマートフォンから API キー、保存済みのデータ、結合したセッションの記録がすべて削除されます。アクティビティは Garmin Connect に残ります。</string>
     <string name="hint_open_garmin_connect">Garmin Connect を開く</string>
     <string name="hint_open_garmin_connect_a11y">Garmin Connect を開く、別のアプリが開きます</string>
+    <string name="opens_outside_app">アプリの外で開きます</string>
 
     <!-- Settings → Language (docs/ux-i18n.md 1). The note and the report row describe this
          translation itself (translated with AI, a translation mistake); write "AI" in the usual

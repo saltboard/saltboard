@@ -21,8 +21,9 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
 
 /**
  * Settings → Data and privacy (AGENTS.md "Product rules", PRIVACY.md, docs/health.md): the
- * "Unofficial app" disclaimer, where the data comes from, the privacy summary with the link to the
- * full policy right under it, trademarks, Garmin Connect and the open-source licences.
+ * "Unofficial app" disclaimer, where the data comes from, the privacy summary (the app itself, then
+ * one row for each server it asks: maps, GitHub, profile picture) with the link to the full policy
+ * right under it, trademarks, Garmin Connect and the open-source licences.
  *
  * "Full privacy policy" opens `PRIVACY.md` ([AboutLinks.PRIVACY_POLICY_URL]) in the browser,
  * [onOpenConnect] opens the Garmin Connect app or website, [onOpenLicenses] the licence screen.
@@ -41,6 +42,15 @@ internal fun LegalGroup(onOpenConnect: () -> Unit, onOpenLicenses: () -> Unit) {
         }
         row { shapes ->
             TextRow(R.string.settings_privacy_title, R.string.settings_privacy_text, shapes)
+        }
+        row { shapes ->
+            TextRow(R.string.settings_maps_title, R.string.settings_maps_text, shapes)
+        }
+        row { shapes ->
+            TextRow(R.string.settings_github_title, R.string.settings_github_text, shapes)
+        }
+        row { shapes ->
+            TextRow(R.string.settings_picture_title, R.string.settings_picture_text, shapes)
         }
         row { shapes ->
             LinkRow(

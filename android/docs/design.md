@@ -522,7 +522,7 @@ never for body text.
 | Login buttons | `Button` (Sign in), `OutlinedButton` with `open_in_new` (Create a key) | stable |
 | Key field | `OutlinedTextField` (expressive `roundedShape`), `PasswordVisualTransformation`, trailing paste + visibility icons | stable |
 | Rows to arrange (Arrange Today) | `ArrangeRow`: a neutral card with badge, name, `Switch` and a handle, which is a button with a menu as well as the place to drag; the lifted row takes `surfaceContainerHighest`, the others spring to their places (`defaultSpatialSpec`), and it springs to its own on `fastSpatialSpec` | custom |
-| Settings | `ListItem`s in `Card` groups; `Switch` for dynamic color; `AlertDialog` for log out | stable |
+| Settings | `SegmentedGroup`s of `SegmentedListItem` rows under headings; `Switch` for on and off, connected buttons for a few named choices; an `AlertDialog` before anything is removed (`patterns.md` "A page of Settings") | stable |
 | Charts | Compose Canvas (`core/ui/chart`) | in-house |
 | Map | MapLibre Native Android in `AndroidView` | library |
 

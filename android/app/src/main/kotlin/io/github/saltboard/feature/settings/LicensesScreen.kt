@@ -34,6 +34,7 @@ import io.github.saltboard.core.coroutines.suspendRunCatching
 import io.github.saltboard.core.legal.OpenSourceNotices
 import io.github.saltboard.core.legal.OssComponent
 import io.github.saltboard.core.legal.OssLicense
+import io.github.saltboard.core.ui.components.OutsideIcon
 import io.github.saltboard.core.ui.components.SaltboardSubPage
 import io.github.saltboard.core.ui.components.SegmentedGroup
 import io.github.saltboard.core.ui.components.SubPageColumn
@@ -109,14 +110,11 @@ private fun ComponentRow(
         shapes = shapes,
         supportingContent = { Text("${component.description}\n${license.title}") },
         trailingContent = {
-            Icon(
-                if (license.asset != null) {
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight
-                } else {
-                    Icons.AutoMirrored.Filled.OpenInNew
-                },
-                contentDescription = null,
-            )
+            if (license.asset != null) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            } else {
+                OutsideIcon()
+            }
         },
     ) { Text(component.name) }
 }

@@ -135,12 +135,20 @@ session of the sport, a menu holds **Join with…** and the link.
 
 ### Settings
 
+One page of groups under headings, in this order: API key, Units, Language, Appearance, Today and weight, Updates, Data and
+privacy, About, Developer options (once on), Clear and reset, and the button Log out. What removes something asks first, in a
+dialog that says what goes and what stays. Links that leave the app carry an icon that TalkBack reads as "Opens outside the
+app", unless the hint already names what opens ("Opens GitHub").
+
 - **Key note:** keys expire; create a new one before it does, with a **Create a key** link (same URL) and
   **Replace key**. The person's glyph stands beside it, or the profile picture; above it below an effective width of 340 dp.
 - **Show my Garmin profile picture** (off by default, DataStore `show_profile_picture`, ADR 0022), under the key, with the
   hint "Loads the picture from the server Garmin names for it (today Amazon's), which sees your IP address and the address
   of the picture." On, the picture takes the place of the glyph here, in the top bar of Me and on the Me tab, in
   the same size; until it is there, or without one, the glyph stays, without an error. Off deletes it. Signing out turns it off.
+- **Replace key** removes the same as Log out, then opens Login. It has a question of its own, "Replace your API key?", which
+  names what a person would miss: the key, the saved data, the joined sessions, the app language, the choices for shared
+  images and the profile picture. The table below has every item.
 - **Units:** Metric | Imperial, applied at once everywhere, incl. charts and the share image (`ux-units.md`).
 - **Language:** **App language**, Automatic (the phone's language) or one of the shipped languages, the same choice
   as the system's per-app language screen (Android 13+; `ux-i18n.md` §1.1). Then, in every language, the AI note
@@ -150,18 +158,21 @@ session of the sport, a menu holds **Join with…** and the link.
   Android: `AboutLinks.translationMistakeUrl`.
 - **Appearance:** **Theme** (System, the default, Light or Dark: screens, maps, system bars, the start screen and the "Match theme"
   style of shared images follow it; DataStore `theme`, ADR 0025), Colors (Calm, the default, or Vivid: how strong the colours of cards and charts are; shared images stay
-  the same; `android/docs/design.md` §2.1), use wallpaper colors (page, bars and buttons), Illustrations and Surf mode (`ux-art.md` §4), **Arrange Today** (`ux-home.md`
-  §4.1), show weight, Translucent bars
+  the same; `android/docs/design.md` §2.1), use wallpaper colors (page, bars and buttons), Illustrations and Surf mode (`ux-art.md` §4), then
+  the two experimental switches: Translucent bars
   (experimental, on by default: a floating tab bar and top bars that the content shows through,
   `android/docs/translucent-bars.md`; off gives the standard Material 3 bars), Smooth corners (experimental, on by default: the
   corners of rounded rectangles drawn with continuous curvature, same radii; fully rounded elements such as buttons, toggles
   and the floating tab bar always have round ends; `android/docs/design.md` §2.3). A stored choice is kept.
-  - **Show weight** (default on, DataStore `show_weight`), supporting text "Hides weigh-ins everywhere in Saltboard.
+- **Today and weight:** what the app shows, not how it looks.
+  - **Arrange Today** opens the page that moves and hides the cards of Today (`ux-home.md` §4.1).
+  - **Show weight** (default on, DataStore `show_weight`), supporting text "Off hides weigh-ins everywhere in Saltboard.
     Your data stays in Garmin Connect." Off hides every weigh-in: the weight on Me and in the list of all metrics, the Weight row of Trends,
     the entry points of the Weight metric detail, weight in shared images, and the body fat and BMI rows of the
     fitness age detail. The fitness age itself is unaffected (it is Garmin's number).
-- **Clear saved data**: empties the cache and deletes the map tiles and the profile picture, which comes back with the next
-  activity list while its setting is on; settings and joined sessions stay, and the row and the snackbar say so (ADR 0018).
+- **Clear and reset:** the two rows below.
+- **Clear saved data**, after a dialog that says that the data loads again only online: empties the cache and deletes the
+  map tiles and the profile picture, which comes back with the next activity list while its setting is on; settings and joined sessions stay, and the row and the snackbar say so (ADR 0018).
 - **Reset to defaults**, under it: the app as right after the first sign-in, after a dialog that says what goes and what
   stays, and that the weight is shown again if it is hidden. No undo. What it does is decided by one list
   (`android/docs/architecture.md` §3 "Reset to defaults"):
@@ -189,11 +200,13 @@ session of the sport, a menu holds **Join with…** and the link.
 - **Log out**: after a confirm dialog that names the joined sessions, wipe the key, token, cache and joined sessions,
   reset the app language to Automatic, then show Login.
 - Version (with its pre-release suffix, e.g. `0.1.0-beta.1`) and build date.
-- **About:** "Made by Bartłomiej Krukowski" (the name is never translated) and **Contact & feedback**, a
-  link to the repository's Issues page, opened in the browser (no email address). Android: `AboutLinks.CONTACT_URL`.
+- **About:** "Made by Bartłomiej Krukowski" (the name is never translated), the contributors, **Contact &
+  feedback**, a link to the repository's Issues page with the hint "Opens GitHub; needs a free account." (Android:
+  `AboutLinks.CONTACT_URL`), **Email the maintainer**, which opens the email app, and the releases on GitHub.
 - **Data and privacy:** "Unofficial app" disclaimer (not affiliated with or endorsed by Garmin), where the
-  data comes from (Personal API, own key; Garmin Connect still syncs the watch), privacy (stays on the phone,
-  never shared or used to train AI) followed by a **Full privacy policy** link to the dated `PRIVACY.md` on
+  data comes from (Personal API, own key; Garmin Connect still syncs the watch), privacy in four rows, each
+  one stop for TalkBack (**Privacy**: stays on the phone, never shared or used to train AI; **Maps**, **GitHub** and
+  **Profile picture**: who sees what when they are loaded), followed by a **Full privacy policy** link to the dated `PRIVACY.md` on
   GitHub, opened in the browser (Android: `AboutLinks.PRIVACY_POLICY_URL`), trademarks notice, an **Open
   Garmin Connect** link and the **Open-source licences** screen.
 
