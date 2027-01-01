@@ -78,6 +78,7 @@ import io.github.saltboard.core.ui.theme.SaltboardShape
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.icon
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
+import io.github.saltboard.core.ui.translucent.liftedOntoBar
 
 /*
  * M3 Expressive wrappers (design.md §12).
@@ -167,6 +168,8 @@ fun SaltboardPullToRefreshBox(
                 isRefreshing = isRefreshing,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
+                    // Over what is stuck there, sharp.
+                    .liftedOntoBar(onTop = true)
                     // Translucent bars: content runs under the top bar, so the indicator starts
                     // below it.
                     .padding(top = indicatorTopPadding + chromeTop)
@@ -218,8 +221,12 @@ fun SaltboardRefreshBar(visible: Boolean, modifier: Modifier = Modifier) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        // Translucent bars: content runs under the top bar, so the bar sits below it.
-        modifier = modifier.padding(top = LocalTranslucentChrome.current.top).fillMaxWidth(),
+        // Translucent bars: content runs under the top bar, so the bar sits below it, over what is
+        // stuck there.
+        modifier = modifier
+            .liftedOntoBar(onTop = true)
+            .padding(top = LocalTranslucentChrome.current.top)
+            .fillMaxWidth(),
         enter = fadeIn(motion.defaultEffectsSpec<Float>()),
         exit = fadeOut(motion.defaultEffectsSpec<Float>()),
     ) {

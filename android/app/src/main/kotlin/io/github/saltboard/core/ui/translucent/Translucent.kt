@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -61,9 +62,11 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.saltboard.core.ui.theme.LocalSaltboardLook
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
+import kotlin.math.roundToInt
 
 /*
  * Translucent bars (the default look of the bars, docs/translucent-bars.md). A backdrop blur
@@ -76,6 +79,8 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  *   ([TranslucentBackground]): it records the sources of its own destination again, shifted to its
  *   own position, into its own backdrop layer with a blur + colour (saturation, luminosity)
  *   RenderEffect, then a tint on top.
+ * - What sticks under the top bar (chips, a month) is drawn by the bar while it is stuck
+ *   ([StuckStrips]), so the two are one.
  *
  * Chrome never sits inside a source (top and bottom bars are Scaffold siblings of the content, the
  * tab bar is outside the NavHost), so nothing draws itself. With the Expressive look none of this
@@ -126,6 +131,9 @@ class TranslucentSource internal constructor(
 ) {
     /** The same object after every move, so each one counts as a change and chrome draws again. */
     internal var coordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
+
+    /** What of this content is stuck under the top bar. */
+    internal val strips = StuckStrips()
 
     /**
      * Where the layer starts for chrome at [chrome] (px), in the chrome's own pixels: a screen that
@@ -183,66 +191,90 @@ val LocalTranslucentChrome = compositionLocalOf { TranslucentChrome() }
  */
 @Composable
 fun TranslucentBackground(shape: Shape, modifier: Modifier = Modifier) {
+    val material = rememberBarMaterial()
+    Box(
+        modifier
+            .clip(shape)
+            .onGloballyPositioned { material.place.coordinates = it }
+            .drawBehind { drawMaterial(material) },
+    )
+}
+
+/** Where a bar sits; the same object after every move, so each one counts as a change. */
+@Stable
+internal class BarPlace {
+    var coordinates by mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
+}
+
+/** What [drawMaterial] needs to draw one bar; without [effect] the bar is opaque. */
+@Stable
+internal class BarMaterial(
+    val place: BarPlace,
+    val layer: GraphicsLayer,
+    val surface: Color,
+    val effect: RenderEffect?,
+    private val backdrop: TranslucentBackdrop?,
+    private val scope: Any?,
+) {
+    /** The content that this bar may show ([TranslucentBackdrop.sourcesFor]). */
+    val sources: List<TranslucentSource> get() = backdrop?.sourcesFor(scope).orEmpty()
+}
+
+@Composable
+internal fun rememberBarMaterial(): BarMaterial {
     val backdrop = LocalTranslucentBackdrop.current
     val scope = LocalTranslucentScope.current
     val surface = MaterialTheme.colorScheme.surface
     val dark = surface.luminance() < 0.5f
     val blur = LocalTranslucentQuality.current == TranslucentQuality.Blur && backdrop != null
-    val backdropLayer = rememberGraphicsLayer()
-    var place by remember {
-        mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy())
-    }
-    val tint = if (blur) surface.copy(alpha = TranslucentMaterial.TINT) else surface
-    // Rebuilt only when the element's size changes.
+    val layer = rememberGraphicsLayer()
+    val place = remember { BarPlace() }
     val density = LocalDensity.current
-    val effects = remember(density, dark) { TranslucentEffectCache() }
-
-    Box(modifier.clip(shape)) {
+    val effect = remember(density, dark, blur) {
         if (blur) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .onGloballyPositioned { place = it }
-                    .drawBehind {
-                        val effect = effects.get(size) {
-                            translucentRenderEffect(
-                                blurPx = TranslucentMaterial.BLUR_RADIUS_DP.dp.toPx(),
-                                matrix = TranslucentMaterial.backdropMatrix(dark),
-                            )
-                        }
-                        backdropLayer.record {
-                            // The app background first, so the copy is opaque and the sharp content
-                            // never shows through.
-                            drawRect(surface)
-                            backdrop.sourcesFor(scope).forEach { source ->
-                                source.startIn(place)?.let { start ->
-                                    translate(start.x, start.y) { drawLayer(source.layer) }
-                                }
-                            }
-                        }
-                        backdropLayer.clip = true
-                        backdropLayer.renderEffect = effect
-                        drawLayer(backdropLayer)
-                    },
+            translucentRenderEffect(
+                blurPx = with(density) { TranslucentMaterial.BLUR_RADIUS_DP.dp.toPx() },
+                matrix = TranslucentMaterial.backdropMatrix(dark),
             )
+        } else {
+            null
         }
-        Box(Modifier.matchParentSize().drawBehind { drawRect(tint) })
+    }
+    return remember(place, layer, surface, effect, backdrop, scope) {
+        BarMaterial(place, layer, surface, effect, backdrop, scope)
     }
 }
 
-/** The last backdrop effect and what it was built for, so it is rebuilt only on a change. */
-private class TranslucentEffectCache {
-    private var size: Size? = null
-    private var effect: RenderEffect? = null
-
-    fun get(size: Size, build: () -> RenderEffect): RenderEffect {
-        val cached = effect
-        if (cached != null && size == this.size) return cached
-        return build().also {
-            this.size = size
-            effect = it
-        }
+/**
+ * Draws [material] over the width of this bar and [height] px down from its top, with one blur.
+ * [over] is drawn into the blurred copy, above the content.
+ */
+internal fun DrawScope.drawMaterial(
+    material: BarMaterial,
+    height: Float = size.height,
+    over: DrawScope.() -> Unit = {},
+) {
+    val area = Size(size.width, height)
+    if (material.effect == null) {
+        drawRect(material.surface, size = area)
+        return
     }
+    val layer = material.layer
+    layer.record(size = IntSize(area.width.roundToInt(), area.height.roundToInt())) {
+        // The app background first, so the copy is opaque and the sharp content never shows
+        // through.
+        drawRect(material.surface)
+        material.sources.forEach { source ->
+            source.startIn(material.place.coordinates)?.let { start ->
+                translate(start.x, start.y) { drawLayer(source.layer) }
+            }
+        }
+        over()
+    }
+    layer.clip = true
+    layer.renderEffect = material.effect
+    drawLayer(layer)
+    drawRect(material.surface.copy(alpha = TranslucentMaterial.TINT), size = area)
 }
 
 /**
@@ -304,7 +336,10 @@ fun SaltboardScreenContent(
                 drawLayer(layer)
             },
     ) {
-        CompositionLocalProvider(LocalTranslucentChrome provides chrome) {
+        CompositionLocalProvider(
+            LocalTranslucentChrome provides chrome,
+            LocalStuckStrips provides source.strips.takeIf { backdrop != null },
+        ) {
             ClearOfBars { content() }
         }
     }
@@ -363,8 +398,8 @@ fun saltboardScaffoldInsets(): WindowInsets {
 }
 
 /**
- * Wraps a top app bar: with the translucent bars look it sits on a translucent band; with M3E as
- * is.
+ * Wraps a top app bar: with the translucent bars look it sits on a translucent band, which runs on
+ * under what is stuck below the bar ([TopBarBand]); with M3E as is.
  */
 @Composable
 fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
@@ -373,11 +408,7 @@ fun TranslucentTopBarContainer(content: @Composable () -> Unit) {
         return
     }
     Box {
-        // The material is shared with the other bars (TranslucentMaterial).
-        TranslucentBackground(
-            shape = RectangleShape,
-            modifier = Modifier.matchParentSize(),
-        )
+        TopBarBand(Modifier.matchParentSize())
         content()
     }
 }

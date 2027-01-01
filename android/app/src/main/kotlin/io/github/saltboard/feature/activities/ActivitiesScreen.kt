@@ -23,12 +23,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +53,7 @@ import io.github.saltboard.core.ui.session.SessionNotices
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.translucent.LocalTranslucentChrome
 import io.github.saltboard.core.ui.translucent.SaltboardScreenContent
+import io.github.saltboard.core.ui.translucent.liftedOntoBar
 import io.github.saltboard.core.ui.translucent.saltboardScaffoldInsets
 import io.github.saltboard.core.ui.translucent.withTranslucentChrome
 import io.github.saltboard.di.saltboardViewModel
@@ -146,34 +149,17 @@ fun ActivitiesScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         SaltboardScreenContent(padding) {
-            // Translucent bars: the filter row stays below the top bar; only the list runs under
-            // the tab bar.
+            // Translucent bars: the filter row stays below the top bar, as a part of it while a
+            // month is stuck; only the list runs under the tab bar.
             val chrome = LocalTranslucentChrome.current
             Column(Modifier.fillMaxSize().padding(top = chrome.top)) {
                 CompositionLocalProvider(LocalTranslucentChrome provides chrome.copy(top = 0.dp)) {
-                    // Data-source attribution right under the title, outside the list: the same
-                    // place whether the list loads, failed, is empty or shows its totals line
-                    // (Garmin API Brand Guidelines, #191).
-                    // Tight above the chips (they keep their own touch margin): about 20 dp in all.
-                    val status = rememberSourceStatus(
-                        state.updatedAtMillis,
-                        state.offline,
-                        refreshing = state.isRefreshing || state.revalidating,
-                    )
-                    DataSourceLine(
-                        // Without a row there is no saved data to speak of.
-                        status.takeUnless { state.items.isEmpty() },
+                    var above by remember { mutableIntStateOf(0) }
+                    AboveTheList(
+                        state,
+                        filterActions,
                         onRefresh = viewModel::refresh,
-                        Modifier.padding(
-                            start = SaltboardSpacing.gutter,
-                            end = SaltboardSpacing.gutter,
-                            top = SaltboardSpacing.xxs,
-                        ),
-                    )
-                    ActivityFilterBar(
-                        filter = state.filter,
-                        facets = state.facets,
-                        actions = filterActions,
+                        Modifier.onSizeChanged { above = it.height }.liftedOntoBar(),
                     )
                     SaltboardPullToRefreshBox(
                         isRefreshing = state.isRefreshing && state.isUserRefresh,
@@ -227,6 +213,7 @@ fun ActivitiesScreen(
                                 listState = listState,
                                 padding = PaddingValues(0.dp).withTranslucentChrome(),
                                 actions = listActions,
+                                above = { above },
                             )
                         }
                         SaltboardRefreshBar(
@@ -272,6 +259,37 @@ fun ActivitiesScreen(
             onDismiss = { customRange = false },
         )
     }
+}
+
+/**
+ * What stays between the top bar and the list. The attribution is right under the title, outside
+ * the list: the same place whether the list loads, failed, is empty or shows its totals line
+ * (Garmin API Brand Guidelines, #191). It is tight above the chips, which keep their own touch
+ * margin: about 20 dp in all.
+ */
+@Composable
+private fun AboveTheList(
+    state: ActivitiesUiState,
+    actions: FilterActions,
+    onRefresh: () -> Unit,
+    modifier: Modifier,
+) = Column(modifier) {
+    val status = rememberSourceStatus(
+        state.updatedAtMillis,
+        state.offline,
+        refreshing = state.isRefreshing || state.revalidating,
+    )
+    DataSourceLine(
+        // Without a row there is no saved data to speak of.
+        status.takeUnless { state.items.isEmpty() },
+        onRefresh = onRefresh,
+        Modifier.padding(
+            start = SaltboardSpacing.gutter,
+            end = SaltboardSpacing.gutter,
+            top = SaltboardSpacing.xxs,
+        ),
+    )
+    ActivityFilterBar(filter = state.filter, facets = state.facets, actions = actions)
 }
 
 /** Centered state view inside a scrollable container, so pull-to-refresh still works. */

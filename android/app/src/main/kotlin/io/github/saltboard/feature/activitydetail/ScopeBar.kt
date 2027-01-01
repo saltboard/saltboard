@@ -41,6 +41,7 @@ import io.github.saltboard.core.ui.spokenSentences
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.translucent.SidewaysScroll
+import io.github.saltboard.core.ui.translucent.chipColorOnBar
 
 /** Words of a [ScopeSet]: the whole and its chip, the star's word, the count. */
 private data class ScopeWords(
@@ -184,6 +185,7 @@ internal fun ScopeBar(scopes: ScopeSet, selected: Int?, onSelect: (Int?) -> Unit
                     selected = selected == null,
                     onClick = { onSelect(null) },
                     canUndo = false,
+                    container = chipColorOnBar(),
                     // The label is read by the full name alone, never "Whole session, Session".
                     label = {
                         Text(
@@ -242,6 +244,7 @@ private fun EntryChip(
         },
         leadingIcon = chipIcon(Icons.Filled.Star).takeIf { entry.isLongest },
         trailingIcon = chipIcon(Icons.Filled.Close).takeIf { chosen },
+        container = chipColorOnBar(),
     )
 }
 
