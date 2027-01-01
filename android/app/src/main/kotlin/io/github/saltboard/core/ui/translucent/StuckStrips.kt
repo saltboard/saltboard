@@ -68,7 +68,10 @@ data class StuckZone(val height: Int = 0, val progress: Float = 0f, val push: In
     val isStuck: Boolean get() = progress > 0f
 
     companion object {
-        /** The scrolling in which the bar grows: shorter than the gap to the card that follows. */
+        /**
+         * The scrolling in which the bar grows: over before the card that follows is behind more
+         * than the empty edge of a strip.
+         */
         private val GROWTH = 8.dp
 
         /** The progress when the page has scrolled on for [past] px since the strip arrived. */

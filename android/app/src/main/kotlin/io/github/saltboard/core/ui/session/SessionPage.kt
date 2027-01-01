@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -192,9 +193,13 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
      * its gutters, which [content] keeps free itself. There is one of it, so TalkBack reads it
      * once. The scroll position is read while it is placed and drawn, never while it is composed or
      * measured.
+     *
+     * @param room the space above and below [content] in the strip, for what would touch the top
+     *   bar without it. It lies in the gaps to the cards around, which stay as wide as they are:
+     *   at most [SaltboardSpacing.cardGap].
      */
     @Composable
-    fun Sticky(content: @Composable () -> Unit) {
+    fun Sticky(room: Dp = 0.dp, content: @Composable () -> Unit) {
         val scroll = page.scroll
         val place = page
         DisposableEffect(page) {
@@ -217,7 +222,7 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
         )
         Box(
             Modifier
-                .overGutters()
+                .overGaps(room)
                 .onFocusChanged { page.hasFocus = it.hasFocus }
                 .onSizeChanged { page.height = it.height }
                 .zIndex(1f)
@@ -235,18 +240,20 @@ class SessionPageScope internal constructor(column: ColumnScope, private val pag
                     }
                     .liftedOntoBar(solid = MaterialTheme.colorScheme.background)
                     // A tap beside the chips stays off the card that lies under them.
-                    .pointerInput(Unit) {},
+                    .pointerInput(Unit) {}
+                    .padding(vertical = room),
             ) { content() }
         }
     }
 }
 
-/** Takes the gutters of the page at both sides, too. */
-private fun Modifier.overGutters(): Modifier = layout { measurable, constraints ->
+/** Takes the gutters of the page at both sides, too, and [room] of the gaps above and below. */
+private fun Modifier.overGaps(room: Dp): Modifier = layout { measurable, constraints ->
     val gutter = SaltboardSpacing.gutter.roundToPx()
     val width = constraints.maxWidth + 2 * gutter
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-gutter, 0) }
+    val above = room.roundToPx()
+    layout(constraints.maxWidth, placeable.height - 2 * above) { placeable.place(-gutter, -above) }
 }
 
 /**
