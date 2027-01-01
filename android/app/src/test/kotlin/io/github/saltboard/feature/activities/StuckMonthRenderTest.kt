@@ -82,6 +82,20 @@ class StuckMonthRenderTest {
             assertTrue("$month is sharp: $inked", inked > 20)
         }
 
+        /** Every frame of a fast scroll over several months and back. */
+        fun checkFling(by: Float) {
+            startScroll(by)
+            repeat(FLING_FRAMES) {
+                compose.settle(1)
+                // Not a header of which only the last rows are left.
+                val shown = months().first { it.bottom > list.top + it.height / 2 }
+                val image = compose.pixels()
+                assertSharp(shown, image)
+                if (shown.top == list.top) assertNoSeam(image, shown.bottom.toInt())
+            }
+            compose.settle(SCROLL_STEPS)
+        }
+
         // Through the first months, a little at a time.
         var stuck = 0
         repeat(8) {
@@ -114,6 +128,9 @@ class StuckMonthRenderTest {
         val after = compose.pixels()
         assertSharp(now, after)
         assertNoSeam(after, now.bottom.toInt())
+
+        checkFling(FLING)
+        checkFling(-FLING)
     }
 
     /** At the edge of the window, beside the cards, the bar changes only softly down to [end]. */
@@ -143,10 +160,14 @@ class StuckMonthRenderTest {
     }
 
     private fun scroll(by: Float) {
+        startScroll(by)
+        compose.settle(SCROLL_STEPS)
+    }
+
+    private fun startScroll(by: Float) {
         compose.onNode(LIST).performSemanticsAction(SemanticsActions.ScrollBy) {
             val _ = it(0f, by)
         }
-        compose.settle(SCROLL_STEPS)
     }
 
     private fun list(): Rect = compose.onNode(LIST).fetchSemanticsNode().wholeBounds
@@ -169,6 +190,8 @@ class StuckMonthRenderTest {
     private companion object {
         const val SETTLE_STEPS = 40
         const val SCROLL_STEPS = 12
+        const val FLING_FRAMES = 12
+        const val FLING = 2_500f
         const val MOST_ROWS = 30
         const val PADDING = 8f
 
