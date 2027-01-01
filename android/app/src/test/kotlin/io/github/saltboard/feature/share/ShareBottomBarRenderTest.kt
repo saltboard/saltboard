@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -31,8 +30,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -148,51 +145,38 @@ class ShareBottomBarRenderTest {
     /**
      * The standard bar says where the free part of the page ends, which decides the preview's
      * height. With the translucent one the preview and the end of the options are in the same
-     * place, and the list goes on to the end of the window.
+     * place, at the start and scrolled to the end, which pins the small preview; only the list
+     * goes on to the end of the window.
      */
     private fun checkLayout() {
         show()
-        val preview = preview()
         val page = list()
+        val preview = preview()
+        val buttons = buttons()
         val heights = sharePreviewHeights(
             page.bottom - preview.top,
             compose.activity.resources.configuration.fontScale,
         )
         assertEquals("the preview", heights.expanded, preview.height, SLACK)
-        scrollToEnd()
-        assertEquals("the last line", page.bottom - MARGIN, lastLine(), SLACK)
-        val buttons = button(R.string.share_save) to button(R.string.share_share)
         assertTrue("$buttons under $page", buttons.first.top >= page.bottom)
 
         look = SaltboardLook.TranslucentBars
         compose.waitForIdle()
         assertEquals("the preview", preview, preview())
+        assertEquals("the buttons", buttons, buttons())
         assertEquals("the start of the options", page.top, list().top, 0f)
-        assertEquals("the end of the options", window().bottom, list().bottom, SLACK)
-        assertEquals(buttons, button(R.string.share_save) to button(R.string.share_share))
-        scrollToEnd()
-        assertEquals("the last line", page.bottom - MARGIN, lastLine(), SLACK)
-    }
+        assertEquals("the end of the list", window().bottom, list().bottom, SLACK)
 
-    /** Scrolled by a finger, which makes the preview smaller first. */
-    @Test
-    fun thePinnedPreviewKeepsItsSize() {
-        show()
-        val page = list()
-        val heights = sharePreviewHeights(page.bottom - preview().top)
-        for (shown in SaltboardLook.entries) {
+        for (shown in SaltboardLook.entries.reversed()) {
             look = shown
             compose.waitForIdle()
-            repeat(SWIPES) {
-                compose.onNode(LIST).performTouchInput {
-                    swipe(Offset(centerX, height * 0.3f), Offset(centerX, -2f * height))
-                }
-                compose.waitForIdle()
-            }
-            assertEquals("$shown", heights.collapsed, preview().height, SLACK)
-            assertEquals("$shown", page.bottom - MARGIN, lastLine(), SLACK)
+            scrollToEnd()
+            assertEquals("$shown: the preview", heights.collapsed, preview().height, SLACK)
+            assertEquals("$shown: the last line", page.bottom - MARGIN, lastLine(), SLACK)
         }
     }
+
+    private fun buttons() = button(R.string.share_save) to button(R.string.share_share)
 
     @Test
     fun theFocusStaysClearOfTheBar() {
@@ -306,7 +290,6 @@ class ShareBottomBarRenderTest {
         const val MARGIN = 16f
         const val SLACK = 1f
         const val FAR = 10_000f
-        const val SWIPES = 4
         const val COLOURS = 20
 
         /** More than half of the label's height, and far fewer pixels than its letters have. */
