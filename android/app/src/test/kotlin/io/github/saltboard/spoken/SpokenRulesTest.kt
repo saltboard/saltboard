@@ -25,7 +25,7 @@ class SpokenRulesTest {
         SpokenRules("en", RuntimeEnvironment.getApplication().resources)
             .problems(SpokenScreen(stop(texts.toList(), flags), windows = 1))
 
-    private fun stop(texts: List<String>, flags: Set<Flag>) = ReaderNode(
+    private fun stop(texts: List<String>, flags: Set<Flag>): ReaderNode = ReaderNode(
         id = 1,
         written = null,
         description = null,
