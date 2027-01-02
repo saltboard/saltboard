@@ -306,7 +306,8 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
      image: the image is what the user judges, so it leads.)
    - **Sessions** (only when the sport was recorded more than once that day): "Add session" and "Separate sessions"
      (3.5). The offer "Join 2 sessions" stands above the preview.
-   - **Format:** a connected `ButtonGroup` of `ToggleButton`s, "Story 9:16" | "Post 4:5". Swiping the preview switches it too.
+   - **Format:** a connected `ButtonGroup` of `ToggleButton`s, "Story 9:16" | "Post 4:5". Swiping the preview switches it too;
+     each format shows its own map during the swipe (3.2).
    - **Style:** `ChoiceChip`s "Time of day" (default), "Day", "Sunset", "Night" and "Match theme" (Sunset in light, Night in dark).
      "Time of day" shows day, a low sun or night by the height of the sun in the middle of the activity (`ux-art.md` §7.7); TalkBack
      says which one ("Time of day: daylight"). A style saved for a sport stays.
@@ -324,7 +325,9 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
    - **Metrics:** tap a metric on the preview to swap it from a short list of the ones this activity has.
    - Pinned bottom bar: `OutlinedButton` "Save image" + `Button` "Share…" (`ButtonDefaults.shapes()`), one
      under the other where a long word at a large font does not fit its button. With translucent bars the options scroll
-     on under it (`android/docs/translucent-bars.md`); the preview never does. Snackbars stand above it.
+     on under it (`android/docs/translucent-bars.md`); the preview never does. Snackbars stand above it. Both buttons are
+     disabled while the image is not complete: a joined part is missing (3.5), or the map of the chosen format is still to
+     come (3.2).
 3. "Share…" renders the PNG and opens the **Android share sheet** (`Intent.createChooser`). The app hands over a file, nothing else
    (`share-flow.png`, right).
 4. Each choice (format, style, map mode, switches) is remembered per sport type for next time.
@@ -375,6 +378,15 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   `android/docs/design.md` §6. **Attribution "© OpenFreeMap © OpenMapTiles © OpenStreetMap" with "openstreetmap.org/copyright" on a second line is printed small on the map card** (required by the OSM and OpenMapTiles licences; the URL is the ODbL reference an image must print).
   The snapshot is taken at the height the card is laid out with, and the tracks are fitted into it whole, with room for
   their numbers and above the credit (`shareMapCamera`); in a card under 210 px, which many joined parts lead to, they stand beside it.
+  - **One map per format** (`rememberShareMaps`): that of the chosen format is taken first and the other right after it, never both
+    at once, so it is there before a swipe. A map is shown only for the format, height, map style and track it was taken for;
+    the track is the one after "Hide start and end", so a trimmed card never gets the map of the whole track.
+  - **Kept** are the maps of the shown card, at most four (two formats, light and dark map style; about 2 MB each), so a format or
+    style seen before is there at once. Another track lets go of them, and so does closing the screen.
+  - **While a map is missing** its frame has the colour of the map's land (`MapStyles.land`) with the track where it will stand, in
+    the same size. Without map data there is no map credit.
+  - **A map that fails** (offline, or no answer within 20 seconds) leaves the route alone. It is not tried again until the
+    track or the height changes or "Map" is chosen again.
 - **Route only:** no basemap. The track is drawn straight on the backdrop (activity color over a soft white halo). For wakesurf the wave numbers sit on amber discs. No street or coastline is visible, so the place can't be recognised.
 - **Text panel:** frosted glass, white at 88% (Sunset) or `#0E1C26` at 84% (Night), with 54 px corners. It holds:
   - "SPORT · DAY DATE" as an overline with letter spacing; with "Show activity name" the activity's name instead of
@@ -449,7 +461,7 @@ squeezed into the top. The chart is therefore **centred on the activity's averag
   place be read from it (`ux-art.md` §7.4). The file name is `saltboard-<sport>-<yyyy-mm-dd>.png`, with no place in it. The PNG
   carries **no metadata** (no EXIF, no GPS).
 - **Nothing is uploaded.** The only network use is the map snapshot from the tile host the app already uses
-  (`tiles.openfreemap.org`), so no new host needs a review. If tiles fail
+  (`tiles.openfreemap.org`), one for each format, so no new host needs a review. If tiles fail
   (offline), the screen falls back to "Route only" and says so in a note under the Map buttons.
 
 ### 3.4 Implementation

@@ -32,17 +32,23 @@ data class ShareCardModel(
     /** "Show activity name": the activity's own name instead of its sport. */
     val showName: Boolean,
 ) {
+    private val hasRoute: Boolean get() = tracks.routes.any { it.size >= 2 }
+
     /** Whether a map or route card stands above the text panel. */
-    val mapShown: Boolean
-        get() = shareMapShown(mapMode, mapImage != null, tracks.routes.any { it.size >= 2 })
+    val mapShown: Boolean get() = shareMapShown(mapMode, mapImage != null, hasRoute)
+
+    /** Whether the card shows a map, there or not: "Map" is chosen and there is a route for it. */
+    val mapWanted: Boolean get() = mapMode == ShareMapMode.Map && hasRoute
 
     /**
-     * This card in [format], for the preview's other page while swiping. The map image is drawn for
-     * the chosen format only, so the other format shows the card without it, as it does right after
-     * switching until its own image arrives.
+     * Whether the map is still to come: its frame stands there without it, and the image cannot be
+     * handed over yet.
      */
-    fun inFormat(format: ShareFormat): ShareCardModel =
-        if (format == this.format) this else copy(format = format, mapImage = null)
+    val mapWaiting: Boolean get() = mapWanted && mapImage == null
+
+    /** This card in [format] with the [map] of that format, for the pages of the preview. */
+    fun inFormat(format: ShareFormat, map: ShareMap): ShareCardModel =
+        copy(format = format).withMap(map)
 
     /** This card with the snapshot of its [map]; where that failed the route stands alone. */
     fun withMap(map: ShareMap): ShareCardModel = copy(

@@ -355,7 +355,8 @@ What the image shows is decided by plain functions; the composables only draw it
 |---|---|---|
 | `shownTracks` | `ShareModel.kt` | the privacy trim ("Hide start and end"): the only tracks and markers the card gets. The page keeps the result, as it goes through every point |
 | `shareCardModel` | `ShareCardModel.kt` | the activity and the choices to a `ShareCardModel`: format, light, scene, metrics, what is named |
-| `rememberShareMap`, `withMap` | `ShareMapImage.kt`, `ShareCardModel.kt` | the snapshot for that card; where it fails the card shows the route alone |
+| `rememberShareMaps`, `inFormat` | `ShareMaps.kt`, `ShareCardModel.kt` | the map of each format, looked up by what it was taken for (`ShareMapKey`) while composing; until it is there the card waits (`mapWaiting`) and where it fails it shows the route alone |
+| `ShareMapSource` | `ShareMapImage.kt` | takes one map with the map engine; a test provides its own (`LocalShareMapSource`) |
 | `ShareFrame` | `ShareModel.kt` | the margins of a format, for the card and for the size of its snapshot |
 | `ShareCard` | `ShareCard.kt` | draws the model: in the preview, in the file and in the QA renders |
 

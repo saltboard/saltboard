@@ -167,6 +167,22 @@ class QaShareTest {
         assertTrue(failure("share-image", "share_name=yes").contains("on, off"))
     }
 
+    /** The frame of a map to come and the route alone, on the screen only. */
+    @Test
+    fun theMapOfTheScreenCanBeMissing() {
+        val cases = parse("share-screen", "share_format=post, share_map=all").cases()
+        assertEquals(QaShareMap.entries, cases.map { it.share?.map })
+        val names = cases.map { it.fileName.substringAfter("_at-").removeSuffix(".png") }
+        val post = "time-of-day-post-map"
+        assertEquals(listOf(post, "$post-loading", "$post-failed"), names)
+        assertTrue(cases.all { FILE_NAME.matches(it.fileName) })
+        assertTrue(failure("share-image", "share_map=loading").contains("does not take share_map"))
+        assertTrue(
+            failure("share-screen", "share_map=failed, share_background=none")
+                .contains("share_background=map"),
+        )
+    }
+
     /**
      * The hour in the middle of the activity picks the light of "Time of day" and of no other
      * style.

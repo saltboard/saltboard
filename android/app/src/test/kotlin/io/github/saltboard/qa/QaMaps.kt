@@ -9,6 +9,7 @@ import io.github.saltboard.core.ui.map.LocalStandInBasemap
 import io.github.saltboard.core.ui.map.LocalStandInCredit
 import io.github.saltboard.core.ui.map.StandInCredit
 import io.github.saltboard.core.ui.map.TownMap
+import io.github.saltboard.feature.share.LocalShareMapSource
 
 /**
  * The credit of every render of the QA job: its maps, the plain surface included, hold no data of
@@ -21,14 +22,19 @@ val FICTIONAL_CREDIT = StandInCredit(
 )
 
 /**
- * Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], and the town under the maps
- * with [inTown].
+ * Everything the QA job draws goes in here: its [FICTIONAL_CREDIT], the town under the maps with
+ * [inTown], and how far the map of the Share screen is ([shareMap]).
  */
 @Composable
-fun QaMaps(inTown: Boolean = false, content: @Composable () -> Unit) {
+fun QaMaps(
+    inTown: Boolean = false,
+    shareMap: QaShareMap = QaShareMap.There,
+    content: @Composable () -> Unit,
+) {
     CompositionLocalProvider(
         LocalStandInCredit provides FICTIONAL_CREDIT,
         LocalStandInBasemap provides TownMap.takeIf { inTown },
+        LocalShareMapSource provides shareMap.source,
         content = content,
     )
 }
