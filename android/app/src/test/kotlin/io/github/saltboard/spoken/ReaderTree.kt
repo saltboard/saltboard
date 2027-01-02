@@ -8,6 +8,7 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityNodeProvider
+import io.github.saltboard.core.ui.Bidi
 
 /**
  * A node of the screen as Android hands it to an accessibility service such as TalkBack: what
@@ -44,6 +45,11 @@ internal data class ReaderNode(
     fun all(): Sequence<ReaderNode> = sequenceOf(this) + children.asSequence().flatMap { it.all() }
 }
 
+private val SPACES = Regex("""\p{Zs}""")
+
+/** [text] with usual spaces and without the marks of its direction, which no voice reads. */
+internal fun plain(text: CharSequence): String = Bidi.strip("$text").replace(SPACES, " ")
+
 /**
  * Reads the nodes of a window, [width] px wide, from its [provider], as a service asks for them one
  * by one.
@@ -64,7 +70,7 @@ internal class ReaderTree(private val provider: AccessibilityNodeProvider, priva
             role = role(info),
             before = info.extras.getInt(BEFORE, View.NO_ID).takeIf { it != View.NO_ID },
             actions = info.actionList.filter { it.id !in TAPS && it.label != null }
-                .associate { it.id to it.label.toString() },
+                .associate { it.id to plain(it.label) },
             tap = info.label(AccessibilityAction.ACTION_CLICK),
             longPress = info.label(AccessibilityAction.ACTION_LONG_CLICK),
             flags = flags(info),
@@ -117,7 +123,7 @@ internal class ReaderTree(private val provider: AccessibilityNodeProvider, priva
     private fun AccessibilityNodeInfo.label(action: AccessibilityAction): String? =
         actionList.firstOrNull { it.id == action.id }?.label.spoken()
 
-    private fun CharSequence?.spoken(): String? = this?.toString()?.takeIf { it.isNotBlank() }
+    private fun CharSequence?.spoken(): String? = this?.let(::plain)?.takeIf { it.isNotBlank() }
 
     private companion object {
         /** Where Compose tells its tests which node it puts after another one. */

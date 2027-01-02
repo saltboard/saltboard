@@ -119,7 +119,7 @@ internal object SpokenExceptions {
             "week_partly-loaded-period_offline",
             "month",
         ),
-        exception("$FOUND: lines of the chart", Unit, "(at|^)7 h|6h 54m|20 min", "metric-sleep"),
+        exception("$FOUND: lines of the chart", Unit, "(at |^)7 h|6h 54m|20 min", "metric-sleep"),
         exception("$FOUND: the marked point", Unit, "bpm · |± 3 bpm", "metric-heart-rate"),
         exception("$FOUND: as #543", Unheard, "^The shaded band", "metric-heart-rate"),
         exception(

@@ -221,7 +221,7 @@ internal class SpokenStage(
         private val SOURCE_ID = AccessibilityRecord::class.java.getMethod("getSourceNodeId")
 
         fun messages(events: List<AccessibilityEvent>): List<String> =
-            events.filter { it.eventType == MESSAGE }.map { it.text.joinToString() }
+            events.filter { it.eventType == MESSAGE }.map { plain(it.text.joinToString()) }
 
         fun sourceId(event: AccessibilityEvent): Int =
             (SOURCE_ID.invoke(event) as Long shr Int.SIZE_BITS).toInt()

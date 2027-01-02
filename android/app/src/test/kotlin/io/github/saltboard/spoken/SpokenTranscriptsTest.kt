@@ -5,6 +5,7 @@ package io.github.saltboard.spoken
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import io.github.saltboard.BuildConfig
 import io.github.saltboard.testing.ShippedLanguageRule
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -47,6 +48,8 @@ abstract class SpokenTranscriptsTest(private val name: String) {
         val opening = stage.firstMessages.map { "Said as it opens: $it" }.distinct()
         val text = (listOf(title()) + opening + screen.stops.joinToString("\n") + steps)
             .joinToString("\n\n", postfix = "\n")
+            // Every release has another one.
+            .replace(BuildConfig.VERSION_NAME, "(version)")
 
         val file = File(FOLDER, "$name.txt")
         if (System.getProperty(WRITE) != null) {
