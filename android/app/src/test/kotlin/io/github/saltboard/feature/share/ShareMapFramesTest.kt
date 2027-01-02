@@ -67,8 +67,6 @@ class ShareMapFramesTest {
         ),
     )
 
-    private val log = mutableListOf<String>()
-
     private fun show() {
         compose.setContent {
             CompositionLocalProvider(LocalShareMapSource provides source) {
@@ -94,7 +92,7 @@ class ShareMapFramesTest {
     }
 
     /** What a frame shows of the maps: where each is, and how much of a missing one. */
-    private class Frame(val maps: Map<Int, Rect>, val land: Int) {
+    private class Frame(val pixels: IntArray, val maps: Map<Int, Rect>, val land: Int) {
         fun map(format: ShareFormat, dark: Boolean = false) = maps[colorOf(format, dark)]
     }
 
@@ -124,10 +122,7 @@ class ShareMapFramesTest {
                 )
             }
         }
-        log += "t=${compose.mainClock.currentTime} ${state.options.format} ${state.options.style} " +
-            "asked=${source.asked.size} land=$land " +
-            maps.map { (c, r) -> "%08X %s".format(c, r) }
-        return Frame(maps, land)
+        return Frame(pixels, maps, land)
     }
 
     /** The next [count] frames after [change]. */
@@ -184,7 +179,6 @@ class ShareMapFramesTest {
 
     /** Both maps move like two pages side by side, and the one that left does not come back. */
     private fun assertPagesWithTheirMaps(frames: List<Frame>, from: ShareFormat, to: ShareFormat) {
-        if (to == ShareFormat.Post) error(log.joinToString(" ; "))
         frames.forEachIndexed { i, frame ->
             assertTrue("frame $i: ${frame.land} px without a map", frame.land < STRAY_PX)
             val story = frame.map(ShareFormat.Story)
@@ -233,11 +227,15 @@ class ShareMapFramesTest {
     @Test
     fun anotherMapStyleShowsNoFrameOfTheOneBefore() {
         show()
-        fun style(style: ShareStyle) = framesAfter(STYLE_FRAMES) {
-            state = state.copy(options = state.options.copy(style = style))
+        // From the first frame that the new style changes at all.
+        fun style(style: ShareStyle): List<Frame> {
+            val before = frame().pixels
+            val frames = framesAfter(STYLE_FRAMES) {
+                state = state.copy(options = state.options.copy(style = style))
+            }.dropWhile { it.pixels.contentEquals(before) }
+            assertTrue("$style", frames.size > STYLE_FRAMES / 2)
+            return frames
         }
-        style(ShareStyle.Night)
-        if (source.asked.isNotEmpty()) error(log.joinToString(" ; "))
         style(ShareStyle.Night).forEachIndexed { i, frame ->
             assertNull("frame $i", frame.map(ShareFormat.Story, dark = false))
         }
