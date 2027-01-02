@@ -27,7 +27,7 @@ class MetricGlyphsTest {
     fun everyDetailMetricHasItsOwnGlyph() {
         val glyphs = DetailMetric.entries.map { it.glyph }
         assertEquals(DetailMetric.entries.size, glyphs.toSet().size)
-        assertEquals(MetricGlyph.Calories, DetailMetric.ActiveKcal.glyph)
+        assertEquals(MetricGlyph.Calories, DetailMetric.Calories.glyph)
         assertEquals(MetricGlyph.HeartRate, DetailMetric.HeartRate.glyph)
     }
 

@@ -163,7 +163,7 @@ class TodayCardsTalkBackTest {
         val card = show { CaloriesCard(calories, onOpen = { opened += it }) }.single()
         card.assertReadsOnly("Calories so far, 2,087 kilocalories: 487 active, 1,600 resting")
         card.click()
-        assertEquals(listOf(DetailMetric.ActiveKcal), opened)
+        assertEquals(listOf(DetailMetric.Calories), opened)
     }
 
     @Test

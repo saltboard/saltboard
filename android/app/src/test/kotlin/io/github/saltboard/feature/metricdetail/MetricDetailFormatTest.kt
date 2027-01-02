@@ -138,7 +138,7 @@ class MetricDetailFormatTest {
         assertEquals(96.0, spo2.primary[day]!!, eps)
         assertEquals(89.0, spo2.secondary[day]!!, eps)
         assertEquals(20.0, of(DetailMetric.Intensity).primary[day]!!, eps)
-        assertEquals(512.0, of(DetailMetric.ActiveKcal).primary[day]!!, eps)
+        assertEquals(512.0, of(DetailMetric.Calories).primary[day]!!, eps)
         assertEquals(6.4, of(DetailMetric.Distance).primary[day]!!, eps)
         assertTrue(of(DetailMetric.Weight).primary.isEmpty())
     }

@@ -105,7 +105,7 @@ private fun TileRowScope.SumTileOf(tile: SumTile, summary: TrendsSummary, clicka
 private val SumTile.metric: DetailMetric?
     get() = when (this) {
         SumTile.OnFoot -> DetailMetric.Distance
-        SumTile.ActiveKcal -> DetailMetric.ActiveKcal
+        SumTile.ActiveKcal -> DetailMetric.Calories
         SumTile.Intensity -> DetailMetric.Intensity
         SumTile.ActivityTime -> null
     }

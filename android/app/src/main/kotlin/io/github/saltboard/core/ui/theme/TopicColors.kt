@@ -16,7 +16,7 @@ enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
 /** What the metric is about: its colours and badge shape. */
 val DetailMetric.topic: Topic
     get() = when (this) {
-        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.ActiveKcal -> Topic.Activity
+        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.Calories -> Topic.Activity
         DetailMetric.Intensity, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Topic.Fitness
         DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Spo2 -> Topic.Heart
         DetailMetric.Sleep -> Topic.Sleep

@@ -46,7 +46,7 @@ on:
           - metric-sleep
           - metric-steps
           - metric-intensity
-          - metric-active-kcal
+          - metric-calories
           - metric-distance
           - metric-weight
           - metric-vo2-max

@@ -48,7 +48,7 @@ object HistoryMappers {
 
                 DetailMetric.Intensity -> d.intensityMinutes?.total?.toDouble()
 
-                DetailMetric.ActiveKcal -> d.calories?.burnedActive
+                DetailMetric.Calories -> d.calories?.burnedActive
 
                 DetailMetric.Distance -> d.movement?.steps?.distanceInMeters?.takeIf {
                     it > 0

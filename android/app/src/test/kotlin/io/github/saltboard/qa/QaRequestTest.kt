@@ -67,7 +67,7 @@ class QaRequestTest {
             "metric-heart-rate",
             QaScreen(QaScreen.Kind.Metric, DetailMetric.HeartRate).key,
         )
-        assertEquals("metric-active-kcal", QaScreen.parse("metric-active-kcal").key)
+        assertEquals("metric-calories", QaScreen.parse("metric-calories").key)
         assertEquals(QaScreen.ALL.size, QaScreen.ALL.map { it.key }.toSet().size)
         assertTrue(QaScreen.parse("metric-body-battery-yesterday").yesterday)
         assertFalse(QaScreen.parse("metric-body-battery").yesterday)

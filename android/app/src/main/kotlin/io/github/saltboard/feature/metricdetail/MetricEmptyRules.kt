@@ -49,7 +49,7 @@ object MetricEmptyRules {
     private val COUNTERS = setOf(
         DetailMetric.Steps,
         DetailMetric.Intensity,
-        DetailMetric.ActiveKcal,
+        DetailMetric.Calories,
         DetailMetric.Distance,
     )
 

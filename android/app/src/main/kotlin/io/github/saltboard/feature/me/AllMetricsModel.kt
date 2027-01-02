@@ -69,7 +69,7 @@ object AllMetrics {
 
         DetailMetric.Intensity -> day.intensityMinutes?.toDouble()
 
-        DetailMetric.ActiveKcal -> day.activeKilocalories
+        DetailMetric.Calories -> day.activeKilocalories
 
         DetailMetric.Distance -> day.totalDistanceMeters?.toDouble()
 
@@ -126,7 +126,7 @@ object AllMetrics {
 
         DetailMetric.Intensity -> day.intensityMinutes?.total?.toDouble()
 
-        DetailMetric.ActiveKcal -> day.calories?.burnedActive
+        DetailMetric.Calories -> day.calories?.burnedActive
 
         DetailMetric.Distance -> day.movement?.steps?.distanceInMeters
 

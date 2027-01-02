@@ -66,7 +66,7 @@ class StatsTilesRenderTest(private val language: String) {
     private val samples = mapOf(
         DetailMetric.Sleep to Pair(6.2, 8.75),
         DetailMetric.HeartRate to Pair(52.0, 104.0),
-        DetailMetric.ActiveKcal to Pair(1_052.0, 2_487.0),
+        DetailMetric.Calories to Pair(1_052.0, 2_487.0),
         DetailMetric.Distance to Pair(12.4, 28.6),
     )
 

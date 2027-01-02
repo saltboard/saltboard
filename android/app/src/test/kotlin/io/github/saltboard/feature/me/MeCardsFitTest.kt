@@ -116,7 +116,7 @@ class MeCardsFitTest(language: String) : TodayFitTest(language) {
             DetailMetric.Sleep to 10.75,
             DetailMetric.Steps to 123_456.0,
             DetailMetric.Intensity to 1_234.0,
-            DetailMetric.ActiveKcal to 4_321.0,
+            DetailMetric.Calories to 4_321.0,
             DetailMetric.Distance to 123_400.0,
             DetailMetric.Weight to 112.4,
             DetailMetric.Vo2Max to 48.0,

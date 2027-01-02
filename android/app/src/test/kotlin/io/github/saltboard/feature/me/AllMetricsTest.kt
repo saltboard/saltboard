@@ -142,7 +142,7 @@ class AllMetricsTest {
             DetailMetric.Steps to shown.steps.count,
             // Today adds up the week; the row and the headline of the detail are the day's.
             DetailMetric.Intensity to summary.intensityMinutes,
-            DetailMetric.ActiveKcal to shown.calories?.active,
+            DetailMetric.Calories to shown.calories?.active,
             DetailMetric.Distance to shown.steps.distanceMeters,
             DetailMetric.Weight to weighIns.last().weightKg,
             DetailMetric.Vo2Max to FitnessMath.vo2Estimates(estimates).last().rounded,
@@ -177,5 +177,5 @@ class AllMetricsTest {
 
     /** Today rounds two values before it keeps them; the list when it draws them. */
     private fun tolerance(metric: DetailMetric): Double =
-        if (metric == DetailMetric.ActiveKcal || metric == DetailMetric.Spo2) 0.5 else 1e-6
+        if (metric == DetailMetric.Calories || metric == DetailMetric.Spo2) 0.5 else 1e-6
 }

@@ -25,7 +25,7 @@ fun DetailMetric.titleRes(): Int = when (this) {
     DetailMetric.Sleep -> R.string.trends_sleep_title
     DetailMetric.Steps -> R.string.metric_steps
     DetailMetric.Intensity -> R.string.metric_intensity_minutes
-    DetailMetric.ActiveKcal -> R.string.metric_active_kcal
+    DetailMetric.Calories -> R.string.metric_active_kcal
     DetailMetric.Distance -> R.string.metric_distance
     DetailMetric.Weight -> R.string.trends_weight_title
     DetailMetric.Vo2Max -> R.string.fitness_vo2max
@@ -39,7 +39,7 @@ fun unitOf(metric: DetailMetric): String? = when (metric) {
     DetailMetric.Hrv -> stringResource(R.string.unit_ms)
     DetailMetric.Spo2 -> "%"
     DetailMetric.Intensity -> stringResource(R.string.unit_min)
-    DetailMetric.ActiveKcal -> stringResource(R.string.unit_kcal)
+    DetailMetric.Calories -> stringResource(R.string.unit_kcal)
     DetailMetric.Distance -> LocalUnitSystem.current.distanceUnit.symbol
     DetailMetric.Weight -> LocalUnitSystem.current.weightUnit.symbol
     DetailMetric.Vo2Max -> stringResource(R.string.unit_vo2max)
@@ -70,7 +70,7 @@ fun spokenMetricNumber(metric: DetailMetric, number: String): String = when (met
 
     DetailMetric.Intensity -> spokenMinuteCount(number)
 
-    DetailMetric.ActiveKcal -> spokenWhole(R.plurals.unit_spoken_kcal, number)
+    DetailMetric.Calories -> spokenWhole(R.plurals.unit_spoken_kcal, number)
 
     DetailMetric.Distance ->
         spokenMeasure(Measure(number, LocalUnitSystem.current.distanceUnit))

@@ -76,7 +76,7 @@ private fun DetailMetric.aboutRes(): Int = when (this) {
     DetailMetric.Sleep -> R.string.metric_about_sleep
     DetailMetric.Steps -> R.string.metric_about_steps
     DetailMetric.Intensity -> R.string.metric_about_intensity
-    DetailMetric.ActiveKcal -> R.string.metric_about_active_kcal
+    DetailMetric.Calories -> R.string.metric_about_active_kcal
     DetailMetric.Distance -> R.string.metric_about_distance
     DetailMetric.Weight -> R.string.metric_about_weight
     DetailMetric.Vo2Max -> R.string.fitness_about_vo2

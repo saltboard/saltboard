@@ -83,7 +83,7 @@ internal fun CaloriesCard(
         modifier
             .viewTrendClickable(
                 MaterialTheme.shapes.large,
-                onOpen?.let { open -> { open(DetailMetric.ActiveKcal) } },
+                onOpen?.let { open -> { open(DetailMetric.Calories) } },
             )
             // After the click, which it would clear: the card is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
