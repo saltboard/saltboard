@@ -444,6 +444,11 @@ tasks.withType<Test>().configureEach {
     } else {
         exclude("**/ScreenshotRenderTest*")
     }
+    // `gradle :app:testDebugUnitTest --tests '*SpokenTranscripts*' -PwriteSpokenTranscripts` writes
+    // what TalkBack reads into app/src/test/spoken/ (android/docs/spoken-transcripts.md).
+    if (project.hasProperty("writeSpokenTranscripts")) {
+        systemProperty("spokenTranscripts.write", "true")
+    }
     if (rtlPreviews || qaScreenshots) {
         systemProperty("robolectric.graphicsMode", "NATIVE")
         systemProperty("robolectric.pixelCopyRenderMode", "hardware")

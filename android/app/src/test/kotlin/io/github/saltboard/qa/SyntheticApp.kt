@@ -17,7 +17,7 @@ import kotlinx.coroutines.runBlocking
  * of the moment the app is made, also when a test moves the [clock] on. A test draws
  * `SaltboardRoot` over [container] and reads from [account] what the screens show. A [seed] other
  * than 0 is another made-up person ([SyntheticProfile]); [inTown] puts the wakesurf session off the
- * invented town ([QaPlace]).
+ * invented town ([QaPlace]); only the Login screen is not [signedIn].
  */
 class SyntheticApp(
     context: Context,
@@ -27,6 +27,7 @@ class SyntheticApp(
     seed: Long = 0,
     clock: AppClock = QaClock.Test,
     inTown: Boolean = false,
+    signedIn: Boolean = true,
 ) {
     val account = SyntheticAccount(dataSet, QaClock.ofData(clock, state), seed, inTown = inTown)
 
@@ -34,7 +35,7 @@ class SyntheticApp(
         context,
         SyntheticGarminRepository(account, state),
         phone,
-        signedIn = true,
+        signedIn = signedIn,
         dir = Files.createTempDirectory("qa-prefs").toFile(),
         clock = QaClock.inState(clock, state),
     )

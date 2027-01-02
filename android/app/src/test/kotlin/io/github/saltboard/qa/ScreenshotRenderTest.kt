@@ -29,7 +29,6 @@ import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.art.ScenePlace
 import io.github.saltboard.core.ui.theme.CornerStyle
 import io.github.saltboard.core.ui.theme.SaltboardTheme
-import io.github.saltboard.data.auth.AccountNumber
 import io.github.saltboard.feature.share.PLACE_CHIP_TAG
 import io.github.saltboard.feature.share.PreviewShareCard
 import io.github.saltboard.feature.share.ShareCard
@@ -132,8 +131,8 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
             hasPicture = account.activities.isNotEmpty(),
         )
         runBlocking { container.applySettings(request.appSettings, start(request.screen)) }
-        runBlocking { prepare(request.screen.kind, container) }
-        case.share?.let { joinSessions(it, request, account, container) }
+        val joined = case.share?.parts?.takeIf { request.screen.kind != QaScreen.Kind.ShareImage }
+        runBlocking { container.prepare(request.screen.kind, account, joined ?: 1) }
         AppLocale.load(container.appLanguage)
         FormatSymbols.load(compose.activity.resources)
         compose.mainClock.autoAdvance = false
@@ -148,42 +147,6 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         val dir = File(checkNotNull(out)).apply { mkdirs() }
         File(dir, case.fileName).outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
-        }
-    }
-
-    /**
-     * What the phone has when the screen of [kind] opens: the developer options' log, or for Me the
-     * activity index that Activities has read, in the states that have cached data.
-     */
-    private suspend fun prepare(kind: QaScreen.Kind, container: QaContainer) {
-        if (kind in DEVELOPER_SCREENS) {
-            SyntheticNetworkLog.prepare(container.developerOptions, kind)
-        }
-        if (kind == QaScreen.Kind.Me) {
-            container.repository.cachedOnly { container.activityIndex.sync() }
-        }
-    }
-
-    /**
-     * `share_parts` on a screen of the app: the newest sessions of the data set, joined before. The
-     * question of "Replace key" knows their account; on Login the key was changed since then, so
-     * they are set aside.
-     */
-    private fun joinSessions(
-        share: QaShare,
-        request: QaRequest,
-        account: SyntheticAccount,
-        container: QaContainer,
-    ) {
-        if (request.screen.kind == QaScreen.Kind.ShareImage || share.parts == 1) return
-        val ids = account.activities.take(share.parts).map { it.id }.reversed()
-        runBlocking {
-            container.outings.edit { it.join(ids) }
-            val kind = request.screen.kind
-            if (kind == QaScreen.Kind.Login || kind == QaScreen.Kind.SettingsReplaceKey) {
-                container.outings.accountReport()(AccountNumber(1))
-            }
-            if (kind == QaScreen.Kind.Login) container.outings.setAside()
         }
     }
 
@@ -329,13 +292,6 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
 
         /** The Samsung "Reduce transparency and blur" flag the translucent bars look reads. */
         private const val REDUCE_TRANSPARENCY = "accessibility_reduce_transparency"
-
-        /** The developer options' screens: the options on, the log filled (SyntheticNetworkLog). */
-        private val DEVELOPER_SCREENS = setOf(
-            QaScreen.Kind.DeveloperOptions,
-            QaScreen.Kind.NetworkLog,
-            QaScreen.Kind.NetworkLogEntry,
-        )
 
         /** The workflow's inputs, as Gradle passes them on (app/build.gradle.kts). */
         internal val INPUTS = listOf(

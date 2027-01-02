@@ -30,7 +30,8 @@ import io.github.saltboard.feature.settings.SettingsQuestion
  * [settle] lets the screen settle for a number of its steps (the test's clock).
  */
 class QaSettingsQuestion(private val compose: ComposeTestRule, private val settle: (Int) -> Unit) {
-    fun openAndCapture(question: SettingsQuestion): Bitmap {
+    /** Opens [question]: its row goes to the top of the page and is tapped. */
+    fun open(question: SettingsQuestion) {
         val opens = hasTestTag(question.opensTag)
         // The row goes to the top of the page: a scroll action, as TalkBack scrolls.
         val top = compose.onNode(opens).fetchSemanticsNode().positionInRoot.y
@@ -42,6 +43,10 @@ class QaSettingsQuestion(private val compose: ComposeTestRule, private val settl
         settle(STEPS)
         compose.onNode(opens).performSemanticsAction(SemanticsActions.OnClick)
         settle(STEPS)
+    }
+
+    fun openAndCapture(question: SettingsQuestion): Bitmap {
+        open(question)
         val behind = compose.onNode(isRoot() and !hasAnyDescendant(isDialog()))
             .captureToImage().asAndroidBitmap()
         val node = compose.onNode(isDialog())
