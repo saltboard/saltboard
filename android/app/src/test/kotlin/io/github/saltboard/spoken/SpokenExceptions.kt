@@ -3,12 +3,105 @@
 
 package io.github.saltboard.spoken
 
-/** What breaks a rule on purpose or until an open issue is solved; each with the reason. */
+import io.github.saltboard.spoken.SpokenRule.Abbreviation
+import io.github.saltboard.spoken.SpokenRule.Name
+import io.github.saltboard.spoken.SpokenRule.Nameless
+import io.github.saltboard.spoken.SpokenRule.Range
+import io.github.saltboard.spoken.SpokenRule.Renamed
+import io.github.saltboard.spoken.SpokenRule.Sign
+import io.github.saltboard.spoken.SpokenRule.StrayAction
+import io.github.saltboard.spoken.SpokenRule.Twice
+import io.github.saltboard.spoken.SpokenRule.Unheard
+import io.github.saltboard.spoken.SpokenRule.Unit
+
+/**
+ * A rule that is broken on some screens, by design or until the issue in [reason] is solved.
+ *
+ * @property text what the broken stops say, in [language]; in the other languages the exception
+ *   holds for the rule on the same screens.
+ * @property on the transcripts that show it. One that no longer does fails: the exception goes
+ *   with the fault.
+ */
+internal class SpokenException(
+    val reason: String,
+    val rules: Set<SpokenRule>,
+    val text: Regex,
+    val on: Set<String>,
+    val language: String = SpokenTranscriptsTest.LANGUAGE,
+)
+
 internal object SpokenExceptions {
-    /** The [problems] that no exception allows. */
-    fun check(
-        @Suppress("UNUSED_PARAMETER") screen: String,
-        @Suppress("UNUSED_PARAMETER") language: String,
-        problems: List<SpokenProblem>,
-    ): List<String> = problems.map { "$it" }.distinct()
+    /** What is wrong with the [problems] of the screen [name]: no exception, or one too many. */
+    fun check(name: String, language: String, problems: List<SpokenProblem>): List<String> {
+        val here = ALL.filter { name in it.on }
+        fun SpokenException.allows(problem: SpokenProblem) = problem.rule in rules &&
+            (language != this.language || text.containsMatchIn(problem.stop.spoken))
+
+        val broken = problems.filter { problem -> here.none { it.allows(problem) } }.map { "$it" }
+        val solved = here.filter { it.language == language && problems.none(it::allows) }
+            .map { "Solved, take $name out of the exception “${it.text}”: ${it.reason}" }
+        return (broken + solved).distinct()
+    }
+
+    /** A fault that the transcripts show and that has no issue of its own yet. */
+    private const val FOUND = "found by the transcripts (#545)"
+
+    private val METRICS = SpokenCases.ALL.map {
+        it.name
+    }.filter { it.startsWith("metric-") }.toSet()
+
+    private fun exception(reason: String, rule: SpokenRule, text: String, vararg on: String) =
+        SpokenException(reason, setOf(rule), Regex(text), on.toSet())
+
+    private val TODAY = arrayOf(
+        "today",
+        "today_offline",
+        "today_old",
+        "today_refresh-failed",
+        "today_two-wakesurf-sessions",
+        "day",
+    )
+
+    val ALL: List<SpokenException> = listOf(
+        SpokenException("#540", setOf(Sign), Regex("""(Today|Yesterday) · """), METRICS),
+        exception(
+            "#540",
+            Sign,
+            " · ",
+            "today_offline",
+            "week_partly-loaded-period_offline",
+            "settings",
+            "activity-detail_run-with-laps",
+            "activity-detail_wakesurf-session",
+        ),
+        exception(
+            "#540",
+            Name,
+            "VO2max",
+            "all-metrics",
+            "arrange-today",
+            "me_changing-months",
+            "me_nine-days",
+            "metric-fitness-age",
+            "metric-vo2-max",
+            "metric-vo2-max-all_vo2max-six-years",
+        ),
+        exception("#541", Renamed, "^Previous (day|week)", "today", "week"),
+        exception("#543", Unheard, "Time of day", "share-screen_run-with-laps"),
+        exception("#544", Range, "–", *TODAY, "week", "week_partly-loaded-period_offline", "month"),
+        exception("#544", Range, "–", "joined-session_two-wakesurf-sessions"),
+        SpokenException("#544", setOf(Range), Regex("–"), METRICS),
+
+        exception(FOUND, Twice, "^Heart rate, Heart rate over", *TODAY),
+        exception("$FOUND: its steps are on no stop", StrayAction, "^Heart rate", *TODAY),
+        exception(
+            FOUND,
+            Unit,
+            "km a day|under 7 h",
+            "week",
+            "week_partly-loaded-period_offline",
+            "month",
+        ),
+        exception(FOUND, Unit, "(at|^)7 h|6h 54m|20 min", "metric-sleep"),
+    )
 }

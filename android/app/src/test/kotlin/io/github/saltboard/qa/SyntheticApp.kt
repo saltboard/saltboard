@@ -31,9 +31,11 @@ class SyntheticApp(
 ) {
     val account = SyntheticAccount(dataSet, QaClock.ofData(clock, state), seed, inTown = inTown)
 
+    val repository = SyntheticGarminRepository(account, state)
+
     val container = QaContainer(
         context,
-        SyntheticGarminRepository(account, state),
+        repository,
         phone,
         signedIn = signedIn,
         dir = Files.createTempDirectory("qa-prefs").toFile(),

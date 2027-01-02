@@ -8,11 +8,19 @@ import io.github.saltboard.qa.QaScreen
 import io.github.saltboard.qa.QaState
 import io.github.saltboard.spoken.ReaderNode.Flag
 
+/** Something that happens on a screen, after which the transcript goes on. */
+internal sealed interface SpokenStep
+
+/** The phone loses its connection; nobody touches the screen. */
+internal data object ConnectionLost : SpokenStep {
+    override fun toString(): String = "The connection is lost"
+}
+
 /**
- * A step on a screen: the stop that says [on], alone or else as a part, gets the focus and a double
- * tap, or its own [action].
+ * The stop that says [on], alone or else as a part, gets the focus and a double tap, or its own
+ * [action].
  */
-internal data class SpokenStep(val on: String, val action: String? = null) {
+internal data class Tap(val on: String, val action: String? = null) : SpokenStep {
     override fun toString(): String =
         if (action == null) "Double tap on “$on”" else "“$action” on “$on”"
 
@@ -65,14 +73,15 @@ internal object SpokenCases {
         others()
 
     private fun today() = listOf(
-        SpokenCase("today", steps = listOf(SpokenStep("Previous day"))),
+        SpokenCase("today", steps = listOf(Tap("Previous day"))),
         SpokenCase("today", state = QaState.Loading),
         SpokenCase("today", state = QaState.Failed),
         SpokenCase("today", state = QaState.Offline),
+        SpokenCase("today", state = QaState.Old, steps = listOf(ConnectionLost)),
         SpokenCase(
             "today",
             state = QaState.RefreshFailed,
-            steps = listOf(SpokenStep("Data from Garmin")),
+            steps = listOf(Tap("Data from Garmin")),
         ),
         SpokenCase("today", QaDataSet.EmptyAccount),
         SpokenCase("today", QaDataSet.TwoWakesurfSessions, joined = 2),
@@ -80,17 +89,17 @@ internal object SpokenCases {
         SpokenCase(
             "arrange-today",
             steps = listOf(
-                SpokenStep("Sleep", "Move down"),
-                SpokenStep("Sleep", "Move up"),
-                SpokenStep("Sleep"),
+                Tap("Sleep", "Move down"),
+                Tap("Sleep", "Move up"),
+                Tap("Sleep"),
             ),
         ),
     )
 
     private fun trends() = listOf(
-        SpokenCase("week", steps = listOf(SpokenStep("Previous week"))),
+        SpokenCase("week", steps = listOf(Tap("Previous week"))),
         SpokenCase("week", QaDataSet.PartlyLoadedPeriod, QaState.Offline),
-        SpokenCase("month", steps = listOf(SpokenStep("This month"))),
+        SpokenCase("month", steps = listOf(Tap("This month"))),
     )
 
     private fun activities() = listOf(
@@ -98,7 +107,7 @@ internal object SpokenCases {
             "activities",
             QaDataSet.EverySport,
             height = LIST_START,
-            steps = listOf(SpokenStep("Walk and hike"), SpokenStep("Period filter")),
+            steps = listOf(Tap("Walk and hike"), Tap("Period filter")),
         ),
         SpokenCase("activities", QaDataSet.TwoWakesurfSessions, height = LIST_START),
         SpokenCase("activities-filtered"),
@@ -106,9 +115,9 @@ internal object SpokenCases {
             "activity-detail",
             QaDataSet.RunWithLaps,
             steps = listOf(
-                SpokenStep("selected, Lap 2"),
-                SpokenStep("Selected, Lap 2"),
-                SpokenStep("Elevation gain"),
+                Tap("selected, Lap 2"),
+                Tap("Selected, Lap 2"),
+                Tap("Elevation gain"),
             ),
         ),
         SpokenCase("activity-detail", QaDataSet.PoolSwim),
@@ -119,7 +128,7 @@ internal object SpokenCases {
         SpokenCase("activity-detail-lap-2", QaDataSet.WalkWithIndoorLaps),
         SpokenCase("activity-map", QaDataSet.RunWithLaps),
         SpokenCase("joined-session", QaDataSet.TwoWakesurfSessions, joined = 2),
-        SpokenCase("share-screen", QaDataSet.RunWithLaps, steps = listOf(SpokenStep("Sunset"))),
+        SpokenCase("share-screen", QaDataSet.RunWithLaps, steps = listOf(Tap("Sunset"))),
     )
 
     private fun me() = listOf(
@@ -132,9 +141,9 @@ internal object SpokenCases {
         SpokenCase(
             "metric-heart-rate",
             steps = listOf(
-                SpokenStep("Heart rate", "Previous point"),
-                SpokenStep("Heart rate", "Previous point"),
-                SpokenStep("Heart rate", "Next point"),
+                Tap("Heart rate", "Previous point"),
+                Tap("Heart rate", "Previous point"),
+                Tap("Heart rate", "Next point"),
             ),
         ),
         SpokenCase("metric-hrv"),
@@ -142,10 +151,10 @@ internal object SpokenCases {
         SpokenCase("metric-body-battery-yesterday"),
         SpokenCase("metric-stress"),
         SpokenCase("metric-spo2"),
-        SpokenCase("metric-sleep", steps = listOf(SpokenStep("90 days"))),
+        SpokenCase("metric-sleep", steps = listOf(Tap("90 days"))),
         SpokenCase("metric-steps"),
         SpokenCase("metric-intensity"),
-        SpokenCase("metric-calories", steps = listOf(SpokenStep("Calories, Active"))),
+        SpokenCase("metric-calories", steps = listOf(Tap("Calories, Active"))),
         SpokenCase("metric-distance"),
         SpokenCase("metric-weight"),
         SpokenCase("metric-weight-body-fat"),
@@ -156,10 +165,10 @@ internal object SpokenCases {
     )
 
     private fun settings() = listOf(
-        SpokenCase("settings", steps = listOf(SpokenStep("Show weight"))),
+        SpokenCase("settings", steps = listOf(Tap("Show weight"))),
         SpokenCase("settings-replace-key"),
-        SpokenCase("settings-clear", steps = listOf(SpokenStep("Clear"))),
-        SpokenCase("settings-reset", steps = listOf(SpokenStep("Reset"))),
+        SpokenCase("settings-clear", steps = listOf(Tap("Clear"))),
+        SpokenCase("settings-reset", steps = listOf(Tap("Reset"))),
         SpokenCase("settings-log-out"),
         SpokenCase("language"),
         SpokenCase("licences"),

@@ -48,7 +48,7 @@ class SyntheticGarminRepository(
     private val account: SyntheticAccount,
     private val state: QaState,
 ) : GarminRepository {
-    override val syncStatus: StateFlow<SyncStatus> = MutableStateFlow(
+    private val status = MutableStateFlow(
         when (state) {
             QaState.Offline, QaState.AfterMidnight -> SyncStatus(offline = true)
 
@@ -60,6 +60,13 @@ class SyntheticGarminRepository(
             else -> SyncStatus()
         },
     )
+
+    override val syncStatus: StateFlow<SyncStatus> = status
+
+    /** From now on the phone has no connection, for a test that watches it go. */
+    fun loseConnection() {
+        status.value = SyncStatus(offline = true)
+    }
 
     private val cached = state in setOf(
         QaState.Loaded,
