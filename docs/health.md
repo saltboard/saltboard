@@ -23,7 +23,7 @@ and the website.
 |---|---|---|---|---|---|
 | Steps | Steps counted by your watch today. | steps, integer, thousands separator | Daily **average** (primary) + **total** | 28-day daily average; their goal (10,000) | ↑good (±10%) |
 | Distance | Distance covered on foot today, including activities. | km, 1 decimal | Total + daily average | 28-day average | ↑good (±10%) |
-| Active calories | Energy burned through movement, on top of your resting burn. | kcal, integer | Daily average + total | 28-day average | Neutral (estimate) |
+| Calories | The total is the energy your body uses in a day, in two parts: active calories are burned through movement, resting calories are what your body needs at rest. Trends has the active ones alone. | kcal, integer | Daily average (Trends: + total) | 28-day average | Neutral (estimate) |
 | Intensity minutes | Minutes of moderate activity plus double the vigorous minutes. | min, integer | Weekly **total** (Mon–Sun); Month: mean per week | WHO target 150/wk (their Garmin goal) | ↑good (vs goal) |
 | Resting HR | Your lowest typical heart rate at rest, measured over the day. | bpm, integer | **Mean** of daily values | 28-day mean | ↓good (±3 bpm) |
 | HRV (overnight) | Variation between heartbeats while you sleep. Higher than your usual generally means you are well recovered. | ms, integer | Show Garmin `weeklyAvg` + `status`; Month: mean of nightly values | Garmin `baseline` band (`balancedLow`–`balancedUpper`) | Use Garmin status: BALANCED = good, UNBALANCED/LOW = attention, POOR = attention |

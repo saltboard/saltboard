@@ -55,6 +55,16 @@ on:
           - metric-body-battery-yesterday
           - metric-weight-d7
           - metric-weight-body-fat
+          - metric-intensity-d7
+          - metric-intensity-d90
+          - metric-intensity-y1
+          - metric-calories-d7
+          - metric-calories-d90
+          - metric-calories-y1
+          - metric-calories-active
+          - metric-calories-d7-active
+          - metric-calories-d90-active
+          - metric-calories-y1-active
           - share-screen
           - share-image
           - arrange-today
@@ -86,6 +96,7 @@ on:
           - first-day-of-week
           - six-row-month
           - days-without-watch
+          - unknown-parts
           - no-step-goal
           - changing-step-goals
           - no-floors

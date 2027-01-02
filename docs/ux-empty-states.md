@@ -63,7 +63,7 @@ The attribution line of the other screens (`DataSourceLine`) also says how old t
 | **Placeholder `—`** | The value is **unknown**: not synced yet, no reading for that day, the request failed, offline with no cache. | Same slot and size as the number; `—` in the number style at `onSurfaceVariant`, **no unit**, a reason line under it. No bar and no curve. | Mixed with a unit ("— ms"), drawn as an empty space, or used for a known 0. |
 | **Zero `0`** | The value is a **counter** and Saltboard knows the day (see below). | A normal number; an empty goal bar; bar with a 2 dp baseline tick in charts. | Used for a measurement (Body Battery, heart rate, HRV, stress, SpO2, sleep, weight, VO2max). |
 
-**Counters** (may show 0): steps, distance, floors, active kilocalories, intensity minutes (day and week), activity
+**Counters** (may show 0): steps, distance, floors, the calories of Today's card, intensity minutes (day and week), activity
 count and activity time, period totals.
 **Measurements** (never 0 unless Garmin reports 0): Body Battery, resting HR, HRV, stress, SpO2, respiration, sleep
 (duration, score, stages), weight, VO2max, fitness age. Body Battery 0 from Garmin is shown as 0 (it is real).
@@ -227,7 +227,7 @@ No full-screen "No data for this period". The period's cards keep their frames:
 
 ## 6. Metric detail
 
-- **Hero for the selected day:** counters show `0`; measurements show `—` (no unit) and the reason
+- **Hero for the selected day:** counters show `0`; measurements and the calories, which no body has none of, show `—` (no unit) and the reason
   ("Not synced yet" for today, "No reading for this night/day" for past days, "Offline" without cache, "not loaded"
   when days of the history failed).
 - **Range with no data:** the chart frame keeps grid lines and date labels; a centred label on a `surface` chip

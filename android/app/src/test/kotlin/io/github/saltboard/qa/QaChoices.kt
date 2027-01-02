@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -13,8 +14,9 @@ import io.github.saltboard.core.metric.DetailRange
  * of the activity detail's scope bar the render steps to ([QaLapSelector]), [range] the range a
  * metric detail opens on (null: its default), [yesterday] that it opens on a day that is over
  * instead of today and [composition] what the switch of the Weight detail shows (null: the weight;
- * [QaCompositionChoice]). `share-image` is no screen of the app but the image
- * it shares, drawn alone at its real size ([QaShare]). `settings-replace-key`, `settings-clear`,
+ * [QaCompositionChoice]), [calories] what the calories open with (null: all of them).
+ * `share-image` is no screen of the app but the image it shares, drawn alone at its real size
+ * ([QaShare]). `settings-replace-key`, `settings-clear`,
  * `settings-reset` and `settings-log-out` are the settings with that question open over them
  * ([QaSettingsQuestion]), `activity-map` the full-screen map of the activity detail, turned
  * ([QaFullScreenMap]).
@@ -26,6 +28,7 @@ data class QaScreen(
     val range: DetailRange? = null,
     val yesterday: Boolean = false,
     val composition: CompositionMetric? = null,
+    val calories: CaloriesView? = null,
 ) {
     enum class Kind(val key: String) {
         Today("today"),
@@ -61,7 +64,8 @@ data class QaScreen(
     /**
      * The workflow's name for the screen: the kind, `metric-<metric>` for a metric detail (with
      * `-<range>` when it opens on another range than its default, `-yesterday` when it opens on
-     * that day, `-<value>` when the Weight detail shows another value) or `activity-detail-lap-<n>`
+     * that day, `-<value>` when the Weight detail shows another value, `-active` when the calories
+     * are the active ones) or `activity-detail-lap-<n>`
      * for the activity detail with its lap n selected.
      */
     val key: String
@@ -72,6 +76,7 @@ data class QaScreen(
                 range?.let { r -> kebab(r.name) },
                 "yesterday".takeIf { yesterday },
                 composition?.let { c -> kebab(c.name) },
+                calories?.let { c -> kebab(c.name) },
             ).joinToString("-")
         } ?: lap?.let { "${kind.key}-$it" }
             ?: kind.key
@@ -83,7 +88,9 @@ data class QaScreen(
         /**
          * Every screen: each kind once, the metric detail once per [DetailMetric] and once more
          * for VO2max over all years, for Body Battery of yesterday and for the weight on 7D and
-         * with body fat, the activity detail with a lap selected once per lap up to [MAX_LAP].
+         * with body fat, for the calories and the intensity minutes on the other ranges, and for
+         * the active calories on every range; the activity detail with a lap selected once per lap
+         * up to [MAX_LAP].
          */
         val ALL: List<QaScreen> = Kind.entries.flatMap { kind ->
             when (kind) {
@@ -91,12 +98,24 @@ data class QaScreen(
                     QaScreen(kind, DetailMetric.Vo2Max, range = DetailRange.All) +
                     QaScreen(kind, DetailMetric.BodyBattery, yesterday = true) +
                     QaScreen(kind, DetailMetric.Weight, range = DetailRange.D7) +
-                    QaScreen(kind, DetailMetric.Weight, composition = CompositionMetric.BodyFat)
+                    QaScreen(kind, DetailMetric.Weight, composition = CompositionMetric.BodyFat) +
+                    twoParts()
 
                 Kind.ActivityDetailLap -> (1..MAX_LAP).map { QaScreen(kind, lap = it) }
 
                 else -> listOf(QaScreen(kind))
             }
+        }
+
+        /** The metrics in two parts: bars of every width, and the calories in both views. */
+        private fun twoParts(): List<QaScreen> {
+            val ranges = listOf(DetailRange.D7, DetailRange.D90, DetailRange.Y1)
+            val active = CaloriesView.Active
+            return ranges.map { QaScreen(Kind.Metric, DetailMetric.Intensity, range = it) } +
+                ranges.map { QaScreen(Kind.Metric, DetailMetric.Calories, range = it) } +
+                (listOf(null) + ranges).map {
+                    QaScreen(Kind.Metric, DetailMetric.Calories, range = it, calories = active)
+                }
         }
 
         fun parse(key: String): QaScreen = ALL.firstOrNull { it.key == key.trim() }
@@ -147,6 +166,12 @@ enum class QaDataSet(val key: String) {
 
     /** Typical data with two days of every week without the watch. */
     DaysWithoutWatch("days-without-watch"),
+
+    /**
+     * Typical data in which every week has a day without the parts of its calories and intensity
+     * minutes, days with one part only, and a day without a total ([QaParts]).
+     */
+    UnknownParts("unknown-parts"),
 
     /** Typical data of a person without a step goal. */
     NoStepGoal("no-step-goal"),

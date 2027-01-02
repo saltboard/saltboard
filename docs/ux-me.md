@@ -210,8 +210,8 @@ In the first weeks a card says what is missing and why, so an empty place does n
 A pushed screen with every metric that has a detail (`DetailMetric`), grouped by topic: activity, fitness, heart, sleep,
 energy, body. Each row has its badge, its name and, where the phone has one, the latest value with its day ("Yesterday",
 "Dec 20", with the year when it is not this one). It is the day's value: for today the number that Today shows (Body
-Battery now, not the day's highest), and for an earlier day that of its last summary, except the intensity minutes, which Today adds up over the week. A tap opens the
-detail of today at its default range.
+Battery now, not the day's highest), and for an earlier day that of its last summary, except the intensity minutes, which Today adds up over the week. The calories are
+the day's total. A tap opens the detail of today at its default range.
 
 The list **asks Garmin for nothing**: it reads the cache, also when it is old, and each detail loads its own data. After
 midnight it shows the values of the day before, or of the newest of the last 7 days that is there, under their day. A

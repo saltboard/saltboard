@@ -43,10 +43,10 @@ class VividColorsTest {
             hero Walk C6B6FF 241A50 413772
             hero StrengthCardio FFACD4 451030 672C50
             hero Other BECBC7 1D2725 3B4643
-            data 2C1C88 7A62D8 4C34B0 A85800 5C94D0 C08747 A05000 FFFFFF
+            data 2C1C88 7A62D8 4C34B0 A85800 5C94D0 C08747 5EA050 A05000 FFFFFF
             heroDay 402800 FFC048 0.24
             trend 1A6B3C 5A6461 8A5000 B3261E
-            series 00806E A86400 1F6FD1
+            series 00806E 1F6FD1
             badges B35900 0061A4 00739A 007A5E 6750A4 A03B7A 5A6461
             longest C98000
             primary 006B5F FFFFFF 74F8E5 00201C 53DBC9 006B5F
@@ -90,10 +90,10 @@ class VividColorsTest {
             hero Walk B6A4F6 1A113F 352B62
             hero StrengthCardio F09AC6 360A25 562242
             hero Other ADBBB7 141C1A 303A37
-            data CFC6FF 8878D8 A898F8 FFB040 5E8CC4 987239 7A3E00 FFFFFF
+            data CFC6FF 8878D8 A898F8 FFB040 5E8CC4 987239 478C40 7A3E00 FFFFFF
             heroDay 301C00 F0A838 0.24
             trend 7DDB9B BEC9C5 FFB870 FFB4AB
-            series 2DE0C4 FFB23E 7AA7FF
+            series 2DE0C4 7AA7FF
             badges FFB067 9ECAFF 7FD0F5 5FE0B4 CFBCFF FFAEDA BEC9C5
             longest D08A00
             primary 53DBC9 003731 00574D 74F8E5 006B5F 53DBC9
@@ -125,13 +125,13 @@ class VividColorsTest {
         ActivityGroup.entries.mapTo(lines) { "hero $it ${topics.heroOf(it).hex()}" }
         topics.data.run {
             val stages = listOf(sleepDeep, sleepLight, sleepRem, sleepAwake)
-            val rest = listOf(stressRest, caloriesResting)
+            val rest = listOf(stressRest, caloriesResting, intensityModerate)
             lines += "data " + (stages + rest + heroBar + onHeroBar).hex()
             lines += "heroDay ${listOf(heroDay, onHeroDay).hex()} $heroTrackStrength"
         }
         extended.run {
             lines += "trend " + listOf(trendGood, trendNeutral, trendWarn, trendBad).hex()
-            lines += "series " + listOf(seriesSteps, seriesIntensity, seriesBattery).hex()
+            lines += "series " + listOf(seriesSteps, seriesBattery).hex()
             lines += "badges " + ActivityGroup.entries.map { forActivity(it) }.hex()
             lines += "longest ${longest.hex()}"
         }

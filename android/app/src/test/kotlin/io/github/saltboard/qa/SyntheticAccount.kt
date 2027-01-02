@@ -195,6 +195,14 @@ class SyntheticAccount(
     private fun activeKcal(date: LocalDate): Double = values[QaValue.ActiveKcal]
         ?: training.total(date, (250 + 600 * noise(date, 10)) * dayShare(date)) { it.kcal }
 
+    private fun parts(date: LocalDate): QaParts = dataSet.parts(date, today)
+
+    private fun calories(date: LocalDate): CaloriesV2 =
+        parts(date).calories(activeKcal(date), resting = BMR * dayShare(date))
+
+    private fun intensity(date: LocalDate): IntensityMinutesV2 =
+        parts(date).intensity(moderate(date), vigorous(date)).copy(goal = INTENSITY_GOAL)
+
     /** Floors of [FLOOR_M] on foot; null for a watch without a barometer. */
     private fun floors(date: LocalDate): GoalValueV2? = changes.floors(
         training.total(date, (3 + 10 * noise(date, 12)) * dayShare(date)) {
@@ -238,11 +246,11 @@ class SyntheticAccount(
             totalSteps = steps(date),
             dailyStepGoal = dataSet.stepGoal(date),
             totalDistanceMeters = distance(date),
-            activeKilocalories = activeKcal(date),
-            bmrKilocalories = BMR * dayShare(date),
-            totalKilocalories = activeKcal(date) + BMR * dayShare(date),
-            moderateIntensityMinutes = moderate(date),
-            vigorousIntensityMinutes = vigorous(date),
+            activeKilocalories = calories(date).burnedActive,
+            bmrKilocalories = (BMR * dayShare(date)).takeIf { parts(date) == QaParts.Both },
+            totalKilocalories = calories(date).burnedTotal,
+            moderateIntensityMinutes = intensity(date).moderate,
+            vigorousIntensityMinutes = intensity(date).vigorous,
             intensityMinutesGoal = INTENSITY_GOAL,
             restingHeartRate = restingHr(date),
             minHeartRate = minHr(date),
@@ -372,19 +380,12 @@ class SyntheticAccount(
                     BodyBatteryEventV2("NAP", 6),
                 ),
             ),
-            calories = CaloriesV2(
-                burnedActive = activeKcal(date),
-                burnedTotal = activeKcal(date) + BMR * dayShare(date),
-            ),
+            calories = calories(date),
             heartRate = HeartRateV2(
                 maxValue = maxHr(date),
                 restingValue = restingHr(date),
             ),
-            intensityMinutes = IntensityMinutesV2(
-                goal = INTENSITY_GOAL,
-                moderate = moderate(date),
-                vigorous = vigorous(date),
-            ),
+            intensityMinutes = intensity(date),
             movement = MovementV2(
                 steps = GoalValueV2(
                     value = steps(date).toDouble(),

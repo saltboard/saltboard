@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -124,25 +125,32 @@ internal fun MetricDetailUiState.spokenDay(value: Double, parts: PartNumbers?): 
  * 430 active, 1,690 resting".
  */
 @Composable
-internal fun spokenPoint(metric: DetailMetric, point: HistoryPoint): String {
+internal fun MetricDetailUiState.spokenPoint(point: HistoryPoint): String {
     val title = if (point.start == point.end) {
         Format.date(point.start, DateSkeleton.WEEKDAY_DAY_MONTH_LONG)
     } else {
         pointTitle(point)
     }
-    val value = point.value
-        ?: return spokenParts(title, stringResource(R.string.reason_a11y_no_reading))
+    val value = point.value ?: return spokenParts(title, stringResource(missingRes(point)))
     val total = spokenTotal(metric, value)
     val parts = point.parts(metric)
         ?: return spokenParts(title, total, stringResource(R.string.metric_part_total_only))
     return spokenPartsText(metric, title, total, parts)
 }
 
+/** Why [point] has no bar: its days could not be read, or they have no value. */
+@StringRes
+private fun MetricDetailUiState.missingRes(point: HistoryPoint): Int = when {
+    !historyComplete -> R.string.reason_a11y_not_loaded
+    point.start == point.end -> R.string.reason_a11y_no_reading
+    else -> R.string.metric_empty_range
+}
+
 /** What TalkBack reads for each of [points]; null where a bar has one part: it reads the marker. */
 internal fun MetricDetailUiState.spokenPoints(
     points: List<HistoryPoint>,
 ): (@Composable (Int) -> String)? = if (hasTwoParts) {
-    { i -> spokenPoint(metric, points[i]) }
+    { i -> spokenPoint(points[i]) }
 } else {
     null
 }

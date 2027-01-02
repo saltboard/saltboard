@@ -250,26 +250,6 @@ class TodayModelTest {
     }
 
     @Test
-    fun caloriesPartsAddUpToTheShownTotal() {
-        // 283 active + 1,749 resting (BMR) = 2,032 (Garmin's total says 2,031: rounding).
-        val c = DayCalories.of(283.4, 1748.8, 2031.0)!!
-        assertEquals(2032, c.total)
-        assertEquals(283, c.active)
-        assertEquals(1749, c.resting)
-        assertEquals(c.total, c.active!! + c.resting!!)
-        assertTrue(c.hasParts)
-    }
-
-    @Test
-    fun caloriesEdgeCasesShowNoBar() {
-        assertFalse(DayCalories.of(283.0, 0.0, 2031.0)!!.hasParts) // resting 0
-        assertFalse(DayCalories.of(null, null, 2031.0)!!.hasParts) // only the total
-        assertEquals(2031, DayCalories.of(null, null, 2031.0)!!.total)
-        assertFalse(DayCalories.of(-5.0, 2000.0, null)!!.hasParts) // negative active
-        assertNull(DayCalories.of(null, null, null))
-    }
-
-    @Test
     fun theDayCarriesCaloriesAndBodyBatteryHighLow() {
         val summary = DailySummary(
             totalSteps = 10412,

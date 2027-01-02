@@ -83,6 +83,7 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 | Intensity | "123 of 150", "active minutes" or "Goal met" | average a week, "Goal of 150 met" or "Goal 150" | sum |
 | Activity time | recorded time, number of recorded activities | the same | sum |
 
+- "Active kcal" opens the calories with the active ones chosen, the number of the tile (`ux-metric-detail.md`, "Two parts").
 - "On foot" is the distance of the daily summary, the word of Today; it is not the distance of the activities.
 - A bar is a day in a week and a **calendar week** in a month. Each has its own slot, also when it is empty. The first and the
   last week of a month are short, so averages, not sums, are drawn where the tile shows an average.

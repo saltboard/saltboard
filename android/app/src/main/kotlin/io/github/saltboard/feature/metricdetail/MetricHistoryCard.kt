@@ -101,7 +101,7 @@ internal fun HistoryCard(
                 MetricDetailMath.dayOf(p, state.today),
                 state.date,
                 onShowDay,
-                spoken = if (state.hasTwoParts) spokenPoint(metric, p) else null,
+                spoken = if (state.hasTwoParts) state.spokenPoint(p) else null,
             )
         }
     }
@@ -172,7 +172,7 @@ private fun historyDescription(
     val shown = historySummary(points, state.uncountedDay)
     if (shown == null) {
         return points.firstOrNull { it.value != null }
-            ?.let { spokenParts(name, spokenPoint(metric, it)) }
+            ?.let { spokenParts(name, state.spokenPoint(it)) }
             ?: stringResource(R.string.trends_chart_desc_empty, name)
     }
     val summary = pluralStringResource(

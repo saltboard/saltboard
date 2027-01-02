@@ -118,7 +118,7 @@ class MetricDetailFormatTest {
                 stress = StressV2(avgLevel = 31),
                 pulseOx = ValueStatsV2(avgValue = 96.0, minValue = 89.0),
                 intensityMinutes = IntensityMinutesV2(moderate = 10, vigorous = 5),
-                calories = CaloriesV2(burnedActive = 512.0),
+                calories = CaloriesV2(burnedActive = 512.0, burnedTotal = 2_100.4),
                 movement = MovementV2(
                     steps = GoalValueV2(value = 9000.0, distanceInMeters = 6400.0),
                 ),
@@ -138,7 +138,7 @@ class MetricDetailFormatTest {
         assertEquals(96.0, spo2.primary[day]!!, eps)
         assertEquals(89.0, spo2.secondary[day]!!, eps)
         assertEquals(20.0, of(DetailMetric.Intensity).primary[day]!!, eps)
-        assertEquals(512.0, of(DetailMetric.Calories).primary[day]!!, eps)
+        assertEquals(2_100.0, of(DetailMetric.Calories).primary[day]!!, eps)
         assertEquals(6.4, of(DetailMetric.Distance).primary[day]!!, eps)
         assertTrue(of(DetailMetric.Weight).primary.isEmpty())
     }

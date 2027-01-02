@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import io.github.saltboard.R
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.ui.AppLocale
 import io.github.saltboard.core.ui.FormatSymbols
 import io.github.saltboard.core.ui.art.ScenePlace
@@ -448,6 +449,7 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
                     it.name,
                     "${account.today.minusDays(if (screen.yesterday) 1 else 0)}",
                     (screen.range ?: it.defaultRange).name,
+                    (screen.calories ?: CaloriesView.All).name,
                 )
             }
 

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.qa
 
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -60,7 +61,8 @@ class QaRequestTest {
     @Test
     fun metricScreensCoverEveryMetric() {
         val metrics = QaScreen.ALL
-            .filter { it.range == null && !it.yesterday && it.composition == null }
+            .filter { it.range == null && !it.yesterday }
+            .filter { it.composition == null && it.calories == null }
             .mapNotNull { it.metric }
         assertEquals(DetailMetric.entries, metrics)
         assertEquals(
@@ -74,6 +76,9 @@ class QaRequestTest {
         assertEquals(DetailRange.D7, QaScreen.parse("metric-weight-d7").range)
         val bodyFat = QaScreen.parse("metric-weight-body-fat").composition
         assertEquals(CompositionMetric.BodyFat, bodyFat)
+        val active = QaScreen.parse("metric-calories-y1-active")
+        assertEquals(DetailRange.Y1, active.range)
+        assertEquals(CaloriesView.Active, active.calories)
     }
 
     /** The other screens ask for a day, which has nothing yet: that is no state worth an image. */

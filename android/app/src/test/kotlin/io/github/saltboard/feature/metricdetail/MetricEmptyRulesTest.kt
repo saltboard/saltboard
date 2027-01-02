@@ -26,6 +26,7 @@ class MetricEmptyRulesTest {
         assertNull(MetricEmptyRules.heroValue(DetailMetric.Steps, null, dayLoaded = false))
         assertNull(MetricEmptyRules.heroValue(DetailMetric.Hrv, null, dayLoaded = true))
         assertNull(MetricEmptyRules.heroValue(DetailMetric.BodyBattery, null, dayLoaded = true))
+        assertNull(MetricEmptyRules.heroValue(DetailMetric.Calories, null, dayLoaded = true))
         assertEquals(
             5.0,
             MetricEmptyRules.heroValue(DetailMetric.Hrv, 5.0, dayLoaded = false)!!,

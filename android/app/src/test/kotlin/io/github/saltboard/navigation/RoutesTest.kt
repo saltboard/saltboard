@@ -4,6 +4,7 @@
 package io.github.saltboard.navigation
 
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CaloriesView
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -29,6 +30,9 @@ class RoutesTest {
         assertEquals(day, roundTrip(DayRoute.serializer(), day))
         val metric = MetricDetailRoute(metric = "Hrv", date = "2026-11-02", range = "Week")
         assertEquals(metric, roundTrip(MetricDetailRoute.serializer(), metric))
+        assertEquals(CaloriesView.All.name, metric.caloriesView)
+        val active = metric.copy(caloriesView = CaloriesView.Active.name)
+        assertEquals(active, roundTrip(MetricDetailRoute.serializer(), active))
         val filtered = FilteredActivitiesRoute(group = "Run", start = "2026-11-01", end = null)
         val back = roundTrip(FilteredActivitiesRoute.serializer(), filtered)
         assertEquals(filtered, back)
