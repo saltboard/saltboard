@@ -247,6 +247,46 @@ class ShareMapFramesTest {
         assertEquals("taken", 4, source.asked.size)
     }
 
+    /** Shows the whole tracks of [content] with their map, then hides their ends. */
+    private fun checkHiddenEnds(content: ShareContent) {
+        state = ShareUiState(content, ShareOptions(style = ShareStyle.Day, hideEnds = false))
+        show()
+        val whole = frame()
+        assertTrue("the whole track", whole.map(ShareFormat.Story) != null)
+        // From here on a map can only be one of the whole track.
+        source.held.value = ShareFormat.entries.toSet()
+        val frames = framesAfter(STYLE_FRAMES) {
+            state = state.copy(options = state.options.copy(hideEnds = true))
+        }.dropWhile { it.pixels.contentEquals(whole.pixels) }
+        assertTrue("changed", frames.size > STYLE_FRAMES / 2)
+        frames.forEachIndexed { i, frame ->
+            assertEquals("frame $i", emptyMap<Int, Rect>(), frame.maps)
+        }
+        assertWaiting()
+        source.held.value = emptySet()
+        idle()
+        assertReady()
+        val trimmed = shownTracks(content, hideEnds = true).routes.flatten()
+        assertEquals(listOf(trimmed), source.asked.drop(2).map { it.route }.distinct())
+    }
+
+    @Test
+    fun hiddenEndsLeaveNoFrameWithTheMapOfTheWholeTrack() =
+        checkHiddenEnds(checkNotNull(state.content))
+
+    @Test
+    fun hiddenEndsOfJoinedSessionsLeaveNoFrameWithTheMapOfTheWholeTracks() = checkHiddenEnds(
+        previewContent(
+            PreviewCase(
+                PreviewSport.Run,
+                ShareFormat.Story,
+                ShareMapMode.None,
+                ShareStyle.Day,
+                parts = 2,
+            ),
+        ),
+    )
+
     /** The frame of the map is as large as the map, and nothing else moves. */
     @Test
     fun aMissingMapHoldsItsPlaceAndTheExport() {

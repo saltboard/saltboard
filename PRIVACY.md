@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2027-01-01.
+Last updated: 2027-01-02.
 
 Short version: **Saltboard collects nothing.** There is no Saltboard server, no account, no analytics, no
 telemetry, no ads, no crash reporting and no tracking SDK of any kind. Your Garmin data goes from Garmin to
@@ -194,8 +194,8 @@ gives access to personal data on your phone:
 
 - `INTERNET`: the connections listed under "Network connections".
 - `ACCESS_NETWORK_STATE`: to see whether the phone is online. Saltboard loads less in advance on a metered connection
-  (such as mobile data), and nothing in advance when offline or in Data Saver. The map loads missing parts when the
-  connection returns.
+  (such as mobile data), and nothing in advance when offline or in Data Saver. One exception: the Share screen
+  loads its map for both image formats on any connection. The map loads missing parts when the connection returns.
 - `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE`: added by WorkManager, the Android library that runs
   the hourly background refresh. It declares them to schedule work again after a restart, to keep the phone awake and
   for long-running work. Saltboard uses no long-running (foreground) work.
