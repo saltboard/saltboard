@@ -65,6 +65,7 @@ import kotlin.math.sign
  *   picker), the pager springs there, also out of a swipe that still settles; only pages that a
  *   finger holds stay with it.
  * @param heading learns where a swipe is heading.
+ * @param beyond how many pages on each side are composed and measured before a swipe shows them.
  */
 @Composable
 fun SaltboardHorizontalPager(
@@ -74,6 +75,7 @@ fun SaltboardHorizontalPager(
     key: ((page: Int) -> Any)? = null,
     page: Int? = null,
     heading: PagerHeading = rememberPagerHeading(),
+    beyond: Int = 0,
     pageContent: @Composable PagerScope.(page: Int) -> Unit,
 ) {
     val motion = rememberPagerMotion()
@@ -107,6 +109,7 @@ fun SaltboardHorizontalPager(
             reverseLayout = reverseLayout,
             flingBehavior = fling,
             overscrollEffect = null,
+            beyondViewportPageCount = beyond,
             key = key,
         ) { index ->
             val inSight = remember(state, index) {

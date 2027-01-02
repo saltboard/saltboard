@@ -152,7 +152,7 @@ fun ShareScreenContent(
     place: ScenePlace? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val content = state.content
+    val page = state.content?.let { rememberSharePage(it, state, place) }
     // The image as the preview draws it, which the bar hands over.
     val layer = rememberGraphicsLayer()
 
@@ -172,15 +172,22 @@ fun ShareScreenContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (content != null) {
+            if (page != null) {
                 TranslucentBottomBarContainer {
-                    ShareExportBar(content, state, actions, layer, snackbar)
+                    ShareExportBar(
+                        page.card.content,
+                        state,
+                        page.mapWaiting,
+                        actions,
+                        layer,
+                        snackbar,
+                    )
                 }
             }
         },
     ) { padding ->
-        if (content != null) {
-            ShareBody(content, state, actions, place, layer, padding)
+        if (page != null) {
+            ShareBody(page, state, actions, place, layer, padding)
         } else {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 if (state.failed) {
@@ -198,13 +205,54 @@ fun ShareScreenContent(
 }
 
 /**
+ * What the page and its bar show of a loaded activity: the [card] in the chosen format, still
+ * without its map, and the [maps] of every format.
+ */
+private class SharePage(
+    val card: ShareCardModel,
+    val maps: Map<ShareFormat, ShareMap>,
+    /** Takes how high the map card of a format is laid out, in px. */
+    val onMapHeight: (ShareFormat, Int) -> Unit,
+) {
+    /** The map of the chosen format. */
+    val map: ShareMap get() = maps.getValue(card.format)
+
+    /** Whether the map of the chosen format is still to come. */
+    val mapWaiting: Boolean get() = card.withMap(map).mapWaiting
+}
+
+@Composable
+private fun rememberSharePage(
+    content: ShareContent,
+    state: ShareUiState,
+    place: ScenePlace?,
+): SharePage {
+    val hideEnds = state.options.hideEnds
+    val card = shareCardModel(
+        content,
+        state,
+        remember(content, hideEnds) { shownTracks(content, hideEnds) },
+        darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+        surfArt = LocalSurfArt.current,
+        place = place,
+    )
+    // As the card of each format is laid out: its snapshot is taken at that height.
+    val mapHeights = remember { mutableStateMapOf<ShareFormat, Int>() }
+    return SharePage(
+        card,
+        rememberShareMaps(card, mapHeights),
+        onMapHeight = { format, height -> mapHeights[format] = height },
+    )
+}
+
+/**
  * The page of a loaded activity between the bars, which take [padding]: the image and its options.
  * Only the options scroll, and with translucent bars only they run on behind the bar at the bottom.
  * The preview always ends above it, so it is no part of what the bar shows through.
  */
 @Composable
 private fun ShareBody(
-    content: ShareContent,
+    page: SharePage,
     state: ShareUiState,
     actions: ShareActions,
     place: ScenePlace?,
@@ -214,18 +262,8 @@ private fun ShareBody(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val options = state.options
-    val tracks = remember(content, options.hideEnds) { shownTracks(content, options.hideEnds) }
-    val card = shareCardModel(
-        content,
-        state,
-        tracks,
-        darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
-        surfArt = LocalSurfArt.current,
-        place = place,
-    )
-    // As the card of each format is laid out: the snapshot is taken at that height.
-    val mapHeights = remember { mutableStateMapOf<ShareFormat, Int>() }
-    val map = rememberShareMap(card, mapHeights[options.format])
+    val card = page.card
+    val content = card.content
     val places = choosablePlaces(card.scene, content.sceneSetting)
     val formatLabels = listOf(
         stringResource(R.string.share_format_story, ratio(9, 16)),
@@ -263,7 +301,8 @@ private fun ShareBody(
                     )
                 }
                 PreviewStage(
-                    model = card.withMap(map),
+                    model = card,
+                    maps = page.maps,
                     layer = layer,
                     summary = shareSummary(content, options.showName),
                     height = heights.at(collapse.value).dp,
@@ -271,7 +310,7 @@ private fun ShareBody(
                     onExpand = { scope.launch { collapse.expand(expandSpec) } },
                     modifier = Modifier.padding(horizontal = SaltboardSpacing.gutter),
                     formatLabels = formatLabels,
-                    onMapHeight = { format, height -> mapHeights[format] = height },
+                    onMapHeight = page.onMapHeight,
                     onSwapMetric = { slot ->
                         // Without a metric to spare the tap changes nothing.
                         if (content.metrics.size > state.metricOrder.size) {
@@ -286,7 +325,7 @@ private fun ShareBody(
                 ShareOptionsList(
                     content = content,
                     state = state,
-                    mapFailed = map.failed,
+                    mapFailed = page.map.failed,
                     formatLabels = formatLabels,
                     sceneChanges = showSurfModeSwitch(card.scene, content.sceneSetting, place),
                     places = places,

@@ -60,12 +60,14 @@ import io.github.saltboard.core.ui.theme.SaltboardSpacing
  * [SaltboardHorizontalPager]: a swipe springs to the other format and calls [onFormat] once it
  * settles; choosing a format elsewhere springs the pager there. Only the page of the chosen format
  * records into [layer]. The page dots below announce the format ([formatLabels], one per
- * [ShareFormat]) to TalkBack when it changes. [onMapHeight] reports each format's map height
- * ([ShareCard]).
+ * [ShareFormat]) to TalkBack when it changes. Each page has the map of its own format ([maps]).
+ * With a map the other page is laid out before a swipe, too: [onMapHeight] reports each format's
+ * map height ([ShareCard]), at which its map is taken.
  */
 @Composable
 internal fun PreviewStage(
     model: ShareCardModel,
+    maps: Map<ShareFormat, ShareMap>,
     layer: androidx.compose.ui.graphics.layer.GraphicsLayer,
     summary: String,
     height: Dp,
@@ -113,6 +115,7 @@ internal fun PreviewStage(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
                 page = formats.indexOf(f),
+                beyond = if (model.mapWanted) 1 else 0,
             ) { page ->
                 val format = formats[page]
                 val chosen = format == f
@@ -138,7 +141,7 @@ internal fun PreviewStage(
                             },
                     ) {
                         ShareCard(
-                            model.inFormat(format),
+                            model.inFormat(format, maps.getValue(format)),
                             onSwapMetric = onSwapMetric,
                             onMapHeight = { onMapHeight(format, it) },
                         )

@@ -4,17 +4,18 @@
 package io.github.saltboard.feature.share
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The card on the preview pager's other page ([ShareCardModel.inFormat]): the same card in the
- * other format, without the map image drawn for the chosen one.
+ * The cards on the pages of the preview ([ShareCardModel.inFormat]): the same card in each format,
+ * with the map of that format only.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = android.app.Application::class)
@@ -29,16 +30,14 @@ class ShareCardModelFormatTest {
     )
 
     @Test
-    fun theChosenFormatIsTheCardItself() {
-        assertSame(story, story.inFormat(ShareFormat.Story))
-    }
-
-    @Test
     fun theOtherFormatKeepsTheCardButWaitsForItsOwnMap() {
-        assertNotNull(story.mapImage)
-        val post = story.inFormat(ShareFormat.Post)
+        val image = checkNotNull(story.mapImage)
+        assertFalse(story.mapWaiting)
+        val post = story.inFormat(ShareFormat.Post, ShareMap())
         assertEquals(ShareFormat.Post, post.format)
         assertNull(post.mapImage)
+        assertTrue(post.mapWaiting)
+        assertSame(image, story.inFormat(ShareFormat.Story, ShareMap(image)).mapImage)
         assertSame(story.content, post.content)
         assertEquals(story.mapMode, post.mapMode)
         assertEquals(story.secondary, post.secondary)

@@ -162,7 +162,7 @@ fun previewModel(
     } else {
         syntheticMap(width, camera.heightPx, dark)
     }
-    return card.withMap(ShareMap(ShareMapImage(map, camera)))
+    return card.withMap(ShareMap(ShareMapImage(map, camera, mapHeight)))
 }
 
 /** Every motif with a scene has a preview sport (checked by ShareScenePlacementTest). */

@@ -333,6 +333,7 @@ and every combination is one image:
 | `share_scene` | the local scene setting: `default` (the sport's own without a position: tropical, or snow for the winter sports), `tropical`, `coast`, `countryside`, `winter`, `winter-coast` (the sea in winter; on land the same as `winter`), `mountains`, `desert`; or a place that a person chooses, where the sport has it (`docs/ux-art.md` §7.8): `city`, `forest`, `park`, in snow `city-winter`, `forest-winter`, `park-winter`. `all` is each one that the sport has. On `share-screen` only `city`, `forest` and `park`: the job taps the chip, and the activity decides about the snow | `default` |
 | `share_parts` | `1` (a single activity) to `5` joined sessions; the fifth starts a second row | `1` |
 | `share_name` | `on`, `off`: "Show activity name" | `off` |
+| `share_map` | on `share-screen` only, with `share_background=map`: `there`, `loading` (the frame of the map to come, the buttons disabled), `failed` (the route alone with its note, as offline) | `there` |
 
 `all` stands for every value of a key. The run below gives six images, a run in three styles as Story and Post:
 
@@ -368,7 +369,7 @@ gh api -X POST repos/saltboard/saltboard/actions/workflows/qa-screenshots.yml/di
   on a phone.
 
 `share-screen` opens the Share screen of the data set's newest activity, with its real numbers. It takes
-`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background`, `share_name` and `share_scene` (`city`, `forest` or `park`: the chip of the row "Scene", which the sport of the newest activity has to have) as the choices made there (an activity without a
+`share_style` (`time-of-day` takes the light of the activity's own place and time), `share_format`, `share_background`, `share_map`, `share_name` and `share_scene` (`city`, `forest` or `park`: the chip of the row "Scene", which the sport of the newest activity has to have) as the choices made there (an activity without a
 track has no map), `share_parts` as that many of the newest sessions joined before (with `two-wakesurf-sessions` or
 `three-wakesurf-sessions`; `1` shows the offer to join them),
 and every other input as any screen. A tall window (`system=screen=411x1900`) shows the preview and all options in

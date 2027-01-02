@@ -12,10 +12,26 @@ import io.github.saltboard.feature.share.PreviewCase
 import io.github.saltboard.feature.share.PreviewSport
 import io.github.saltboard.feature.share.ShareFormat
 import io.github.saltboard.feature.share.ShareMapMode
+import io.github.saltboard.feature.share.ShareMapSource
 import io.github.saltboard.feature.share.ShareOptions
 import io.github.saltboard.feature.share.ShareOptionsPolicy
 import io.github.saltboard.feature.share.ShareStyle
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
+
+/** How far the map of the Share screen is. */
+enum class QaShareMap(
+    /** Takes its maps; null is the stand-in, which is there at once. */
+    val source: ShareMapSource?,
+) {
+    There(null),
+
+    /** It never comes, and a render ends before the app gives up. */
+    Loading(ShareMapSource { awaitCancellation() }),
+
+    /** It could not be loaded. */
+    Failed(ShareMapSource { null }),
+}
 
 /**
  * One share image of a run: the choices of the `share_*` items of the `app_settings` input
@@ -29,6 +45,7 @@ import kotlinx.coroutines.flow.first
  * @property showName "Show activity name".
  * @property hour the hour in the middle of the activity, for the style "Time of day"; null keeps
  *   the default of the synthetic activities.
+ * @property map how far the map is, on `share-screen`; the image alone always has it.
  * @property image false on the other screens that show joined sessions: only [parts] counts there,
  *   and like any app setting it is not in the file name.
  */
@@ -42,6 +59,7 @@ data class QaShare(
     val showName: Boolean = false,
     val image: Boolean = true,
     val hour: Int? = null,
+    val map: QaShareMap = QaShareMap.There,
 ) {
     /** The file name's `at-<name>` part: `run-match-theme-story-map`, `run-…-map-winter`. */
     val name: String
@@ -53,6 +71,7 @@ data class QaShare(
             hour?.let { "${it}h" },
             word(format),
             word(background),
+            map.takeIf { it != QaShareMap.There }?.let { word(it) },
             scene?.let { word(it) },
         ).joinToString("-")
 
@@ -90,9 +109,10 @@ data class QaShare(
         private const val SCENE = "share_scene"
         private const val PARTS = "share_parts"
         private const val NAME = "share_name"
+        private const val MAP = "share_map"
 
         /** The `app_settings` keys of the share choices; none is a key of [AppPreferences]. */
-        val KEYS = listOf(SPORT, STYLE, HOUR, FORMAT, BACKGROUND, SCENE, PARTS, NAME)
+        val KEYS = listOf(SPORT, STYLE, HOUR, FORMAT, BACKGROUND, SCENE, PARTS, NAME, MAP)
 
         /** The app settings that change the image itself. */
         private val IMAGE_SETTINGS =
@@ -156,7 +176,7 @@ data class QaShare(
          */
         fun variants(screen: QaScreen, choices: Map<String, String>): List<QaShare?> {
             val allowed = when (screen.kind) {
-                QaScreen.Kind.ShareImage -> KEYS
+                QaScreen.Kind.ShareImage -> KEYS - MAP
                 QaScreen.Kind.ShareScreen -> KEYS - setOf(SPORT, HOUR)
                 in JOINING -> listOf(PARTS)
                 else -> emptyList()
@@ -165,9 +185,9 @@ data class QaShare(
             if (unused.isNotEmpty()) {
                 throw QaInputException(
                     "The screen ${screen.key} does not take ${unused.joinToString()}. " +
-                        "share-image takes ${KEYS.joinToString()}; share-screen takes the same " +
-                        "but $SPORT and $HOUR; ${JOINING.joinToString { it.key }} take " +
-                        "$PARTS.",
+                        "share-image takes ${(KEYS - MAP).joinToString()}; share-screen takes " +
+                        "$MAP and the same but $SPORT and $HOUR; " +
+                        "${JOINING.joinToString { it.key }} take $PARTS.",
                 )
             }
             if (screen.kind in JOINING) return joined(choices)
@@ -183,6 +203,7 @@ data class QaShare(
             val formats = values(choices, FORMAT, ShareFormat.entries, defaults.format)
             val backgrounds = values(choices, BACKGROUND, ShareMapMode.entries, defaults.mapMode)
             val hours = hours(choices)
+            val maps = maps(choices, backgrounds)
             val sessions = parts(choices).flatMap { parts ->
                 names(choices).map { parts to it }
             }
@@ -209,7 +230,19 @@ data class QaShare(
                         }
                     }
                 }
+            }.flatMap { share -> maps.map { share.copy(map = it) } }
+        }
+
+        /** How far the map is; there is one only on [backgrounds] of maps. */
+        private fun maps(
+            choices: Map<String, String>,
+            backgrounds: List<ShareMapMode>,
+        ): List<QaShareMap> {
+            val maps = values(choices, MAP, QaShareMap.entries, QaShareMap.There)
+            if (maps != listOf(QaShareMap.There) && backgrounds != listOf(ShareMapMode.Map)) {
+                throw QaInputException("$MAP changes only $BACKGROUND=map; leave one out.")
             }
+            return maps
         }
 
         /** The number of joined sessions; null for sessions that are not joined. */

@@ -194,7 +194,9 @@ abstract class ScreenshotRenderTest(private val index: Int, private val name: St
         route: Any?,
     ): SemanticsNodeInteraction {
         compose.setContent {
-            QaMaps(case.request.inTown) { SaltboardRoot(container, route) }
+            QaMaps(case.request.inTown, case.share?.map ?: QaShareMap.There) {
+                SaltboardRoot(container, route)
+            }
         }
         settle()
         try {

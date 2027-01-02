@@ -28,12 +28,14 @@ import kotlinx.coroutines.launch
 /**
  * The buttons that hand the image over, as wide as the page of an activity at most. The image is
  * drawn from the preview's [layer]; what came of it is reported on [snackbar] or by the share
- * sheet.
+ * sheet. While a part of the sessions or the map of the chosen format is still to come
+ * ([mapWaiting]) there is nothing to hand over.
  */
 @Composable
 internal fun ShareExportBar(
     content: ShareContent,
     state: ShareUiState,
+    mapWaiting: Boolean,
     actions: ShareActions,
     layer: GraphicsLayer,
     snackbar: SnackbarHostState,
@@ -60,8 +62,8 @@ internal fun ShareExportBar(
         }
     }
     ExportButtons(
-        // Never an image with a part silently left out.
-        enabled = !state.sessions.waiting,
+        // Never an image with a part or the map silently left out.
+        enabled = !state.sessions.waiting && !mapWaiting,
         onSave = { export(ShareTarget.Pictures) },
         onShare = { export(ShareTarget.Sheet(summary, chooserTitle)) },
         modifier = Modifier.widthIn(max = SESSION_PAGE_WIDTH),

@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 object MapStyles {
     const val LIGHT = "https://tiles.openfreemap.org/styles/liberty"
     const val DARK = "https://tiles.openfreemap.org/styles/dark"
+
+    /** The colour of the land in the light or [dark] style, for a map that is still to come. */
+    fun land(dark: Boolean): Color = if (dark) Color(0xFF0C0C0C) else Color(0xFFF8F4F0)
 }
 
 /**

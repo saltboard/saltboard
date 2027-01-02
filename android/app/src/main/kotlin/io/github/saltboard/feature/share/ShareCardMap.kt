@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import io.github.saltboard.R
 import io.github.saltboard.core.metric.ActivityGroup
 import io.github.saltboard.core.ui.Format
+import io.github.saltboard.core.ui.map.MapStyles
 import io.github.saltboard.core.ui.map.spreadNumbers
 import io.github.saltboard.core.ui.map.standInCredit
 import io.github.saltboard.core.ui.theme.PartLines
@@ -79,12 +80,13 @@ internal const val CREDIT_LEFT_PX = 30f
 
 /**
  * Map card: 60 px corners, a 9 px white rim, the snapshot, the route on top and the OSM credit
- * (required).
+ * (required). While there is no snapshot of this height, the card has the colour of the map's land
+ * and the route where it will stand on the map; without map data there is no credit.
  */
 @Composable
 internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
-    val image = model.mapImage ?: return
-    val bitmap = remember(image) { image.bitmap.asImageBitmap() }
+    val image = model.mapImage
+    val bitmap = remember(image) { image?.bitmap?.asImageBitmap() }
     val corners = SaltboardTheme.corners
     val shape = corners.shape(60.dp)
     val color = activityColor(model)
@@ -92,6 +94,15 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     val credit = imageMapCredit()
     Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
+            // The height of the card can be a frame ahead of the image.
+            if (image == null || bitmap == null || image.cardHeightPx != size.height.toInt()) {
+                drawRect(MapStyles.land(model.palette.darkMap))
+                val route = model.tracks.routes.flatten()
+                shareMapCamera(route, size.width.toInt(), size.height.toInt())?.let { camera ->
+                    drawRoutes(model, color, camera, 1f, measurer)
+                }
+                return@Canvas
+            }
             val scale = size.width / bitmap.width
             drawImage(
                 bitmap,
