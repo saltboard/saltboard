@@ -69,9 +69,6 @@ class ShareMapFramesTest {
 
     private val log = mutableListOf<String>()
 
-    @org.junit.After
-    fun dump() = error("LOG\n" + log.joinToString("\n") { "L| $it" })
-
     private fun show() {
         compose.setContent {
             CompositionLocalProvider(LocalShareMapSource provides source) {
@@ -187,6 +184,7 @@ class ShareMapFramesTest {
 
     /** Both maps move like two pages side by side, and the one that left does not come back. */
     private fun assertPagesWithTheirMaps(frames: List<Frame>, from: ShareFormat, to: ShareFormat) {
+        if (to == ShareFormat.Post) error(log.joinToString(" ; "))
         frames.forEachIndexed { i, frame ->
             assertTrue("frame $i: ${frame.land} px without a map", frame.land < STRAY_PX)
             val story = frame.map(ShareFormat.Story)
@@ -238,6 +236,8 @@ class ShareMapFramesTest {
         fun style(style: ShareStyle) = framesAfter(STYLE_FRAMES) {
             state = state.copy(options = state.options.copy(style = style))
         }
+        style(ShareStyle.Night)
+        if (source.asked.isNotEmpty()) error(log.joinToString(" ; "))
         style(ShareStyle.Night).forEachIndexed { i, frame ->
             assertNull("frame $i", frame.map(ShareFormat.Story, dark = false))
         }
