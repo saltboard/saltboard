@@ -31,6 +31,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(
+    org.robolectric.annotation.GraphicsMode.Mode.NATIVE,
+)
 @Config(sdk = [35], application = android.app.Application::class)
 class ProbeTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
@@ -95,6 +98,10 @@ class ProbeTest {
             out.append("  ".repeat(depth)).append("$id null\n")
             return
         }
+        listOf(BEFORE, "androidx.compose.ui.semantics.testTraversalBefore").forEach {
+            view.accessibilityNodeProvider?.addExtraDataToAccessibilityNodeInfo(id, info, it, null)
+        }
+        if (depth == 3) out.append("extras ${info.extras.keySet()}\n")
         val b = android.graphics.Rect().also(info::getBoundsInScreen)
         out.append("  ".repeat(depth)).append(
             listOfNotNull(
@@ -129,11 +136,10 @@ class ProbeTest {
         childIds(info).forEach { node(view, it, depth + 1) }
     }
 
-    private fun before(info: AccessibilityNodeInfo): Long? = runCatching {
-        val field = AccessibilityNodeInfo::class.java.getDeclaredField("mTraversalBefore")
-        field.isAccessible = true
-        field.getLong(info) shr 32
-    }.getOrNull()
+    private fun before(info: AccessibilityNodeInfo): String =
+        "${info.extras.getInt(BEFORE, -1)}/${runCatching { info.traversalBefore }}"
+
+    private val BEFORE = "android.view.accessibility.extra.EXTRA_DATA_TEST_TRAVERSALBEFORE_VAL"
 
     private fun done(): Nothing = throw AssertionError(out.toString())
 
@@ -160,15 +166,29 @@ class ProbeTest {
             null,
         )
         compose.settle(10)
-        shadowOf(manager).sentAccessibilityEvents.clear()
+        val sent = shadowOf(manager).sentAccessibilityEvents.size
         view.accessibilityNodeProvider
             .performAction(node.id, AccessibilityNodeInfo.ACTION_CLICK, null)
         compose.settle(60)
-        shadowOf(manager).sentAccessibilityEvents.forEach {
+        shadowOf(manager).sentAccessibilityEvents.drop(sent).forEach {
             out.append("EVENT type=${it.eventType} change=${it.contentChangeTypes} ${it.text} " +
                 "d=${it.contentDescription} src=${runCatching { sourceId(it) }}\n")
         }
         dump("today after")
+        done()
+    }
+
+    @Test
+    fun lap() {
+        show("activity-detail", QaDataSet.RunWithLaps)
+        dump("detail")
+        val sent = shadowOf(manager).sentAccessibilityEvents.size
+        io.github.saltboard.qa.QaLapSelector(compose) { compose.settle(it) }.select(2)
+        shadowOf(manager).sentAccessibilityEvents.drop(sent).forEach {
+            out.append("EVENT type=${it.eventType} change=${it.contentChangeTypes} ${it.text} " +
+                "d=${it.contentDescription} src=${runCatching { sourceId(it) }}\n")
+        }
+        dump("detail after")
         done()
     }
 
