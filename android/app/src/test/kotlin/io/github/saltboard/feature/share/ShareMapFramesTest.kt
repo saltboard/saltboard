@@ -96,6 +96,13 @@ class ShareMapFramesTest {
         fun map(format: ShareFormat, dark: Boolean = false) = maps[colorOf(format, dark)]
     }
 
+    /**
+     * How far the map of [from] has moved out of the window, from any fixed point: its edge on the
+     * side of the other page, as the page cuts off the other one.
+     */
+    private fun Frame.leadingEdge(from: ShareFormat): Float? =
+        map(from)?.let { if (from == ShareFormat.Story) -it.right else it.left }
+
     private fun frame(): Frame {
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val pixels = IntArray(image.width * image.height)
@@ -180,6 +187,15 @@ class ShareMapFramesTest {
             if (story != null && post != null) {
                 assertTrue("frame $i: $story over $post", story.right < post.left)
             }
+        }
+        val edges = frames.mapNotNull { it.leadingEdge(from) }
+        edges.zipWithNext().forEachIndexed { i, (before, after) ->
+            assertTrue("$from is back at $after in frame ${i + 1}: $edges", after >= before - 1f)
+        }
+        frames.forEachIndexed { i, frame ->
+            val moved = (frame.leadingEdge(from) ?: Float.MAX_VALUE) - edges.first()
+            val beside = "frame $i: $to has no map, $from moved by $moved"
+            assertTrue(beside, moved < IN_SIGHT_PX || frame.map(to) != null)
         }
         val left = frames.dropWhile { it.map(from) != null }
         assertTrue("$from leaves", left.isNotEmpty())
@@ -315,6 +331,9 @@ class ShareMapFramesTest {
         const val DRAG_FRAMES = 9
         const val SETTLE_FRAMES = 60
         const val STYLE_FRAMES = 6
+
+        /** A page moved by this much shows a part of the map on the page beside it. */
+        const val IN_SIGHT_PX = 120f
 
         /** Single pixels of that colour can come from blended edges; a map card has thousands. */
         const val STRAY_PX = 60
