@@ -6,6 +6,7 @@ package io.github.saltboard.feature.metricdetail
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -30,14 +31,16 @@ enum class BodyBatteryView {
 }
 
 /**
- * The History switches' choices, held by the screen so every day of the pager shows the same
- * series, and how to change them. Not kept on leaving the screen.
+ * The choices of the History switches and of the calories, held by the screen so every day of the
+ * pager shows the same series, and how to change them. Not kept on leaving the screen.
  */
 internal class HistoryChoices(
     val composition: CompositionMetric,
     val onComposition: (CompositionMetric) -> Unit,
     val bodyBattery: BodyBatteryView,
     val onBodyBattery: (BodyBatteryView) -> Unit,
+    val calories: CaloriesView,
+    val onCalories: (CaloriesView) -> Unit,
 )
 
 /**

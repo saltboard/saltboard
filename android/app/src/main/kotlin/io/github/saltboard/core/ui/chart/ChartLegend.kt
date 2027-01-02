@@ -41,6 +41,9 @@ enum class LegendMark {
     /** A dotted reference line (Garmin's sleep need); [ChartReferenceLine] with `dotted`. */
     Dotted,
 
+    /** A bar or one of its parts ([SegmentSwatch]). */
+    Bar,
+
     /** The baseline band of the person's usual range ([baselineBandColors]). */
     Band,
 }
@@ -90,6 +93,10 @@ fun ChartLegend(items: List<ChartLegendItem>, modifier: Modifier = Modifier) {
 private fun LegendSwatch(item: ChartLegendItem) {
     val variant = MaterialTheme.colorScheme.onSurfaceVariant
     val color = if (item.color == Color.Unspecified) variant else item.color
+    if (item.mark == LegendMark.Bar) {
+        SegmentSwatch(color)
+        return
+    }
     val band = baselineBandColors().band
     Canvas(Modifier.size(width = 16.dp, height = 12.dp)) {
         val y = size.height / 2
@@ -119,6 +126,9 @@ private fun LegendSwatch(item: ChartLegendItem) {
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, 4.dp.toPx())),
                 )
             }
+
+            // Drawn above, as the segments of a bar are.
+            LegendMark.Bar -> Unit
 
             LegendMark.Band -> drawRect(
                 band,

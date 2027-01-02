@@ -91,7 +91,7 @@
     <string name="metric_about_sleep">Total waktu tidur setiap malam, tidak termasuk waktu terjaga. Sebagian besar orang dewasa paling bugar dengan tidur %1$s jam atau lebih.</string>
     <string name="metric_about_steps">Langkah yang dihitung jam tangan Anda setiap hari.</string>
     <string name="metric_about_intensity">Menit aktivitas intensitas sedang ditambah dua kali menit intensitas tinggi. WHO menyarankan setidaknya %1$s menit per minggu.</string>
-    <string name="metric_about_active_kcal">Energi yang terbakar karena bergerak, di luar pembakaran saat istirahat.</string>
+    <string name="metric_about_calories">Totalnya adalah energi yang dipakai tubuh dalam sehari, dalam dua bagian: kalori aktif terbakar karena bergerak, kalori istirahat adalah yang dibutuhkan tubuh saat istirahat.</string>
     <string name="metric_about_distance">Jarak yang ditempuh dengan berjalan kaki atau berlari setiap hari, termasuk aktivitas.</string>
     <string name="metric_about_sleep_need">Kebutuhan tidur Garmin: Garmin memperkirakan berapa banyak tidur yang Anda perlukan berdasarkan usia, aktivitas, tidur terakhir, tidur siang, dan HRV Anda. Saltboard menampilkan angka dari Garmin; ini bukan saran medis.</string>
     <string name="metric_sleep_need_lower_good_sleep">Lebih rendah setelah tidur nyenyak baru-baru ini</string>
@@ -126,4 +126,17 @@
     <string name="metric_bb_view_range">Rentang harian</string>
     <string name="metric_bb_view_charge">Isi ulang malam</string>
     <string name="metric_bb_charge_series">Isi ulang malam Body Battery</string>
+    <string name="metric_parts_calories">%1$s aktif · %2$s istirahat</string>
+    <string name="metric_parts_intensity">%1$s sedang · %2$s tinggi %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: %3$s sedang, %4$s tinggi, dihitung dua kali</string>
+    <string name="metric_part_active">Aktif %1$s</string>
+    <string name="metric_part_resting">Istirahat %1$s</string>
+    <string name="metric_part_moderate">Sedang %1$s</string>
+    <string name="metric_part_vigorous">Tinggi %1$s %2$s</string>
+    <string name="metric_part_total_only">Hanya total</string>
+    <string name="metric_parts_daily_average">Rata-rata harian</string>
+    <string name="metric_parts_sum">Jumlah</string>
+    <string name="metric_parts_vigorous_double">Menit intensitas tinggi dihitung dua kali</string>
+    <string name="metric_calories_view_all">Semua</string>
+    <string name="metric_calories_view_active">Aktif</string>
 </resources>

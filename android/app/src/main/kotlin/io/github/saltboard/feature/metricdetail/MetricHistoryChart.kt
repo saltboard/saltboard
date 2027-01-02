@@ -191,6 +191,8 @@ internal fun HistoryChartOf(
                 contentDescription = description,
                 onSelect = onSelect,
                 band = band,
+                parts = state.columnParts(points),
+                spoken = state.spokenPoints(points),
             )
         }
 

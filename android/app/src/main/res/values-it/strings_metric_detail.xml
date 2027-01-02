@@ -92,7 +92,7 @@
     <string name="metric_about_sleep">Tempo totale di sonno di ogni notte, esclusi i periodi di veglia. La maggior parte degli adulti sta meglio con almeno %1$s ore.</string>
     <string name="metric_about_steps">I passi contati ogni giorno dal tuo orologio.</string>
     <string name="metric_about_intensity">Minuti di attività moderata più il doppio dei minuti di attività intensa. L’OMS ne consiglia almeno %1$s a settimana.</string>
-    <string name="metric_about_active_kcal">L’energia consumata con il movimento, oltre al consumo a riposo.</string>
+    <string name="metric_about_calories">Il totale è l’energia che il corpo consuma in un giorno, in due parti: le calorie attive si consumano con il movimento, quelle a riposo sono le calorie di cui il corpo ha bisogno a riposo.</string>
     <string name="metric_about_distance">La distanza percorsa a piedi ogni giorno, attività comprese.</string>
     <string name="metric_about_sleep_need">Fabbisogno di sonno Garmin: Garmin stima quanto sonno ti serve in base a età, attività, sonno recente, sonnellini e HRV. Saltboard mostra il valore di Garmin; non è un consiglio medico.</string>
     <string name="metric_sleep_need_lower_good_sleep">Più basso dopo aver dormito bene di recente</string>
@@ -127,4 +127,17 @@
     <string name="metric_bb_view_range">Min e max</string>
     <string name="metric_bb_view_charge">Ricarica notturna</string>
     <string name="metric_bb_charge_series">Ricarica notturna di Body Battery</string>
+    <string name="metric_parts_calories">%1$s attive · %2$s a riposo</string>
+    <string name="metric_parts_intensity">%1$s moderati · %2$s intensi %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: %3$s moderati, %4$s intensi, che valgono doppio</string>
+    <string name="metric_part_active">Attive %1$s</string>
+    <string name="metric_part_resting">A riposo %1$s</string>
+    <string name="metric_part_moderate">Moderati %1$s</string>
+    <string name="metric_part_vigorous">Intensi %1$s %2$s</string>
+    <string name="metric_part_total_only">Solo il totale</string>
+    <string name="metric_parts_daily_average">Media al giorno</string>
+    <string name="metric_parts_sum">In totale</string>
+    <string name="metric_parts_vigorous_double">I minuti intensi valgono doppio</string>
+    <string name="metric_calories_view_all">Tutte</string>
+    <string name="metric_calories_view_active">Attive</string>
 </resources>

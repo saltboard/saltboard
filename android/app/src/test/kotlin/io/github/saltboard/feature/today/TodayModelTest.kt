@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
@@ -56,7 +57,7 @@ class TodayModelTest {
         assertEquals(0, model.steps.count)
         assertEquals(0, model.intensity.minutes)
         assertEquals(0.0, model.steps.distanceMeters!!, 0.0)
-        assertEquals(CaloriesModel(0, null, null), model.calories)
+        assertEquals(DayCalories(0, null, null), model.calories)
         assertNull(model.bodyBattery.level)
         assertNull(model.vitals.restingHr)
         assertFalse(model.vitals.failed)
@@ -251,21 +252,21 @@ class TodayModelTest {
     @Test
     fun caloriesPartsAddUpToTheShownTotal() {
         // 283 active + 1,749 resting (BMR) = 2,032 (Garmin's total says 2,031: rounding).
-        val c = TodayModelBuilder.calories(283.4, 1748.8, 2031.0)!!
+        val c = DayCalories.of(283.4, 1748.8, 2031.0)!!
         assertEquals(2032, c.total)
         assertEquals(283, c.active)
         assertEquals(1749, c.resting)
         assertEquals(c.total, c.active!! + c.resting!!)
-        assertTrue(c.hasBar)
+        assertTrue(c.hasParts)
     }
 
     @Test
     fun caloriesEdgeCasesShowNoBar() {
-        assertFalse(TodayModelBuilder.calories(283.0, 0.0, 2031.0)!!.hasBar) // resting 0
-        assertFalse(TodayModelBuilder.calories(null, null, 2031.0)!!.hasBar) // only the total
-        assertEquals(2031, TodayModelBuilder.calories(null, null, 2031.0)!!.total)
-        assertFalse(TodayModelBuilder.calories(-5.0, 2000.0, null)!!.hasBar) // negative active
-        assertNull(TodayModelBuilder.calories(null, null, null))
+        assertFalse(DayCalories.of(283.0, 0.0, 2031.0)!!.hasParts) // resting 0
+        assertFalse(DayCalories.of(null, null, 2031.0)!!.hasParts) // only the total
+        assertEquals(2031, DayCalories.of(null, null, 2031.0)!!.total)
+        assertFalse(DayCalories.of(-5.0, 2000.0, null)!!.hasParts) // negative active
+        assertNull(DayCalories.of(null, null, null))
     }
 
     @Test
@@ -284,7 +285,7 @@ class TodayModelTest {
             null,
             ZoneOffset.UTC,
         )
-        assertEquals(CaloriesModel(2032, 283, 1749), model.calories)
+        assertEquals(DayCalories(2032, 283, 1749), model.calories)
         assertEquals(94, model.bodyBattery.high)
         assertEquals(21, model.bodyBattery.low)
     }

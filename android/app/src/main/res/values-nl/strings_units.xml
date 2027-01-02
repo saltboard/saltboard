@@ -143,6 +143,10 @@
         <item quantity="one">%d minuut</item>
         <item quantity="other">%d minuten</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s intensiteitsminuut</item>
+        <item quantity="other">%1$s intensiteitsminuten</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d seconde</item>
         <item quantity="other">%d seconden</item>

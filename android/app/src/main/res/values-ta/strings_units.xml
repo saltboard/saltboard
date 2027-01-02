@@ -138,6 +138,10 @@
         <item quantity="one">%d நிமிடம்</item>
         <item quantity="other">%d நிமிடங்கள்</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s தீவிர நிமிடம்</item>
+        <item quantity="other">%1$s தீவிர நிமிடங்கள்</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d விநாடி</item>
         <item quantity="other">%d விநாடிகள்</item>

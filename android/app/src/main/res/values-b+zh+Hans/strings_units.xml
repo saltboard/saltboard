@@ -119,6 +119,9 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分钟</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="other">%1$s 强度分钟</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>

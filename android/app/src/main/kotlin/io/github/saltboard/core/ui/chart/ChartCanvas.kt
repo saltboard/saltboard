@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
  * the marker. X positions are fractions (0..1) of the time axis, mapped through a [PlotSpan] so
  * that RTL layouts mirror them; [drawData] draws the series into the plot rect with `span.xAt`.
  *
+ * @param spokenText what TalkBack reads for the marked value in place of [tooltipText].
  * @param ink the colours of the axis, for the card the chart lies on.
  * @param scrub false for a picture of the data on a card that opens the metric: no gestures and no
  *   TalkBack actions, so the tap goes to the card.
@@ -75,6 +76,7 @@ internal fun ChartCanvas(
     indexAtFraction: (Float) -> Int?,
     fractionOfIndex: (Int) -> Float,
     tooltipText: (Int) -> String,
+    spokenText: @Composable (Int) -> String = { tooltipText(it) },
     contentDescription: String?,
     onSelect: ((Int) -> Unit)? = null,
     ink: ChartInk = chartInk(),
@@ -184,7 +186,7 @@ internal fun ChartCanvas(
                     Modifier
                 },
             )
-            .chartSteps(if (scrub) itemCount else 0, current, tooltipText, ::step)
+            .chartSteps(if (scrub) itemCount else 0, current, spokenText, ::step)
             .then(if (scrub) scrubbing else Modifier),
     ) {
         // The value axis sits at the end edge; time runs from the start edge (PlotSpan).

@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.today
 
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.SleepCoachMath
 import io.github.saltboard.core.metric.Vo2Sport
@@ -39,7 +40,7 @@ data class TodayModel(
     val bodyBattery: BodyBatteryModel,
     val intensity: IntensityModel,
     /** The day's calories; null when Garmin has no total. */
-    val calories: CaloriesModel?,
+    val calories: DayCalories?,
     val sleep: Section<SleepModel>,
     val vitals: VitalsModel,
     val heartRate: Section<HeartRateModel>,
@@ -312,11 +313,11 @@ object TodayModelBuilder {
             steps = steps(parts, v2ByDate),
             bodyBattery = bodyBattery,
             intensity = intensity(parts, v2ByDate.takeIf { context != null }),
-            calories = calories(
+            calories = DayCalories.of(
                 summary?.activeKilocalories,
                 summary?.bmrKilocalories,
                 summary?.totalKilocalories,
-            ) ?: CaloriesModel(0, null, null).takeIf { summaryPart is Part.Loaded },
+            ) ?: DayCalories(0, null, null).takeIf { summaryPart is Part.Loaded },
             sleep = sleep,
             vitals = vitals,
             heartRate = heartRate,
@@ -362,31 +363,6 @@ object TodayModelBuilder {
         activities = Section.Hidden,
         summaryError = error,
     )
-
-    /**
-     * Calories of the day (docs/ux-home.md section 5.4, ux-activity-extras.md §6 arithmetic): total
-     * = active + resting (BMR) when both exist, else Garmin's total; resting = round(total) −
-     * round(active), so the parts add up to the shown total. No bar (parts null) when resting is
-     * missing or 0, active is negative or resting exceeds the total. Null without any total.
-     */
-    fun calories(active: Double?, resting: Double?, total: Double?): CaloriesModel? {
-        val sum = if (active != null && resting != null) active + resting else total
-        val shown = sum?.roundToInt()?.takeIf { it > 0 } ?: return null
-        val activeRounded = active?.roundToInt()
-        val restingPart = activeRounded?.let { shown - it }
-        val valid =
-            activeRounded != null && activeRounded >= 0 && resting != null && resting > 0.0 &&
-                restingPart != null && restingPart in 1..shown
-        return if (valid) {
-            CaloriesModel(
-                shown,
-                activeRounded,
-                restingPart,
-            )
-        } else {
-            CaloriesModel(shown, null, null)
-        }
-    }
 
     /**
      * The evening "Tonight: Garmin sleep need" line (ux-home.md section 5.5, D6): on today only,

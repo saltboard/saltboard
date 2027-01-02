@@ -32,6 +32,7 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.saltboard.core.legal.OssLicense
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.time.DateRange
@@ -85,6 +86,11 @@ internal fun SaltboardNavHost(
     val taps = rememberTapNavigator(navController)
     val openMetric: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
         taps.open(MetricDetailRoute(metric.name, date.toString(), range.name))
+    }
+    // The card of Trends shows the active calories alone, and so does what it opens.
+    val openTrend: (DetailMetric, LocalDate, DetailRange) -> Unit = { metric, date, range ->
+        val view = CaloriesView.Active.name
+        taps.open(MetricDetailRoute(metric.name, date.toString(), range.name, view))
     }
     val openActivities: (ActivityGroup?, DateRange?) -> Unit = { group, range ->
         taps.open(
@@ -226,7 +232,7 @@ internal fun SaltboardNavHost(
                         length = trendsLength.value,
                         onLength = { trendsLength.value = it },
                         onOpenDay = { date -> taps.open(DayRoute(date.toString())) },
-                        onOpenMetric = openMetric,
+                        onOpenMetric = openTrend,
                         onOpenActivities = openActivities,
                         reselectSignal = reselects[TopLevelDestination.Trends] ?: 0,
                     )
@@ -332,6 +338,7 @@ internal fun SaltboardNavHost(
                                 ?: LocalAppClock.current.today(),
                         range = DetailRange.fromName(route.range),
                         onBack = { navController.popBackStack() },
+                        caloriesView = CaloriesView.fromName(route.caloriesView),
                     )
                 }
                 destination<FilteredActivitiesRoute>(controller) { entry ->

@@ -189,6 +189,12 @@
         <item quantity="many">%d minut</item>
         <item quantity="other">%d minuty</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s minuta intensywności</item>
+        <item quantity="few">%1$s minuty intensywności</item>
+        <item quantity="many">%1$s minut intensywności</item>
+        <item quantity="other">%1$s minuty intensywności</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d sekunda</item>
         <item quantity="few">%d sekundy</item>

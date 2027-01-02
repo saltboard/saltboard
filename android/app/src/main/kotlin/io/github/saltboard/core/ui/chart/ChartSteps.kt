@@ -23,7 +23,7 @@ import io.github.saltboard.R
 internal fun Modifier.chartSteps(
     count: Int,
     current: Int?,
-    text: (Int) -> String,
+    text: @Composable (Int) -> String,
     onStep: (Int) -> Unit,
 ): Modifier {
     if (count == 0) return this
@@ -33,8 +33,9 @@ internal fun Modifier.chartSteps(
         onStep((from + by).coerceIn(0, count - 1))
         return true
     }
+    val marked = current?.let { text(it) }
     return semantics {
-        current?.let { stateDescription = text(it) }
+        marked?.let { stateDescription = it }
         customActions = listOf(
             CustomAccessibilityAction(previousLabel) { step(from = current ?: count, by = -1) },
             CustomAccessibilityAction(nextLabel) { step(from = current ?: -1, by = 1) },

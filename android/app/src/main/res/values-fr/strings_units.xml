@@ -163,6 +163,11 @@
         <item quantity="many">%d de minutes</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s minute intensive</item>
+        <item quantity="many">%1$s de minutes intensives</item>
+        <item quantity="other">%1$s minutes intensives</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d seconde</item>
         <item quantity="many">%d de secondes</item>

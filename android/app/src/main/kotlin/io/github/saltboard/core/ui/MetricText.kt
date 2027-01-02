@@ -25,7 +25,7 @@ fun DetailMetric.titleRes(): Int = when (this) {
     DetailMetric.Sleep -> R.string.trends_sleep_title
     DetailMetric.Steps -> R.string.metric_steps
     DetailMetric.Intensity -> R.string.metric_intensity_minutes
-    DetailMetric.Calories -> R.string.metric_active_kcal
+    DetailMetric.Calories -> R.string.today_calories
     DetailMetric.Distance -> R.string.metric_distance
     DetailMetric.Weight -> R.string.trends_weight_title
     DetailMetric.Vo2Max -> R.string.fitness_vo2max

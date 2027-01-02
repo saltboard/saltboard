@@ -5,6 +5,7 @@ package io.github.saltboard.feature.today
 
 import androidx.compose.runtime.Composable
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.data.model.TodayCard
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.shippedLanguages
@@ -113,10 +114,10 @@ class TodayUpperCardsFitTest(language: String) : TodayFitTest(language) {
                 cards = listOf(TodayCard.Intensity, TodayCard.BodyBattery),
             )
         },
-        "calories" to { CaloriesCard(CaloriesModel(2_345, 1_234, 1_111), onOpen = {}) },
-        "usual calories" to { CaloriesCard(CaloriesModel(2_087, 487, 1_600), onOpen = {}) },
+        "calories" to { CaloriesCard(DayCalories(2_345, 1_234, 1_111), onOpen = {}) },
+        "usual calories" to { CaloriesCard(DayCalories(2_087, 487, 1_600), onOpen = {}) },
         "total only" to {
-            CaloriesCard(CaloriesModel(0, null, null), {}, caption = CaloriesCaption.AfterSync)
+            CaloriesCard(DayCalories(0, null, null), {}, caption = CaloriesCaption.AfterSync)
         },
         "missing calories" to { CaloriesCard(null, onOpen = {}) },
     )

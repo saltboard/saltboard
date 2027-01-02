@@ -350,25 +350,34 @@ object MetricDetailMath {
     /**
      * The plotted series for [range] ending on [date]: one point per day, or for 1Y one point per
      * ISO week (mean of the valid days, or the total for [DetailMetric.weeklyTotal]). Weeks are
-     * clipped to the window.
+     * clipped to the window; [uncounted] is the day that a week leaves out ([countedDays]).
      */
     fun series(
         metric: DetailMetric,
         data: HistoryData,
         date: LocalDate,
         range: DetailRange,
+        uncounted: LocalDate? = null,
     ): List<HistoryPoint> {
         val days = window(date, range).days()
         if (!range.isLong) {
             return days.map { d ->
-                HistoryPoint(d, d, data.primary[d], data.secondary[d], data.secondary[d])
+                HistoryPoint(
+                    start = d,
+                    end = d,
+                    value = data.primary[d],
+                    secondary = data.secondary[d],
+                    low = data.secondary[d],
+                    firstPart = data.knownPart(metric, d),
+                )
             }
         }
         return days.groupBy { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
             .entries
             .sortedBy { it.key.toEpochDay() }
             .map { (_, weekDays) ->
-                val values = weekDays.map { data.primary[it] }
+                val counted = data.countedDays(weekDays, uncounted)
+                val values = counted.map { data.primary[it] }
                 val secondary = weekDays.map { data.secondary[it] }
                 val value = if (metric.weeklyTotal) {
                     TrendMath.sum(
@@ -383,6 +392,7 @@ object MetricDetailMath {
                     value,
                     TrendMath.mean(secondary),
                     TrendMath.mean(secondary),
+                    data.weekPart(metric, counted),
                 )
             }
     }

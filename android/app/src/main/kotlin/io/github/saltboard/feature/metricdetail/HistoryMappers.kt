@@ -4,6 +4,7 @@
 package io.github.saltboard.feature.metricdetail
 
 import io.github.saltboard.core.metric.BodyCompositionMath
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
@@ -27,6 +28,7 @@ object HistoryMappers {
 
     fun fromDailySummaries(metric: DetailMetric, days: List<DailySummaryV2>): HistoryData {
         val primary = mutableMapOf<LocalDate, Double>()
+        val firstPart = mutableMapOf<LocalDate, Double>()
         val secondary = mutableMapOf<LocalDate, Double>()
         val goal = mutableMapOf<LocalDate, Double>()
         val charge = mutableMapOf<LocalDate, Double>()
@@ -48,7 +50,10 @@ object HistoryMappers {
 
                 DetailMetric.Intensity -> d.intensityMinutes?.total?.toDouble()
 
-                DetailMetric.Calories -> d.calories?.burnedActive
+                // The whole number of Today's card.
+                DetailMetric.Calories -> d.calories?.let {
+                    DayCalories.of(it.burnedActive, it.burnedTotal)?.total?.toDouble()
+                }
 
                 DetailMetric.Distance -> d.movement?.steps?.distanceInMeters?.takeIf {
                     it > 0
@@ -57,6 +62,7 @@ object HistoryMappers {
                 else -> null
             }
             if (value != null) primary[day] = value
+            firstPart(metric, d)?.let { firstPart[day] = it }
             val second: Double? = when (metric) {
                 DetailMetric.BodyBattery -> d.bodyBattery?.minValue?.toDouble()
                 DetailMetric.Spo2 -> d.pulseOx?.minValue?.takeIf { it > 0 }
@@ -78,11 +84,22 @@ object HistoryMappers {
         }
         return HistoryData(
             primary = primary,
+            firstPart = firstPart,
             secondary = secondary,
             goal = goal,
             charge = charge,
             latest = latest,
         )
+    }
+
+    /** [HistoryData.firstPart]; the moderate minutes only where the vigorous ones are known too. */
+    private fun firstPart(metric: DetailMetric, day: DailySummaryV2): Double? = when (metric) {
+        DetailMetric.Calories -> day.calories?.burnedActive
+
+        DetailMetric.Intensity ->
+            day.intensityMinutes?.takeIf { it.vigorous != null }?.moderate?.toDouble()
+
+        else -> null
     }
 
     fun fromHrv(summaries: List<HrvSummary>): HistoryData {

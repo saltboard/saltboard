@@ -143,6 +143,10 @@
         <item quantity="one">%d Minute</item>
         <item quantity="other">%d Minuten</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s Intensitätsminute</item>
+        <item quantity="other">%1$s Intensitätsminuten</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d Sekunde</item>
         <item quantity="other">%d Sekunden</item>

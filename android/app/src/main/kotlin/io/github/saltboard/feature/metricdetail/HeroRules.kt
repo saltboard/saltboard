@@ -30,6 +30,8 @@ import io.github.saltboard.data.model.FitnessAge
  * @property gap why there is no value; null while it loads.
  * @property qualifier Garmin's own word for the [value]; none without one, where [gap] says why.
  * @property usual the comparison with the usual, where neither [gap] nor [qualifier] says more.
+ * @property parts what [value] is the sum of, for a metric in two parts.
+ * @property soFar the day runs and its [value] does not count yet ([uncountedDay]): no comparison.
  */
 internal data class DayHero(
     val value: Double?,
@@ -37,6 +39,8 @@ internal data class DayHero(
     val gap: HeroGap?,
     @StringRes val qualifier: Int?,
     val usual: Usual?,
+    val parts: PartNumbers? = null,
+    val soFar: Boolean = false,
 )
 
 /** The [DayHero] of the shown day, a weigh-in in [units]. */
@@ -52,12 +56,15 @@ internal fun MetricDetailUiState.dayHero(units: UnitSystem): DayHero {
     val value = MetricEmptyRules.heroValue(metric, known, dayLoaded)
     val gap = heroGap(value)
     val qualifier = qualifierRes(metric, history.labels[date], value)
+    val soFar = value != null && date == uncountedDay
     return DayHero(
         value = value,
         weighIn = weighIn,
         gap = gap,
         qualifier = qualifier,
-        usual = value?.takeIf { gap == null && qualifier == null }?.let { usual(it) },
+        usual = value?.takeIf { gap == null && qualifier == null && !soFar }?.let { usual(it) },
+        parts = dayParts(),
+        soFar = soFar,
     )
 }
 

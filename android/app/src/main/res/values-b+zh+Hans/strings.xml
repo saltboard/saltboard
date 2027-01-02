@@ -40,7 +40,6 @@
     <string name="metric_steps">步数</string>
     <string name="metric_distance">距离</string>
     <string name="metric_intensity_minutes">强度分钟数</string>
-    <string name="metric_active_kcal">活动卡路里</string>
     <string name="metric_body_battery">身体电量</string>
     <string name="metric_stress">压力</string>
     <string name="metric_sleep_score">睡眠分数</string>

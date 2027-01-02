@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.ui.Section
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.model.DailySummary
@@ -291,7 +292,7 @@ enum class CaloriesCaption {
  */
 fun caloriesCaption(
     state: DayDataState,
-    calories: CaloriesModel?,
+    calories: DayCalories?,
     isToday: Boolean,
 ): CaloriesCaption? = when {
     calories == null || state.isUnreachable -> null

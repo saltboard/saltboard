@@ -45,11 +45,11 @@ enum class HeroGap {
 object MetricEmptyRules {
     /**
      * Counters may show 0 (docs/ux-empty-states.md section 2); every other metric is a measurement.
+     * The calories are none of them: a body always uses energy, so a missing value is unknown.
      */
     private val COUNTERS = setOf(
         DetailMetric.Steps,
         DetailMetric.Intensity,
-        DetailMetric.Calories,
         DetailMetric.Distance,
     )
 

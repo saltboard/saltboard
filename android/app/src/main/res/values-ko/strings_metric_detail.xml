@@ -80,7 +80,7 @@
     <string name="metric_about_sleep">깨어 있던 시간을 뺀 매일 밤의 총수면 시간이에요. 성인은 대부분 %1$s시간 이상 잘 때 컨디션이 가장 좋아요.</string>
     <string name="metric_about_steps">워치가 매일 센 걸음 수예요.</string>
     <string name="metric_about_intensity">중간 강도 활동 시간에 고강도 활동 시간의 두 배를 더한 값이에요. WHO는 일주일에 %1$s분 이상을 권장해요.</string>
-    <string name="metric_about_active_kcal">휴식 칼로리와 별도로 몸을 움직여 소모한 에너지예요.</string>
+    <string name="metric_about_calories">합계는 몸이 하루에 쓰는 에너지이고, 두 부분으로 나뉘어요. 활동 칼로리는 몸을 움직여 소모한 에너지, 휴식 칼로리는 쉴 때 몸에 필요한 에너지예요.</string>
     <string name="metric_about_distance">활동을 포함해 매일 걷거나 달린 거리예요.</string>
     <string name="metric_about_sleep_need">Garmin 필요 수면 시간: Garmin이 나이, 활동, 최근 수면, 낮잠, HRV로 필요한 수면 시간을 추정해요. Saltboard는 Garmin의 수치를 보여 줄 뿐이며 의학적 조언이 아니에요.</string>
     <string name="metric_sleep_need_lower_good_sleep">최근에 잘 자서 줄었어요</string>
@@ -115,4 +115,17 @@
     <string name="metric_bb_view_range">하루 범위</string>
     <string name="metric_bb_view_charge">밤사이 충전</string>
     <string name="metric_bb_charge_series">Body Battery 밤사이 충전</string>
+    <string name="metric_parts_calories">활동 %1$s · 휴식 %2$s</string>
+    <string name="metric_parts_intensity">중간 강도 %1$s · 고강도 %2$s %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: 중간 강도 %3$s, 고강도 %4$s, 두 배로 계산</string>
+    <string name="metric_part_active">활동 %1$s</string>
+    <string name="metric_part_resting">휴식 %1$s</string>
+    <string name="metric_part_moderate">중간 강도 %1$s</string>
+    <string name="metric_part_vigorous">고강도 %1$s %2$s</string>
+    <string name="metric_part_total_only">합계만</string>
+    <string name="metric_parts_daily_average">하루 평균</string>
+    <string name="metric_parts_sum">합계</string>
+    <string name="metric_parts_vigorous_double">고강도 시간은 두 배로 계산해요</string>
+    <string name="metric_calories_view_all">전체</string>
+    <string name="metric_calories_view_active">활동</string>
 </resources>

@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.me
 
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.FitnessMath
 import io.github.saltboard.core.metric.Vo2Sport
@@ -69,7 +70,11 @@ object AllMetrics {
 
         DetailMetric.Intensity -> day.intensityMinutes?.toDouble()
 
-        DetailMetric.Calories -> day.activeKilocalories
+        DetailMetric.Calories -> DayCalories.of(
+            day.activeKilocalories,
+            day.bmrKilocalories,
+            day.totalKilocalories,
+        )?.total?.toDouble()
 
         DetailMetric.Distance -> day.totalDistanceMeters?.toDouble()
 
@@ -126,7 +131,9 @@ object AllMetrics {
 
         DetailMetric.Intensity -> day.intensityMinutes?.total?.toDouble()
 
-        DetailMetric.Calories -> day.calories?.burnedActive
+        DetailMetric.Calories -> day.calories?.let {
+            DayCalories.of(it.burnedActive, it.burnedTotal)?.total?.toDouble()
+        }
 
         DetailMetric.Distance -> day.movement?.steps?.distanceInMeters
 

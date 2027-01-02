@@ -94,7 +94,7 @@
     <string name="metric_about_sleep">Общее время сна за ночь без периодов бодрствования. Большинству взрослых лучше всего спать %1$s часов и больше.</string>
     <string name="metric_about_steps">Шаги, которые часы насчитали за день.</string>
     <string name="metric_about_intensity">Минуты умеренной активности плюс удвоенные минуты высокой интенсивности. ВОЗ рекомендует не менее %1$s в неделю.</string>
-    <string name="metric_about_active_kcal">Энергия, потраченная на движение, сверх расхода в покое.</string>
+    <string name="metric_about_calories">Общее число — это энергия, которую тело расходует за день. Оно состоит из двух частей: активные калории тратятся на движение, а калории в покое нужны телу и без движения.</string>
     <string name="metric_about_distance">Расстояние, пройденное пешком за день, включая занятия.</string>
     <string name="metric_about_sleep_need">Потребность во сне по Garmin: Garmin оценивает, сколько сна вам нужно, по возрасту, активности, недавнему сну, дневному сну и ВСР. Saltboard показывает число Garmin; это не медицинская рекомендация.</string>
     <string name="metric_sleep_need_lower_good_sleep">Меньше после недавнего хорошего сна</string>
@@ -129,4 +129,17 @@
     <string name="metric_bb_view_range">Диапазон за день</string>
     <string name="metric_bb_view_charge">Заряд за ночь</string>
     <string name="metric_bb_charge_series">Заряд Body Battery за ночь</string>
+    <string name="metric_parts_calories">активных %1$s · в покое %2$s</string>
+    <string name="metric_parts_intensity">умеренных %1$s · интенсивных %2$s %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: умеренных %3$s, интенсивных %4$s, считаются вдвойне</string>
+    <string name="metric_part_active">Активные %1$s</string>
+    <string name="metric_part_resting">В покое %1$s</string>
+    <string name="metric_part_moderate">Умеренные %1$s</string>
+    <string name="metric_part_vigorous">Интенсивные %1$s %2$s</string>
+    <string name="metric_part_total_only">Только итог</string>
+    <string name="metric_parts_daily_average">В среднем за день</string>
+    <string name="metric_parts_sum">Всего</string>
+    <string name="metric_parts_vigorous_double">Интенсивные минуты считаются вдвойне</string>
+    <string name="metric_calories_view_all">Все</string>
+    <string name="metric_calories_view_active">Активные</string>
 </resources>

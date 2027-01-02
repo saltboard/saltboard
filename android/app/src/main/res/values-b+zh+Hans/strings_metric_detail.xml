@@ -81,7 +81,7 @@
     <string name="metric_about_sleep">每晚的总睡眠时间，不含清醒时间。大多数成年人睡 %1$s 小时或以上状态最好。</string>
     <string name="metric_about_steps">手表每天记录的步数。</string>
     <string name="metric_about_intensity">中等强度活动分钟数加上两倍的高强度分钟数。世界卫生组织建议每周至少 %1$s 分钟。</string>
-    <string name="metric_about_active_kcal">在静息消耗之外，通过活动消耗的能量。</string>
+    <string name="metric_about_calories">总量是身体一天消耗的能量，分为两部分：活动卡路里通过活动消耗，静息卡路里是身体在静息时所需的能量。</string>
     <string name="metric_about_distance">每天步行和跑步的距离，包括活动。</string>
     <string name="metric_about_sleep_need">Garmin 睡眠需求：Garmin 根据你的年龄、活动、近期睡眠、小睡和 HRV 估算你需要的睡眠时间。Saltboard 显示的是 Garmin 的数值，并非医疗建议。</string>
     <string name="metric_sleep_need_lower_good_sleep">近期睡得好，需求降低</string>
@@ -116,4 +116,17 @@
     <string name="metric_bb_view_range">每日范围</string>
     <string name="metric_bb_view_charge">夜间充电</string>
     <string name="metric_bb_charge_series">Body Battery 夜间充电</string>
+    <string name="metric_parts_calories">活动 %1$s · 静息 %2$s</string>
+    <string name="metric_parts_intensity">中等强度 %1$s · 高强度 %2$s %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s，%2$s：中等强度 %3$s，高强度 %4$s，按两倍计算</string>
+    <string name="metric_part_active">活动 %1$s</string>
+    <string name="metric_part_resting">静息 %1$s</string>
+    <string name="metric_part_moderate">中等强度 %1$s</string>
+    <string name="metric_part_vigorous">高强度 %1$s %2$s</string>
+    <string name="metric_part_total_only">仅总量</string>
+    <string name="metric_parts_daily_average">每日平均</string>
+    <string name="metric_parts_sum">合计</string>
+    <string name="metric_parts_vigorous_double">高强度分钟数按两倍计算</string>
+    <string name="metric_calories_view_all">全部</string>
+    <string name="metric_calories_view_active">活动</string>
 </resources>

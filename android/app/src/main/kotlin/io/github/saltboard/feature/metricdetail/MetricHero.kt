@@ -28,7 +28,6 @@ import io.github.saltboard.core.ui.openGarminConnectApp
 import io.github.saltboard.core.ui.signed
 import io.github.saltboard.core.ui.spokenDuration
 import io.github.saltboard.core.ui.spokenList
-import io.github.saltboard.core.ui.spokenMetricValue
 import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
@@ -65,7 +64,8 @@ private fun whyEmptyRes(metric: DetailMetric): Int? = when (metric) {
 
 /**
  * The head of a metric with one value a day ([DayHero]): the value with its unit, then the weigh-in
- * it is from, why there is none, Garmin's word for it, or how it stands to the usual.
+ * it is from or its two parts, why there is none, Garmin's word for it, or how it stands to the
+ * usual.
  */
 @Composable
 internal fun DailyHero(state: MetricDetailUiState) {
@@ -76,10 +76,12 @@ internal fun DailyHero(state: MetricDetailUiState) {
     val usual = hero.usual?.let { usualLine(metric, it) }
     // Units as words for TalkBack ("80.4 kilograms", design.md 8), never the symbol. Without a
     // value and a reason for the gap the value is still loading.
-    val spokenValue = hero.value?.let { spokenMetricValue(metric, it) }
-        ?: gap ?: stringResource(R.string.metric_loading_value)
+    val spokenDay = hero.value?.let { state.spokenDay(it, hero.parts) } ?: spokenParts(
+        state.spokenTitle(),
+        gap ?: stringResource(R.string.metric_loading_value),
+    )
     val spokenWeighIn = hero.weighIn?.let { weightHeroLines(it, state.today, spoken = true) }
-    val spoken = listOf(stringResource(metric.titleRes()), spokenValue) +
+    val spoken = listOf(spokenDay) +
         spokenWeighIn.orEmpty() + listOfNotNull(qualifier, usual?.spoken)
     DetailHero(spokenList(spoken)) {
         HeroValue(
@@ -88,6 +90,7 @@ internal fun DailyHero(state: MetricDetailUiState) {
             muted = hero.weighIn?.outOfDate == true,
         )
         hero.weighIn?.let { WeighInLines(it, state.today) }
+        PartsLines(metric, hero)
         when {
             state.weightHeroLine == WeightHeroLine.Loading -> WeighInLinePlaceholder()
             gap != null -> HeroNote(gap)
@@ -95,6 +98,13 @@ internal fun DailyHero(state: MetricDetailUiState) {
             usual != null -> HeroUsual(usual)
         }
     }
+}
+
+/** A metric in two parts: both of the day, and that a running day has only some of them so far. */
+@Composable
+private fun PartsLines(metric: DetailMetric, hero: DayHero) {
+    hero.parts?.let { HeroNote(partsText(metric, it)) }
+    if (hero.soFar) HeroNote(stringResource(R.string.trends_today_so_far))
 }
 
 /** Weight: the weigh-in's own date, never implying it is the selected day, and its composition. */

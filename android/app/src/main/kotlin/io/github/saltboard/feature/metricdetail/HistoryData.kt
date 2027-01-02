@@ -11,6 +11,12 @@ import java.time.LocalDate
 /** Accumulated history of one metric, by calendar date. */
 data class HistoryData(
     val primary: Map<LocalDate, Double> = emptyMap(),
+    /**
+     * The first of the two parts that [primary] is the sum of: the active calories, the moderate
+     * minutes. The calories have it also on a day without a total (docs/ux-metric-detail.md "Two
+     * parts").
+     */
+    val firstPart: Map<LocalDate, Double> = emptyMap(),
     /** Second series: HRV 7-day average, lowest SpO2, Body Battery low, sleep score. */
     val secondary: Map<LocalDate, Double> = emptyMap(),
     /** Garmin's word for the day: HRV status, sleep score qualifier. */
@@ -44,6 +50,7 @@ data class HistoryData(
 ) {
     operator fun plus(other: HistoryData) = HistoryData(
         primary + other.primary,
+        firstPart + other.firstPart,
         secondary + other.secondary,
         labels + other.labels,
         bandLow + other.bandLow,
@@ -129,4 +136,6 @@ data class HistoryPoint(
     val value: Double?,
     val secondary: Double?,
     val low: Double?,
+    /** The first part of [value]; null for a metric without parts and where they are unknown. */
+    val firstPart: Double? = null,
 )

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.stats.TrendMath
 import io.github.saltboard.core.ui.chart.DayPoint
 import io.github.saltboard.core.ui.components.CARD_LIST_GAP
@@ -137,7 +138,7 @@ private fun PreviewDay(dark: Boolean = false) {
                 MissingReason.NotSynced,
                 onOpen = {},
             )
-            CaloriesCard(CaloriesModel(1_337, 211, 1_126), onOpen = {})
+            CaloriesCard(DayCalories(1_337, 211, 1_126), onOpen = {})
             SleepCard(PreviewNight, onOpen = {}, insight = Insight(InsightRule.R4, 3))
             ChangeAndStressRow(
                 BodyBatteryStressModel(PreviewBodyBattery, PreviewStress),

@@ -165,6 +165,11 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <!-- TalkBack, intensity minutes (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s intensity minute</item>
+        <item quantity="other">%1$s intensity minutes</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>

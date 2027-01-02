@@ -37,6 +37,9 @@ import io.github.saltboard.core.ui.theme.SaltboardTheme
  * @param tooltip text of the marker for bar i; defaults to the label + value + [unit].
  * @param band the person's usual range (sleep), the baseline band ([baselineBandColors]) behind
  *   the bars; the bars keep their colours and highlight, which already mark the selected bar.
+ * @param parts draws every bar in two parts, the first in [color]. Such bars do not fade beside the
+ *   highlighted one: at 40% the parts look alike, and the dot marks the bar.
+ * @param spoken what TalkBack reads for bar i; defaults to [tooltip].
  */
 @Composable
 fun SaltboardColumnChart(
@@ -56,6 +59,8 @@ fun SaltboardColumnChart(
     referenceLines: List<ChartReferenceLine> = emptyList(),
     onSelect: ((Int) -> Unit)? = null,
     band: ClosedFloatingPointRange<Double>? = null,
+    parts: ColumnParts? = null,
+    spoken: (@Composable (Int) -> String)? = null,
 ) {
     val count = values.size
     val baseColor = if (color == Color.Unspecified) SaltboardTheme.colors.seriesSteps else color
@@ -69,6 +74,7 @@ fun SaltboardColumnChart(
     val yTicks = remember(dataMax) { niceTicks(0.0, dataMax, includeZero = true) }
     val slot = 1f / count.coerceAtLeast(1)
     fun center(i: Int): Float = (i + 0.5f) * slot
+    val marker = columnMarker(tooltip, labels, values, unit)
 
     ChartCanvas(
         modifier = modifier,
@@ -90,7 +96,8 @@ fun SaltboardColumnChart(
             }
         },
         fractionOfIndex = { center(it) },
-        tooltipText = tooltip ?: { i -> columnTooltip(labels.getOrNull(i), values[i], unit) },
+        tooltipText = marker,
+        spokenText = spoken ?: { marker(it) },
         contentDescription = contentDescription,
         onSelect = onSelect,
     ) { plot, span, yToPx, selected ->
@@ -98,6 +105,19 @@ fun SaltboardColumnChart(
         val barWidth = plot.width * slot * 0.6f
         values.forEachIndexed { i, value ->
             if (value == null || value <= 0.0) return@forEachIndexed
+            if (parts != null) {
+                drawColumnInParts(
+                    parts = parts,
+                    firstColor = baseColor,
+                    share = parts.share(i, value),
+                    bar = Rect(
+                        offset = Offset(span.xAt(center(i)) - barWidth / 2, yToPx(value)),
+                        size = Size(barWidth, plot.bottom - yToPx(value)),
+                    ),
+                    corners = corners,
+                )
+                return@forEachIndexed
+            }
             val c = barColors?.getOrNull(i) ?: baseColor
             drawColumn(
                 color = if (isEmphasized(i, highlightIndex, selected)) c else c.copy(alpha = 0.4f),
@@ -128,7 +148,7 @@ private fun isEmphasized(i: Int, highlightIndex: Int?, selected: Int?): Boolean 
  * One column from [topLeft] down to [bottom], [width] wide, 4 dp top corners (design.md §5) in
  * the app's [corners].
  */
-private fun DrawScope.drawColumn(
+internal fun DrawScope.drawColumn(
     color: Color,
     topLeft: Offset,
     width: Float,
@@ -148,6 +168,14 @@ private fun columnLabels(labels: List<String>, center: (Int) -> Float): List<Axi
     labels.mapIndexedNotNull { i, text ->
         text.takeIf { it.isNotEmpty() }?.let { AxisLabel(center(i), it) }
     }
+
+/** The marker texts of a column chart: the caller's [tooltip] or the default one. */
+private fun columnMarker(
+    tooltip: ((Int) -> String)?,
+    labels: List<String>,
+    values: List<Double?>,
+    unit: String,
+): (Int) -> String = tooltip ?: { i -> columnTooltip(labels.getOrNull(i), values[i], unit) }
 
 /** Default marker text of a column: "‹label› · ‹value unit›", "–" for a missing value. */
 private fun columnTooltip(label: String?, value: Double?, unit: String): String = listOfNotNull(

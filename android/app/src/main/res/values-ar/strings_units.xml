@@ -234,6 +234,14 @@
         <item quantity="many">&#x200F;%d دقيقة</item>
         <item quantity="other">&#x200F;%d دقيقة</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="zero">&#x200F;%1$s دقيقة شدة</item>
+        <item quantity="one">دقيقة شدة واحدة</item>
+        <item quantity="two">دقيقتا شدة</item>
+        <item quantity="few">&#x200F;%1$s دقائق شدة</item>
+        <item quantity="many">&#x200F;%1$s دقيقة شدة</item>
+        <item quantity="other">&#x200F;%1$s دقيقة شدة</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="zero">&#x200F;%d ثانية</item>
         <item quantity="one">ثانية واحدة</item>

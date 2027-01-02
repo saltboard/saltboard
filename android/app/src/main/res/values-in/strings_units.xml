@@ -125,6 +125,9 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d menit</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="other">%1$s menit intensitas</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d detik</item>
     </plurals>

@@ -82,7 +82,7 @@
     <string name="metric_about_sleep">අවදියෙන් සිටි කාලය හැර, එක් එක් රාත්‍රියේ නිදාගත් මුළු කාලය. බොහෝ වැඩිහිටියන්ට පැය %1$s හෝ ඊට වැඩි නින්දක් ගැළපේ.</string>
     <string name="metric_about_steps">ඔබේ ඔරලෝසුව දිනපතා ගණන් කළ පියවර.</string>
     <string name="metric_about_intensity">මධ්‍යම වෑයමේ මිනිත්තු සහ දැඩි වෑයමේ මිනිත්තු දෙගුණයක එකතුව. WHO සතියකට අවම වශයෙන් මිනිත්තු %1$sක් යෝජනා කරයි.</string>
-    <string name="metric_about_active_kcal">විවේකයේදී දැවෙන ශක්තියට අමතරව, චලනයෙන් දැවුණු ශක්තිය.</string>
+    <string name="metric_about_calories">එකතුව යනු සිරුර දවසකදී වැය කරන ශක්තියයි. එයට කොටස් දෙකක් ඇත: සක්‍රිය කැලරි චලනයෙන් දැවේ, විවේක කැලරි යනු විවේකයේදී සිරුරට අවශ්‍ය ශක්තියයි.</string>
     <string name="metric_about_distance">ව්‍යායාමද ඇතුළුව, දිනපතා පයින් ගිය දුර.</string>
     <string name="metric_about_sleep_need">අවශ්‍ය නින්ද (Garmin): ඔබේ වයස, ක්‍රියාකාරකම්, මෑත නින්ද, කෙටි නින්ද සහ HRV අනුව ඔබට කොපමණ නින්දක් අවශ්‍යද යන්න Garmin ඇස්තමේන්තු කරයි. Saltboard පෙන්වන්නේ Garmin හි අගයයි; එය වෛද්‍ය උපදෙසක් නොවේ.</string>
     <string name="metric_sleep_need_lower_good_sleep">මෑත හොඳ නින්දෙන් පසු අඩුයි</string>
@@ -117,4 +117,17 @@
     <string name="metric_bb_view_range">දවසේ පරාසය</string>
     <string name="metric_bb_view_charge">රෑ ආරෝපණය</string>
     <string name="metric_bb_charge_series">Body Battery රෑ ආරෝපණය</string>
+    <string name="metric_parts_calories">සක්‍රිය %1$s · විවේක %2$s</string>
+    <string name="metric_parts_intensity">මධ්‍යම %1$s · දැඩි %2$s %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: මධ්‍යම %3$s, දැඩි %4$s, දෙගුණයක් ලෙස ගණන් ගැනේ</string>
+    <string name="metric_part_active">සක්‍රිය %1$s</string>
+    <string name="metric_part_resting">විවේක %1$s</string>
+    <string name="metric_part_moderate">මධ්‍යම %1$s</string>
+    <string name="metric_part_vigorous">දැඩි %1$s %2$s</string>
+    <string name="metric_part_total_only">එකතුව පමණයි</string>
+    <string name="metric_parts_daily_average">දෛනික සාමාන්‍යය</string>
+    <string name="metric_parts_sum">මුළු එකතුව</string>
+    <string name="metric_parts_vigorous_double">දැඩි මිනිත්තු දෙගුණයක් ලෙස ගණන් ගැනේ</string>
+    <string name="metric_calories_view_all">සියල්ල</string>
+    <string name="metric_calories_view_active">සක්‍රිය</string>
 </resources>
