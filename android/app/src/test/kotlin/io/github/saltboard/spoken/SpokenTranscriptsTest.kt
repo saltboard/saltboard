@@ -49,7 +49,10 @@ abstract class SpokenTranscriptsTest(private val name: String) {
             .joinToString("\n\n", postfix = "\n")
 
         val file = File(FOLDER, "$name.txt")
-        if (System.getProperty(WRITE) != null) file.apply { parentFile.mkdirs() }.writeText(text)
+        if (System.getProperty(WRITE) != null) {
+            FOLDER.mkdirs()
+            file.writeText(text)
+        }
         val rules = SpokenRules(LANGUAGE, compose.activity.resources)
         val broken = SpokenExceptions.check(
             case.screen,
