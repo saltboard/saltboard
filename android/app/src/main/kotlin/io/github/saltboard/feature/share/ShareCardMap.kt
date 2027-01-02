@@ -95,7 +95,7 @@ internal fun MapCard(model: ShareCardModel, modifier: Modifier) {
     Box(modifier.clip(shape).border(9.dp, Color.White, shape)) {
         Canvas(Modifier.fillMaxSize()) {
             // The height of the card can be a frame ahead of the image.
-            if (image == null || bitmap == null || image.cardHeightPx != size.height.toInt()) {
+            if (image == null || bitmap == null) {
                 drawRect(MapStyles.land(model.palette.darkMap))
                 val route = model.tracks.routes.flatten()
                 shareMapCamera(route, size.width.toInt(), size.height.toInt())?.let { camera ->

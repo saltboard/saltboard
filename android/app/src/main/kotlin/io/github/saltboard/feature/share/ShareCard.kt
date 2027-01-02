@@ -94,7 +94,7 @@ fun ShareCard(
                 val map = Modifier.onSizeChanged { onMapHeight(it.height) }
                 when {
                     !mapShown -> Spacer(Modifier)
-                    model.mapMode == ShareMapMode.Map -> MapCard(model, map)
+                    model.mapMode == ShareMapMode.Map && model.mapImage != null -> MapCard(model, map)
                     else -> RouteOnly(model, map)
                 }
                 Box(

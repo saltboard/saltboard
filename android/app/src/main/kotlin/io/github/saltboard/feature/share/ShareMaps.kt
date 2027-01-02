@@ -8,12 +8,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.setValue
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * What a map image is taken for. It is shown only for an equal key, so never in another format,
@@ -82,30 +81,17 @@ internal fun rememberShareMaps(
     card: ShareCardModel,
     heights: Map<ShareFormat, Int>,
 ): Map<ShareFormat, ShareMap> {
-    val maps = remember { ShareMaps() }
     val source by rememberUpdatedState(rememberShareMapSource())
     val route = remember(card.tracks) { card.tracks.routes.flatten() }
-    val wanted = card.mapWanted
-    val keys = if (wanted) {
-        heights.mapValues { (format, height) ->
-            ShareMapKey(format, height, card.palette.darkMap, route)
-        }
-    } else {
-        emptyMap()
-    }
-    val inOrder by rememberUpdatedState(keys.values.sortedBy { it.format != card.format })
-    LaunchedEffect(route) { maps.keepOnly(route) }
-    LaunchedEffect(wanted) { if (!wanted) maps.forgetFailures() }
-    LaunchedEffect(maps) {
-        // A newer one ends the one before it first, so there is never more than one snapshotter.
-        snapshotFlow { inOrder.firstOrNull { maps[it] == null } }.collectLatest { key ->
-            if (key != null) {
-                val image = withTimeoutOrNull(SHARE_MAP_TIMEOUT) { source.take(key) }
-                maps[key] = ShareMap(image, failed = image == null)
-            }
+    val dark = card.palette.darkMap
+    val height = heights[card.format]
+    var map by remember { mutableStateOf(ShareMap()) }
+    LaunchedEffect(card.mapMode, route, dark, card.format, height) {
+        map = ShareMap()
+        if (card.mapMode == ShareMapMode.Map && route.size >= 2 && height != null) {
+            val image = source.take(ShareMapKey(card.format, height, dark, route))
+            map = ShareMap(image, failed = image == null)
         }
     }
-    return ShareFormat.entries.associateWith { format ->
-        keys[format]?.let { maps[it] } ?: ShareMap()
-    }
+    return ShareFormat.entries.associateWith { if (it == card.format) map else ShareMap() }
 }

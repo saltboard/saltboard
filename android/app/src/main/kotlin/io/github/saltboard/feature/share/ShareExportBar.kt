@@ -63,7 +63,7 @@ internal fun ShareExportBar(
     }
     ExportButtons(
         // Never an image with a part or the map silently left out.
-        enabled = !state.sessions.waiting && !mapWaiting,
+        enabled = !state.sessions.waiting,
         onSave = { export(ShareTarget.Pictures) },
         onShare = { export(ShareTarget.Sheet(summary, chooserTitle)) },
         modifier = Modifier.widthIn(max = SESSION_PAGE_WIDTH),
