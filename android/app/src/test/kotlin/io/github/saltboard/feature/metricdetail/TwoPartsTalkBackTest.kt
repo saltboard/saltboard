@@ -14,10 +14,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.saltboard.core.metric.CaloriesView
@@ -203,7 +201,7 @@ class TwoPartsTalkBackTest {
         show { CaloriesViewRow(view) { view = it } }
         compose.onNode(hasContentDescription("Calories, All"), useUnmergedTree = true)
             .assertExists()
-        compose.onAllNodes(hasText("Active")).onFirst().performClick()
+        compose.onNode(hasContentDescription("Calories, Active")).performClick()
         compose.runOnIdle { assertEquals(CaloriesView.Active, view) }
     }
 
