@@ -779,6 +779,8 @@ Plain `pathData` and `fillColor` only (no fonts, `<group>` transforms, arcs or g
     marker, value by value (`chartSteps`: `ChartCanvas` and the diverging bars of the laps).
   - Units are spelled out in descriptions ("beats per minute", not "bpm").
   - Every top app bar title is a heading (`SaltboardTopAppBar`), so heading navigation reaches each screen's title.
+  - What is read on every screen is written down in `app/src/test/spoken/` and checked in CI
+    ([`spoken-transcripts.md`](spoken-transcripts.md)).
 - **Keyboard:** the Tab key goes through the top bar, the page and the tab bar; with the standard bars on a wide window the rail comes first, as it
   stands at the start (`TabBarShell` places them in this order). It stays on the shown day, week or month: the other
   pages have the arrows of the top bar. A focused item scrolls clear of everything the page runs on behind: both tab

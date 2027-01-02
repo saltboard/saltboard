@@ -115,7 +115,8 @@ Paths below starting with `…/` are under `android/app/src/main/kotlin/io/githu
 - **i18n**: no hard-coded UI text; every shipped language has the new keys; numbers/dates/units through
   `Format`; plurals; RTL (start/end, mirrored icons, charts via `PlotSpan`).
 - **Accessibility**: content descriptions, chart semantics, 48 dp targets, 200 % font, contrast, colour not
-  the only signal.
+  the only signal. Read the changed lines in `android/app/src/test/spoken/` as what a person hears; a new
+  exception of the rules there has a reason (`android/docs/spoken-transcripts.md`).
 - **Material 3 Expressive**: M3E components, shapes, motion, typography; experimental APIs only in
   `SaltboardExpressive.kt` and `TypeRoles.kt`; light/dark and dynamic colour; screenshots attached for UI changes.
 - **Round ends**: a fully rounded element (button, toggle, pill, bar with round ends) has half circles with "Smooth corners"

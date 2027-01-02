@@ -427,8 +427,9 @@ needs. Only names keep their digit (`VO2max`, `SpO2`).
 - **`SpokenTextLanguagesTest`** and **`MetricSpokenUnitsTest`** (Robolectric): what TalkBack reads joins its parts as
   Chinese and Arabic do, and a unit has the form of its number in Polish, Russian, Arabic, French and Portuguese.
 - **`SpokenLabelsTest`** (JVM): every label with an abbreviation of its language has a spoken form in whole words with
-  the same placeholders, in every language. **`SpokenLabelsScreensTest`** (Robolectric): the screens of the app in English and
-  Polish hand no listed abbreviation to TalkBack.
+  the same placeholders, in every language. **`SpokenLanguagesTest`** (Robolectric): screens in
+  every language hand TalkBack no listed abbreviation, no sign and no unit as a symbol
+  ([spoken-transcripts.md](../android/docs/spoken-transcripts.md)).
 - **`ActivityRowLocaleTest`** (Robolectric): an Activities row's distances in German, Polish, French, English and
   Arabic (`1,7 km`, `1.500 m`; Arabic-Indic digits and unit symbols in Arabic), with the formatting locale and unit
   symbols loaded as `MainActivity` loads them.

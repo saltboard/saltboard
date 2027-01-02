@@ -175,6 +175,5 @@ internal object SpokenExceptions {
             Regex("GET |/|404"),
             setOf("network-log", "network-log-entry"),
         ),
-        exception("the licence as its authors wrote it", Sign, "Apache License", "licence-text"),
     )
 }

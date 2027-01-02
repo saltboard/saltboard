@@ -50,7 +50,7 @@ class SpokenScreenTest {
         assertEquals("Selected, Time of day", stop.spoken)
         assertEquals(listOf(label), stop.unread)
         assertEquals(
-            "Selected, Time of day\n    checkbox | can be tapped\n" +
+            "Selected, Time of day\n    checkbox\n" +
                 "    not heard: “Time of day: daylight”",
             "$stop",
         )

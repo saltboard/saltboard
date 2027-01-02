@@ -272,6 +272,7 @@ Studio) and JDK 21.
 |---|---|---|
 | **Before a push**: Kotlin style, licence headers and detekt in changed files, without Gradle | repo root: `tools/check-style.sh [<base> \| --all]` (tests: `tools/test-check-style.sh`) | apply the printed diff or fix the finding |
 | Kotlin style and licence headers (ktlint via Spotless) | `gradle spotlessCheck` | `gradle spotlessApply` |
+| What TalkBack reads ([spoken-transcripts.md](android/docs/spoken-transcripts.md)) | `gradle :app:testDebugUnitTest --tests '*SpokenTranscripts*' -Pcoverage=false` | the same with `-PwriteSpokenTranscripts` |
 | Unit tests + coverage | `gradle testDebugUnitTest` (faster without coverage: `-Pcoverage=false`; one part of CI's three: `-PtestPart=2/3`; coverage report: `gradle koverHtmlReportDebug`) | |
 | Test summary script | repo root: `tools/test-summarize-tests.py` | |
 | Android Lint | `gradle lintRelease` (report: `app/build/reports/lint-results-release.html`) | fix the issue; existing issues are in `app/lint-baseline.xml` |

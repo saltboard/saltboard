@@ -21,6 +21,9 @@ import org.junit.Assert.assertTrue
  * properties only. The parts are joined with ", ". A test that a visible symbol never reaches
  * TalkBack also checks [exposedTexts], since TalkBack's choice between a node's text and its
  * content description can differ by version.
+ *
+ * This is for a test of one component. What is read on a whole screen, from the nodes that Android
+ * gets, is in the spoken transcripts (android/docs/spoken-transcripts.md).
  */
 fun SemanticsNode.talkBackText(): String {
     val description = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()

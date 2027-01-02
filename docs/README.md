@@ -44,6 +44,7 @@ repository root.
 | [translucent-bars.md](../android/docs/translucent-bars.md) | The translucent bars, the default look of the bars (experimental) |
 | [code-quality-tooling.md](../android/docs/code-quality-tooling.md) | ktlint, Kover, rendering the app in tests |
 | [qa-screenshots.md](../android/docs/qa-screenshots.md) | The QA screenshots workflow: any screen with synthetic data, state and settings; its callable render and destinations |
+| [spoken-transcripts.md](../android/docs/spoken-transcripts.md) | What TalkBack reads on every screen, written down and checked in CI |
 | [release-signing.md](../android/docs/release-signing.md) | Release key, secrets, rotation |
 
 ## Repository

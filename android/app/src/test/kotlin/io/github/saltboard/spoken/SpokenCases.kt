@@ -147,16 +147,19 @@ internal object SpokenCases {
             ),
         ),
         SpokenCase("metric-hrv"),
-        SpokenCase("metric-body-battery"),
+        SpokenCase("metric-body-battery", steps = listOf(Tap("30 points", "Previous point"))),
         SpokenCase("metric-body-battery-yesterday"),
         SpokenCase("metric-stress"),
         SpokenCase("metric-spo2"),
-        SpokenCase("metric-sleep", steps = listOf(Tap("90 days"))),
+        SpokenCase(
+            "metric-sleep",
+            steps = listOf(Tap("30 points", "Previous point"), Tap("90 days")),
+        ),
         SpokenCase("metric-steps"),
         SpokenCase("metric-intensity"),
         SpokenCase("metric-calories", steps = listOf(Tap("Calories, Active"))),
         SpokenCase("metric-distance"),
-        SpokenCase("metric-weight"),
+        SpokenCase("metric-weight", steps = listOf(Tap("8 points", "Previous point"))),
         SpokenCase("metric-weight-body-fat"),
         SpokenCase("metric-weight", QaDataSet.ThreeWeighIns),
         SpokenCase("metric-vo2-max"),
@@ -172,7 +175,6 @@ internal object SpokenCases {
         SpokenCase("settings-log-out"),
         SpokenCase("language"),
         SpokenCase("licences"),
-        SpokenCase("licence-text", height = LIST_START),
     )
 
     private fun others() = listOf(
@@ -185,6 +187,7 @@ internal object SpokenCases {
     /** The screens of the job without a transcript, each with the reason. */
     val WITHOUT: Map<String, String> = mapOf(
         "share-image" to "an image, which no screen reader reads; share-screen describes it",
+        "licence-text" to "one stop under the bar of licences, in the words of its authors",
         "activity-detail-lap-1" to "activity-detail-lap-2 with another lap",
         "activity-detail-lap-3" to "activity-detail-lap-2 with another lap",
         "activity-detail-lap-4" to "activity-detail-lap-2 with another lap",

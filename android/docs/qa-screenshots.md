@@ -5,6 +5,9 @@ data, in a chosen state, with chosen app settings and phone settings, or [severa
 in one run, and uploads the images (lossless WebP) as a zip artifact. It saves the manual work of checking a screen in many languages,
 font sizes and settings on a phone, and it never needs the owner's own data: everything shown is made up.
 
+A new screen of the job also gets a [spoken transcript](spoken-transcripts.md), what TalkBack reads on it
+(`SpokenCasesTest`).
+
 It never runs on its own: the owner (or an agent through the REST API) starts it when needed. The rendering itself is
 a callable workflow, `.github/workflows/qa-render.yml` ([below](#the-callable-render-qa-renderyml)), which the QA
 media repository calls for its evidence ([Destinations](#destinations)).

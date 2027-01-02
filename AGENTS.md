@@ -60,6 +60,8 @@ Everything is written in **English** (code, docs, commits, issues, PRs, labels).
   screenshots job in the same PR: a screen option, an accepted setting key, synthetic data
   (`android/docs/qa-screenshots.md`). `QaJobInStepTest` and `QaWorkflowTest` fail when a route has no screen in the
   job or a setting is not accepted.
+- **Spoken transcripts**: what TalkBack reads on every screen is in `android/app/src/test/spoken/`; a PR that changes it
+  commits the new text (`android/docs/spoken-transcripts.md`).
 - **One version of everything**: no duplicate or alternative copies of the same asset, icon, screen or code path
   kept "for later" — git history keeps old versions; when something is replaced, delete the old one in the same
   PR. The only exception is a deliberate user-facing option (a setting/toggle offering two variants).

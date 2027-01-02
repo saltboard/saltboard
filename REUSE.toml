@@ -34,6 +34,12 @@ path = [
 SPDX-FileCopyrightText = "2026 Bartłomiej Krukowski and the Saltboard contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# What TalkBack reads, written by a test (android/docs/spoken-transcripts.md).
+[[annotations]]
+path = "android/app/src/test/spoken/*.txt"
+SPDX-FileCopyrightText = "2027 Bartłomiej Krukowski and the Saltboard contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Third-party files bundled with the app (NOTICE, "Third-party components").
 [[annotations]]
 path = ["android/app/src/main/res/font/roboto_flex.ttf", "android/app/src/main/assets/licenses/roboto_flex_OFL.txt"]
