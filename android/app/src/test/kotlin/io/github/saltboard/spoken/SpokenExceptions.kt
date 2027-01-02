@@ -73,6 +73,12 @@ internal object SpokenExceptions {
             "settings",
             "activity-detail_run-with-laps",
             "activity-detail_wakesurf-session",
+            "metric-fitness-age",
+            "metric-heart-rate",
+            "metric-sleep",
+            "metric-stress",
+            "metric-vo2-max",
+            "metric-vo2-max-all_vo2max-six-years",
         ),
         exception(
             "#540",
@@ -92,8 +98,10 @@ internal object SpokenExceptions {
         exception("#544", Range, "–", "joined-session_two-wakesurf-sessions"),
         SpokenException("#544", setOf(Range), Regex("–"), METRICS),
 
-        exception(FOUND, Twice, "^Heart rate, Heart rate over", *TODAY),
-        exception("$FOUND: its steps are on no stop", StrayAction, "^Heart rate", *TODAY),
+        // What the transcripts found, and what has no issue of its own yet.
+        exception("$FOUND: title and chart", Twice, "^Heart rate, Heart rate over", *TODAY),
+        exception("$FOUND: the steps are at no stop", StrayAction, "^Heart rate", *TODAY),
+        exception("$FOUND: the row says its new place too", Renamed, "^On, Sleep", "arrange-today"),
         exception(
             FOUND,
             Unit,
@@ -102,6 +110,62 @@ internal object SpokenExceptions {
             "week_partly-loaded-period_offline",
             "month",
         ),
-        exception(FOUND, Unit, "(at|^)7 h|6h 54m|20 min", "metric-sleep"),
+        exception("$FOUND: lines of the chart", Unit, "(at|^)7 h|6h 54m|20 min", "metric-sleep"),
+        exception("$FOUND: the marked point", Unit, "bpm · |± 3 bpm", "metric-heart-rate"),
+        exception("$FOUND: as #543", Unheard, "^The shaded band", "metric-heart-rate"),
+        exception(
+            "$FOUND: legends",
+            Sign,
+            "±|^Dots = ",
+            "metric-heart-rate",
+            "metric-sleep",
+            "metric-vo2-max",
+        ),
+        exception(FOUND, Sign, "(minutes|days) / week", "metric-fitness-age"),
+        exception(FOUND, Unit, "55 bpm", "metric-fitness-age"),
+        SpokenException(
+            "$FOUND: as #543",
+            setOf(Unheard),
+            Regex("tydzień, Średnia z 6 tyg"),
+            setOf("metric-fitness-age"),
+            language = "pl",
+        ),
+        exception(
+            FOUND,
+            Unit,
+            "^Auto lap every",
+            "activity-detail_run-with-laps",
+            "activity-detail-lap-2_walk-with-indoor-laps",
+            "activity-map_run-with-laps",
+        ),
+        SpokenException(
+            "$FOUND: intervals",
+            setOf(Sign, Unit),
+            Regex(" × |^Grey = |^Pool 25 m"),
+            setOf("activity-detail_pool-swim", "activity-detail_strength-workout"),
+        ),
+        SpokenException(
+            "$FOUND: the sheet of a number, as #543",
+            setOf(Sign, Unit, Unheard),
+            Regex("^≈ 1 palm|25 m|^Elev. gain"),
+            setOf("activity-detail_run-with-laps"),
+        ),
+        SpokenException(
+            "$FOUND: the texts of the preview image are stops, as written",
+            setOf(Abbreviation, Sign, Unheard, Unit),
+            Regex("^Avg |^RUN · |^Run, 5.23 km"),
+            setOf("share-screen_run-with-laps"),
+        ),
+        exception(FOUND, Unit, "200 m around", "share-screen_run-with-laps"),
+
+        // By design.
+        exception("the stand-in for the real map", Nameless, "^$", "activity-map_run-with-laps"),
+        SpokenException(
+            "addresses and answers of the API, for developers",
+            setOf(Sign, Unit),
+            Regex("GET |/|404"),
+            setOf("network-log", "network-log-entry"),
+        ),
+        exception("the licence as its authors wrote it", Sign, "Apache License", "licence-text"),
     )
 }

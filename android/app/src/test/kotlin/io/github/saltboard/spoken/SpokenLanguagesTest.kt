@@ -45,7 +45,7 @@ abstract class SpokenLanguagesTest(private val language: String, private val nam
         val read = screen.stops.map { it.spoken }
         assertTrue("$read", read.sumOf { it.length } > FEWEST_LETTERS)
         val problems = SpokenRules(language, compose.activity.resources).problems(screen)
-        val broken = SpokenExceptions.check(case.screen, language, problems)
+        val broken = SpokenExceptions.check(name, language, problems)
         assertEquals("", broken.joinToString("\n"))
         WORDS[language to name].orEmpty().forEach { words ->
             assertTrue("“$words” in $read", read.any { it.contains(words, ignoreCase = true) })

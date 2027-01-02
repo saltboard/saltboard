@@ -66,6 +66,7 @@ internal class SpokenStage(
     private val language: String,
 ) {
     private lateinit var state: QaState
+    private lateinit var app: SyntheticApp
 
     /** The one-off messages of the app while the screen of [show] opened. */
     lateinit var firstMessages: List<String>
@@ -75,7 +76,7 @@ internal class SpokenStage(
     fun show(case: SpokenCase): SpokenScreen {
         val screen = QaScreen.parse(case.screen)
         state = case.state
-        val app = SyntheticApp(
+        app = SyntheticApp(
             compose.activity,
             case.dataSet,
             case.state,
@@ -102,11 +103,22 @@ internal class SpokenStage(
         return readWhenStill().also { firstMessages = messages(events()) }
     }
 
+    /** Takes [step] on the [screen] and returns what is said. */
+    fun take(step: SpokenStep, screen: SpokenScreen): SpokenChange = when (step) {
+        is Tap -> tap(step, screen)
+
+        ConnectionLost -> {
+            val sent = events().size
+            app.repository.loseConnection()
+            change(step, null, screen, sent)
+        }
+    }
+
     /**
-     * Puts TalkBack's focus on the stop of [step] on the [screen], double taps it or runs its
-     * action, and returns what is said.
+     * Puts TalkBack's focus on the stop of [step] on the [screen] and double taps it or runs its
+     * action.
      */
-    fun take(step: SpokenStep, screen: SpokenScreen): SpokenChange {
+    private fun tap(step: Tap, screen: SpokenScreen): SpokenChange {
         val stop = checkNotNull(step.find(screen.stops)) {
             "no stop with “${step.on}”:\n${screen.stops.joinToString("\n")}"
         }
@@ -125,11 +137,21 @@ internal class SpokenStage(
             stop.node.actions.entries.first { it.value == step.action }.key
         }
         assertTrue("$step", provider.performAction(stop.node.id, action, null))
+        return change(step, before.focused ?: stop, before, sent)
+    }
+
+    /** What is said since the first [sent] events, and the screen once it is still. */
+    private fun change(
+        step: SpokenStep,
+        stop: SpokenStop?,
+        before: SpokenScreen,
+        sent: Int,
+    ): SpokenChange {
         val after = readWhenStill()
         val events = events().drop(sent)
         return SpokenChange(
             step = step,
-            stop = before.focused ?: stop,
+            stop = stop,
             before = before,
             after = after,
             changed = events.filter { it.eventType in CHANGES }.map(::sourceId).toSet(),
@@ -209,33 +231,36 @@ internal class SpokenStage(
 /**
  * What TalkBack says after [step], and what is then on the screen.
  *
- * @param stop the stop that was focused and tapped.
+ * @param stop the stop that was focused and tapped, if any.
  * @param changed the ids of the nodes whose change the app reported to Android.
  * @param messages the one-off messages of the app.
  */
 internal class SpokenChange(
     private val step: SpokenStep,
-    private val stop: SpokenStop,
+    private val stop: SpokenStop?,
     private val before: SpokenScreen,
-    val after: SpokenScreen,
+    private val after: SpokenScreen,
     private val changed: Set<Int>,
     private val messages: List<String>,
 ) {
     private val sameWindow = before.windows == after.windows
 
-    private val focusedNow = after.stops.firstOrNull { it.node.id == stop.node.id }
+    private val focusedNow = after.stops.firstOrNull { it.node.id == stop?.node?.id }
 
-    /** The name that the focused stop has now, when the step changed it. */
-    val newName: String? = focusedNow?.words
-        ?.takeIf { it != stop.words && focusedNow.isReported() }
+    /** The screen to read on: null when a window closed and the one behind it is there again. */
+    val shown: SpokenScreen? = after.takeIf { it.windows >= before.windows }
+
+    /** The focused stop, when the step gave it a new name. */
+    val renamed: SpokenStop? =
+        focusedNow?.takeIf { it.words != stop?.words && it.isReported() }
 
     /** What is said, in order: the focused stop first, as a phone did (#541). */
     val said: List<String> = listOfNotNull(
-        newName?.let { "$it (the focused stop)" },
+        renamed?.let { "${it.words} (the focused stop)" },
         focusedNow?.node?.state
-            ?.takeIf { it != stop.node.state && focusedNow.isReported() }
+            ?.takeIf { it != stop?.node?.state && focusedNow.isReported() }
             ?.let { "$it (the state of the focused stop)" },
-    ) + after.live.filter { (id, text) -> id != stop.node.id && before.live[id] != text }
+    ) + after.live.filter { (id, text) -> id != stop?.node?.id && before.live[id] != text }
         .filter { (id, _) -> after.root.all().first { it.id == id }.isReported() }
         .map { it.value } + messages.map { "$it (a message)" }
 
@@ -255,9 +280,9 @@ internal class SpokenChange(
             else -> listOf("In a new window:") + new
         }
         val focus = when {
-            !sameWindow -> null
+            // TalkBack chooses a stop of a new window by itself.
+            stop == null || !sameWindow -> null
 
-            // TalkBack chooses a stop of the new window by itself.
             focusedNow == null || Flag.Focused !in focusedNow.node -> "Focus: lost"
 
             else -> "Focus: stays on “${focusedNow.spoken}”"

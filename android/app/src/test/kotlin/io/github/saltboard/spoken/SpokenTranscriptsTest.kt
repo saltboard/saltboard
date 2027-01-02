@@ -41,12 +41,11 @@ abstract class SpokenTranscriptsTest(private val name: String) {
     @Test
     fun theTranscriptIsWhatIsRead() {
         val stage = SpokenStage(compose, LANGUAGE)
-        val screens = mutableListOf(stage.show(case))
-        val steps = case.steps.map { step ->
-            stage.take(step, screens.last()).also { screens += it.after }
-        }
+        val screen = stage.show(case)
+        val steps = mutableListOf<SpokenChange>()
+        case.steps.forEach { steps += stage.take(it, steps.lastOrNull()?.shown ?: screen) }
         val opening = stage.firstMessages.map { "Said as it opens: $it" }.distinct()
-        val text = (listOf(title()) + opening + screens.first().stops.joinToString("\n") + steps)
+        val text = (listOf(title()) + opening + screen.stops.joinToString("\n") + steps)
             .joinToString("\n\n", postfix = "\n")
 
         val file = File(FOLDER, "$name.txt")
@@ -56,9 +55,9 @@ abstract class SpokenTranscriptsTest(private val name: String) {
         }
         val rules = SpokenRules(LANGUAGE, compose.activity.resources)
         val broken = SpokenExceptions.check(
-            case.screen,
+            name,
             LANGUAGE,
-            screens.flatMap(rules::problems) + steps.flatMap(rules::problems),
+            rules.problems(screen) + steps.flatMap(rules::problems),
         )
         if (!file.exists() || file.readText() != text) {
             throw AssertionError(

@@ -15,6 +15,7 @@ import java.time.format.TextStyle
 /** What holds for every stop of every screen in every language. */
 internal enum class SpokenRule(val says: String) {
     Sign("a sign that a voice reads as a word or leaves out"),
+    Range("a dash or a tilde for “to”"),
     Abbreviation("an abbreviation that has whole words"),
     Unit("a unit as a symbol, which has whole words"),
     Name("a name that a voice reads as one odd word"),
@@ -52,6 +53,7 @@ internal class SpokenRules(private val language: String, private val resources: 
         val spoken = stop.spoken
         fun List<String>.breaking(rule: SpokenRule) = map { SpokenProblem(rule, it, stop) }
         SIGN.findAll(spoken).map { it.value }.distinct().toList().breaking(SpokenRule.Sign) +
+            listOfNotNull(RANGE.find(spoken)?.value).breaking(SpokenRule.Range) +
             abbreviations(spoken).breaking(SpokenRule.Abbreviation) +
             units.filter { spoken.hasUnit(it) }.breaking(SpokenRule.Unit) +
             NAMES[language].orEmpty().filter { it in spoken }.breaking(SpokenRule.Name) +
@@ -62,12 +64,11 @@ internal class SpokenRules(private val language: String, private val resources: 
             stop.strayActions.breaking(SpokenRule.StrayAction)
     }
 
-    /** After a tap that renames the focused stop, its name is read before what is new (#541). */
-    fun problems(change: SpokenChange): List<SpokenProblem> = listOfNotNull(change.newName)
-        .filter { change.said.size > 1 }
-        .map { name ->
-            SpokenProblem(SpokenRule.Renamed, name, change.after.stops.first { it.words == name })
-        }
+    /** What is read after a step: the same rules, and no new name before the news (#541). */
+    fun problems(change: SpokenChange): List<SpokenProblem> =
+        change.shown?.let(::problems).orEmpty() +
+            listOfNotNull(change.renamed).filter { change.said.size > 1 }
+                .map { SpokenProblem(SpokenRule.Renamed, it.words, it) }
 
     private fun SpokenStop.isNameless() =
         Flag.Clickable in node && Flag.AtSide !in node && words.none(Char::isLetterOrDigit)
@@ -91,9 +92,12 @@ internal class SpokenRules(private val language: String, private val resources: 
         text.replace(Regex("""$weekday\p{Z}*\p{Pd}\p{Z}*$weekday"""), "")
             .split(", ").filterNot { it.matches(Regex(weekday)) }.joinToString(", ")
 
-    /** A part that starts as an earlier one of the stop, and the same words twice in a row. */
+    /**
+     * A part that starts as an earlier one of the stop, and the same words twice in a row. A title
+     * of one word can start the sentence under it: "Maps, Maps are loaded from".
+     */
     private fun twice(stop: SpokenStop): List<String> {
-        val parts = stop.texts.filter { it.any(Char::isLetter) }
+        val parts = stop.texts.filter { ' ' in it }
         val again = parts.filterIndexed { i, text ->
             parts.drop(i + 1).any { it.startsWith(text, ignoreCase = true) }
         }
@@ -105,10 +109,13 @@ internal class SpokenRules(private val language: String, private val resources: 
 
     private companion object {
         /**
-         * Signs of the written text. A "/" between two numbers is a fraction or a date. The
-         * percent sign is not here: voices read it as the word it stands for.
+         * Signs of the written text. A "/" between two numbers is a date. The percent sign is not
+         * here: voices read it as the word it stands for. Nor is a dash between two sentences.
          */
-        val SIGN = Regex("""[·•|→←↑↓▲▼≈±×~–—*#_<>=]|(?<!\d)/|/(?!\d)""")
+        val SIGN = Regex("""[·•|→←↑↓▲▼≈±×*#_<>=]|(?<!\p{Nd}\p{Cf}?)/|/(?!\p{Nd})""")
+
+        /** From one number, day or month to another. */
+        val RANGE = Regex("""[\p{L}\p{N}.)]+[\p{Z}\p{Cf}]*[–~][\p{Z}\p{Cf}]*[\p{L}\p{N}(]+""")
 
         /** Names that a voice of the language was heard to read wrong. */
         val NAMES = mapOf("en" to listOf("VO2max"))
