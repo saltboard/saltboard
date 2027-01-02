@@ -107,7 +107,7 @@
     <string name="metric_about_sleep">إجمالي وقت النوم كل ليلة دون وقت الاستيقاظ. يكون معظم البالغين في أفضل حال مع %1$s ساعات أو أكثر.</string>
     <string name="metric_about_steps">الخطوات التي تحسبها ساعتك كل يوم.</string>
     <string name="metric_about_intensity">دقائق النشاط المعتدل مضافًا إليها ضعف دقائق النشاط القوي. توصي منظمة الصحة العالمية بما لا يقل عن %1$s دقيقة أسبوعيًا.</string>
-    <string name="metric_about_active_kcal">الطاقة المحروقة بالحركة، إضافة إلى ما يحرقه جسمك أثناء الراحة.</string>
+    <string name="metric_about_calories">الإجمالي هو الطاقة التي يستهلكها جسمك في اليوم، وله جزآن: السعرات النشطة تُحرق بالحركة، وسعرات الراحة هي ما يحتاجه جسمك أثناء الراحة.</string>
     <string name="metric_about_distance">المسافة المقطوعة سيرًا على الأقدام كل يوم، بما في ذلك الأنشطة.</string>
     <string name="metric_about_sleep_need">احتياج النوم من Garmin: تقدّر Garmin احتياجك من النوم بناءً على عمرك ونشاطك ونومك الأخير والقيلولات وتقلب نبض القلب. يعرض Saltboard رقم Garmin؛ وهو ليس نصيحة طبية.</string>
     <string name="metric_sleep_need_lower_good_sleep">أقل بعد نوم جيد مؤخرًا</string>
@@ -143,4 +143,17 @@
     <string name="metric_bb_view_range">النطاق اليومي</string>
     <string name="metric_bb_view_charge">الشحن الليلي</string>
     <string name="metric_bb_charge_series">الشحن الليلي لـ Body Battery</string>
+    <string name="metric_parts_calories">&#x200F;%1$s نشطة · %2$s أثناء الراحة</string>
+    <string name="metric_parts_intensity">&#x200F;%1$s معتدلة · %2$s قوية %3$s</string>
+    <string name="metric_parts_intensity_spoken">&#x200F;%1$s، %2$s: %3$s معتدلة، %4$s قوية، تُحتسب مضاعفة</string>
+    <string name="metric_part_active">نشطة %1$s</string>
+    <string name="metric_part_resting">أثناء الراحة %1$s</string>
+    <string name="metric_part_moderate">معتدلة %1$s</string>
+    <string name="metric_part_vigorous">قوية %1$s %2$s</string>
+    <string name="metric_part_total_only">الإجمالي فقط</string>
+    <string name="metric_parts_daily_average">المتوسط اليومي</string>
+    <string name="metric_parts_sum">المجموع</string>
+    <string name="metric_parts_vigorous_double">دقائق النشاط القوي تُحتسب مضاعفة</string>
+    <string name="metric_calories_view_all">الكل</string>
+    <string name="metric_calories_view_active">النشطة</string>
 </resources>

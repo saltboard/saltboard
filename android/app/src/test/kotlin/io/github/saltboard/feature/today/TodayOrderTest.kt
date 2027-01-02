@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.LocalAppClock
 import io.github.saltboard.core.ui.Section
@@ -60,7 +61,7 @@ class TodayOrderTest {
         steps = TodaySamples.steps,
         bodyBattery = TodaySamples.bodyBattery,
         intensity = TodaySamples.intensity,
-        calories = CaloriesModel(1_337, 211, 1_126),
+        calories = DayCalories(1_337, 211, 1_126),
         sleep = Section.Shown(TodaySamples.night),
         vitals = vitals,
         heartRate = Section.Shown(TodaySamples.heartRate),

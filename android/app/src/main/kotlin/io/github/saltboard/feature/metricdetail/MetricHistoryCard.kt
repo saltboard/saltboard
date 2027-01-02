@@ -25,6 +25,7 @@ import io.github.saltboard.core.ui.chart.SaltboardLineChart
 import io.github.saltboard.core.ui.chart.describeUsualRange
 import io.github.saltboard.core.ui.formatValue
 import io.github.saltboard.core.ui.spokenMetricValue
+import io.github.saltboard.core.ui.spokenParts
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
 import io.github.saltboard.core.ui.usualBandLegend
@@ -53,9 +54,11 @@ internal fun HistoryCard(
     val tooltip: (Int) -> String =
         { i -> "${pointTitle(points[i])} · ${valueText(points[i].value)}" }
     val band = MetricDetailMath.usualBand(metric, state.history, state.date, state.range)
-    val description = historyDescription(metric, points, band, name)
+    val description = historyDescription(state, points, band, name ?: state.spokenTitle())
     val window = MetricDetailMath.window(state.date, state.range)
-    val stats = MetricDetailMath.stats(window.days().map { state.history.primary[it] })
+    val stats = MetricDetailMath.stats(
+        window.days().filter { it != state.uncountedDay }.map { state.history.primary[it] },
+    )
     val empty = HistoryEmpty(
         emptyRangeText(stringResource(metric.titleRes()), state.range),
         longerRangeHint(state.range),
@@ -85,17 +88,20 @@ internal fun HistoryCard(
             description = description,
             onSelect = { selected = it },
         )
+        if (state.hasTwoParts) PartsLegend(state, points)
         historyLegend(metric, band)?.let { shown ->
             LegendText(shown, historyLegend(metric, band, spoken = true) ?: shown)
         }
         // Selected point + "Show day" (changes the selected date, the hero and the Day chart).
         selected?.let { i ->
             val p = points.getOrNull(i) ?: return@let
+            val parts = if (state.hasTwoParts) p.parts(metric) else null
             SelectedPointRow(
-                tooltip(i),
+                listOfNotNull(tooltip(i), parts?.let { partsText(metric, it) }).joinToString("\n"),
                 MetricDetailMath.dayOf(p, state.today),
                 state.date,
                 onShowDay,
+                spoken = if (state.hasTwoParts) state.spokenPoint(p) else null,
             )
         }
     }
@@ -152,19 +158,23 @@ private fun historyLegend(
 }
 
 /**
- * TalkBack summary of the History chart, with the usual [band] when one is drawn; [seriesName]
- * names the shown series when it is not the metric itself (Body Battery's overnight charge).
+ * TalkBack summary of the History chart, with the usual [band] when one is drawn; [name] names the
+ * shown series. Where only the running day has a value, which does not count, it is that day.
  */
 @Composable
 private fun historyDescription(
-    metric: DetailMetric,
+    state: MetricDetailUiState,
     points: List<HistoryPoint>,
     band: ClosedFloatingPointRange<Double>?,
-    seriesName: String? = null,
+    name: String,
 ): String {
-    val shown = historySummary(points)
-    val name = seriesName ?: stringResource(metric.titleRes())
-    if (shown == null) return stringResource(R.string.trends_chart_desc_empty, name)
+    val metric = state.metric
+    val shown = historySummary(points, state.uncountedDay)
+    if (shown == null) {
+        return points.firstOrNull { it.value != null }
+            ?.let { spokenParts(name, state.spokenPoint(it)) }
+            ?: stringResource(R.string.trends_chart_desc_empty, name)
+    }
     val summary = pluralStringResource(
         R.plurals.metric_history_desc,
         shown.count,

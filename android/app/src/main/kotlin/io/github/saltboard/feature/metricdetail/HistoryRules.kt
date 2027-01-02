@@ -27,9 +27,16 @@ import java.time.LocalDate
  */
 internal data class HistorySummary(val count: Int, val stats: RangeStats)
 
-/** The [HistorySummary] of [points]; null when none has a value. */
-internal fun historySummary(points: List<HistoryPoint>): HistorySummary? {
-    val values = points.mapNotNull { it.value }
+/**
+ * The [HistorySummary] of [points] without the bar of the day [uncounted] alone; null when none
+ * has a value.
+ */
+internal fun historySummary(
+    points: List<HistoryPoint>,
+    uncounted: LocalDate? = null,
+): HistorySummary? {
+    val values = points.filterNot { it.start == it.end && it.end == uncounted }
+        .mapNotNull { it.value }
     return MetricDetailMath.stats(values)?.let { HistorySummary(values.size, it) }
 }
 

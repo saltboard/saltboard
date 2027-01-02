@@ -119,6 +119,9 @@
     <plurals name="unit_spoken_minutes">
         <item quantity="other">%d 分</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="other">運動量 %1$s 分</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>

@@ -33,7 +33,7 @@ val DetailMetric.glyph: MetricGlyph
         DetailMetric.Sleep -> MetricGlyph.Sleep
         DetailMetric.Steps -> MetricGlyph.Steps
         DetailMetric.Intensity -> MetricGlyph.Intensity
-        DetailMetric.ActiveKcal -> MetricGlyph.Calories
+        DetailMetric.Calories -> MetricGlyph.Calories
         DetailMetric.Distance -> MetricGlyph.Distance
         DetailMetric.Weight -> MetricGlyph.Weight
         DetailMetric.Vo2Max -> MetricGlyph.Vo2Max

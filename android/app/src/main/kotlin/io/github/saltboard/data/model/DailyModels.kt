@@ -152,7 +152,12 @@ data class IntensityMinutesV2(
     ) {
         null
     } else {
-        (moderate ?: 0) + 2 * (vigorous ?: 0)
+        (moderate ?: 0) + VIGOROUS_TIMES * (vigorous ?: 0)
+    }
+
+    companion object {
+        /** How often a vigorous minute counts in [total]. */
+        const val VIGOROUS_TIMES = 2
     }
 }
 

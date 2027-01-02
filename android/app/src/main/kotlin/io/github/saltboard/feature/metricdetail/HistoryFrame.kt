@@ -193,7 +193,10 @@ internal fun emptyRangeText(name: String, range: DetailRange): String = when (ra
 internal fun longerRangeHint(range: DetailRange): String? =
     stringResource(R.string.metric_empty_range_hint).takeUnless { range.isLong }
 
-/** The scrubbed point's text and, when it is another day, "Show day". */
+/**
+ * The scrubbed point's [text] and, when it is another day, "Show day"; TalkBack reads [spoken]
+ * where it says more than the text.
+ */
 @Composable
 internal fun SelectedPointRow(
     text: String,
@@ -201,12 +204,13 @@ internal fun SelectedPointRow(
     shownDate: LocalDate,
     onShowDay: (LocalDate) -> Unit,
     canShowDay: Boolean = true,
+    spoken: String? = null,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium.tabularNumbers(),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).readInWords(text, spoken ?: text),
         )
         if (canShowDay && day != shownDate) {
             TextButton(

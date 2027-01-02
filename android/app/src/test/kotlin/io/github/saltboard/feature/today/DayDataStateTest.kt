@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.today
 
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.ui.UiState
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.data.json.GarminJson
@@ -268,8 +269,8 @@ class DayDataStateTest {
 
     @Test
     fun caloriesCaptions() {
-        val zero = CaloriesModel(0, null, null)
-        val restingOnly = CaloriesModel(1707, 0, 1707)
+        val zero = DayCalories(0, null, null)
+        val restingOnly = DayCalories(1707, 0, 1707)
         assertEquals(
             CaloriesCaption.AfterSync,
             caloriesCaption(DayDataState.TodayNothingSynced, zero, isToday = true),
@@ -280,9 +281,9 @@ class DayDataStateTest {
         )
         assertEquals(
             CaloriesCaption.RestingOnly,
-            caloriesCaption(DayDataState.RecentDayNoData, CaloriesModel(1707, null, null), false),
+            caloriesCaption(DayDataState.RecentDayNoData, DayCalories(1707, null, null), false),
         )
-        assertNull(caloriesCaption(DayDataState.Full, CaloriesModel(2032, 283, 1749), true))
+        assertNull(caloriesCaption(DayDataState.Full, DayCalories(2032, 283, 1749), true))
         assertNull(caloriesCaption(DayDataState.OfflineNoCache, null, isToday = true))
         assertNull(caloriesCaption(DayDataState.Partial, restingOnly, isToday = false))
     }
@@ -333,7 +334,7 @@ class DayDataStateTest {
         val model = TodayModelBuilder.build(snapshotOf(summary, today), null, ZoneOffset.UTC)
         assertTrue(model.hasWellness)
         assertEquals(55, model.steps.count)
-        assertEquals(CaloriesModel(52, 0, 52), model.calories)
+        assertEquals(DayCalories(52, 0, 52), model.calories)
         val state = TodayUiState(date = today, today = today)
             .copy(content = UiState(data = model))
             .dayState(morning)

@@ -49,7 +49,6 @@
     <string name="metric_steps">걸음 수</string>
     <string name="metric_distance">거리</string>
     <string name="metric_intensity_minutes">강도 운동 시간</string>
-    <string name="metric_active_kcal">활동 칼로리</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">스트레스</string>
     <string name="metric_sleep_score">수면 점수</string>

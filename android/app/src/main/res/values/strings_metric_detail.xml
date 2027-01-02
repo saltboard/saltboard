@@ -111,7 +111,7 @@
     <string name="metric_about_steps">Steps counted by your watch each day.</string>
     <!-- %1$s = 150, always; the noun after it takes the form of that number (Arabic يومًا for 11–99, أيام for 3–10; Polish and Russian their own forms). -->
     <string name="metric_about_intensity">Minutes of moderate activity plus double the vigorous minutes. The WHO suggests at least %1$s a week.</string>
-    <string name="metric_about_active_kcal">Energy burned through movement, on top of your resting burn.</string>
+    <string name="metric_about_calories">The total is the energy your body uses in a day, in two parts: active calories are burned through movement, resting calories are what your body needs at rest.</string>
     <string name="metric_about_distance">Distance covered on foot each day, including activities.</string>
     <string name="metric_about_sleep_need">Garmin sleep need: Garmin estimates how much sleep you need from your age, activity, recent sleep, naps and HRV. Saltboard shows Garmin\'s number; it is not medical advice.</string>
     <string name="metric_sleep_need_lower_good_sleep">Lower after recent good sleep</string>
@@ -149,4 +149,26 @@
     <string name="metric_bb_view_range">Daily range</string>
     <string name="metric_bb_view_charge">Overnight charge</string>
     <string name="metric_bb_charge_series">Body Battery overnight charge</string>
+
+    <!-- Calories and intensity minutes in their two parts (docs/ux-metric-detail.md "Two parts") -->
+    <!-- Under the number of a day, which is the sum of both -->
+    <string name="metric_parts_calories">%1$s active · %2$s resting</string>
+    <!-- %3$s = "×2": a vigorous minute counts twice -->
+    <string name="metric_parts_intensity">%1$s moderate · %2$s vigorous %3$s</string>
+    <!-- TalkBack; %1$s = "Tuesday 2 December", "In total" or "Intensity minutes", %2$s = "208 intensity minutes" -->
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: %3$s moderate, %4$s vigorous, counted double</string>
+    <!-- The legend under the chart: %1$s = "430 kcal" or "200 min", %2$s = "×2" -->
+    <string name="metric_part_active">Active %1$s</string>
+    <string name="metric_part_resting">Resting %1$s</string>
+    <string name="metric_part_moderate">Moderate %1$s</string>
+    <string name="metric_part_vigorous">Vigorous %1$s %2$s</string>
+    <!-- The bar of a day whose parts are unknown -->
+    <string name="metric_part_total_only">Total only</string>
+    <!-- Over the legend: what its numbers are, averages a day or the sum of the range -->
+    <string name="metric_parts_daily_average">Daily average</string>
+    <string name="metric_parts_sum">In total</string>
+    <string name="metric_parts_vigorous_double">Vigorous minutes count double</string>
+    <!-- The choice of calories: all of them or the active ones -->
+    <string name="metric_calories_view_all">All</string>
+    <string name="metric_calories_view_active">Active</string>
 </resources>

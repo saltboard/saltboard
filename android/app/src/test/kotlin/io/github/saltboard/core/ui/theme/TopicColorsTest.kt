@@ -120,8 +120,17 @@ class TopicColorsTest {
         val night = colors.of(Topic.Sleep).block.container
         colors.data.run { listOf(sleepDeep, sleepLight, sleepRem, sleepAwake) }
             .forEach { assertContrast(3.0, it, night, "$name stage $it") }
-        colors.data.run { listOf(stressRest, caloriesResting) }
+        colors.data.run { listOf(stressRest, caloriesResting, intensityModerate) }
             .forEach { assertContrast(3.0, it, colors.neutral.container, "$name share $it") }
+    }
+
+    /** The two parts of a bar: without the gap of a wide one they still are two. */
+    @Test
+    fun thePartsOfABarAreToldApart() = sets.forEach { (name, colors) ->
+        val active = colors.of(Topic.Activity).accent
+        assertContrast(1.45, active, colors.data.caloriesResting, "$name calories")
+        val vigorous = colors.of(Topic.Fitness).accent
+        assertContrast(1.9, vigorous, colors.data.intensityModerate, "$name intensity")
     }
 
     /** The bars, rings and filled days of the steps of Trends, and the numbers in them. */
@@ -175,7 +184,7 @@ class TopicColorsTest {
                 extended.trendBad,
             ).forEach { assertContrast(4.5, it, card, "text $it") }
             val series = extended.run {
-                listOf(seriesSteps, seriesIntensity, seriesBattery)
+                listOf(seriesSteps, seriesBattery)
             }
             val activities = ActivityGroup.entries.map { extended.forActivity(it) }
             (series + activities).forEach { assertContrast(3.0, it, card, "graphic $it") }

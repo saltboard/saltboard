@@ -231,7 +231,8 @@ One low neutral card: badge, "Calories", the total and, at its side or under it,
 with both numbers in words. Arithmetic as in `ux-activity-extras.md` §6: the total is `activeKilocalories +
 bmrKilocalories` when both exist, else `totalKilocalories`; resting = round(total) − round(active), so the parts add up to
 the shown total. Without a sensible pair (resting missing or 0, active below 0, resting above the total) there is no
-bar. TalkBack says "Calories so far" on today. A tap opens `DetailMetric.ActiveKcal`.
+bar. TalkBack says "Calories so far" on today. A tap opens `DetailMetric.Calories` with all
+calories, so the page starts with the number of the card (`ux-metric-detail.md`, "Two parts").
 
 ### 5.5 Sleep
 

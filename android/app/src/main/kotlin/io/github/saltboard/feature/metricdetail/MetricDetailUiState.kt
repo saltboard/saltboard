@@ -3,6 +3,7 @@
 
 package io.github.saltboard.feature.metricdetail
 
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
 import io.github.saltboard.core.metric.HISTORY_YEARS
@@ -70,6 +71,8 @@ data class MetricDetailUiState(
     val today: LocalDate,
     val range: DetailRange,
     val history: HistoryData = HistoryData(),
+    /** Calories: what [history] holds, the totals or the active part alone ([inView]). */
+    val caloriesView: CaloriesView = CaloriesView.All,
     /**
      * Weight: every loaded weigh-in plus the one Garmin names before each loaded chunk
      * ([io.github.saltboard.data.model.WeightHistory.previous]); the hero picks the latest on or

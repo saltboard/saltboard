@@ -94,7 +94,7 @@
     <string name="metric_about_sleep">Tempo total dormindo a cada noite, sem contar o tempo acordado. A maioria dos adultos fica melhor com %1$s horas ou mais.</string>
     <string name="metric_about_steps">Passos contados pelo relógio a cada dia.</string>
     <string name="metric_about_intensity">Minutos de atividade moderada mais o dobro dos minutos vigorosos. A OMS sugere pelo menos %1$s por semana.</string>
-    <string name="metric_about_active_kcal">Energia gasta com movimento, além do gasto em repouso.</string>
+    <string name="metric_about_calories">O total é a energia que o corpo usa por dia, em duas partes: as calorias ativas são gastas com movimento, e as calorias em repouso são as de que o corpo precisa em repouso.</string>
     <string name="metric_about_distance">Distância percorrida a pé a cada dia, incluindo atividades.</string>
     <string name="metric_about_sleep_need">Necessidade de sono da Garmin: a Garmin estima quanto sono você precisa com base na idade, na atividade, no sono recente, nos cochilos e na VFC. O Saltboard mostra o número da Garmin; não é orientação médica.</string>
     <string name="metric_sleep_need_lower_good_sleep">Menor após um bom sono recente</string>
@@ -129,4 +129,17 @@
     <string name="metric_bb_view_range">Faixa diária</string>
     <string name="metric_bb_view_charge">Carga noturna</string>
     <string name="metric_bb_charge_series">Carga noturna da Body Battery</string>
+    <string name="metric_parts_calories">%1$s ativas · %2$s em repouso</string>
+    <string name="metric_parts_intensity">%1$s moderados · %2$s vigorosos %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: %3$s moderados, %4$s vigorosos, contados em dobro</string>
+    <string name="metric_part_active">Ativas %1$s</string>
+    <string name="metric_part_resting">Em repouso %1$s</string>
+    <string name="metric_part_moderate">Moderados %1$s</string>
+    <string name="metric_part_vigorous">Vigorosos %1$s %2$s</string>
+    <string name="metric_part_total_only">Só o total</string>
+    <string name="metric_parts_daily_average">Média diária</string>
+    <string name="metric_parts_sum">No total</string>
+    <string name="metric_parts_vigorous_double">Minutos vigorosos contam em dobro</string>
+    <string name="metric_calories_view_all">Todas</string>
+    <string name="metric_calories_view_active">Ativas</string>
 </resources>

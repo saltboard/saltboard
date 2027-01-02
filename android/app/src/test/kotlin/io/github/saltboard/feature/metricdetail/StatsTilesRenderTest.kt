@@ -66,8 +66,9 @@ class StatsTilesRenderTest(private val language: String) {
     private val samples = mapOf(
         DetailMetric.Sleep to Pair(6.2, 8.75),
         DetailMetric.HeartRate to Pair(52.0, 104.0),
-        DetailMetric.ActiveKcal to Pair(1_052.0, 2_487.0),
+        DetailMetric.Calories to Pair(1_052.0, 2_487.0),
         DetailMetric.Distance to Pair(12.4, 28.6),
+        DetailMetric.Steps to Pair(1_111.0, 111_111.0),
     )
 
     @Test
@@ -98,6 +99,23 @@ class StatsTilesRenderTest(private val language: String) {
                     needed <= layout.size.width + 0.5f,
                 )
             }
+        }
+    }
+
+    /** One number never looks smaller than its neighbours, however long it is. */
+    @Test
+    fun theThreeValuesHaveOneSize() {
+        show(fontScale = 1f)
+        samples.forEach { (metric, sample) ->
+            val texts = textsIn(metric.name)
+            val average = (sample.first + sample.second) / 2
+            val sizes = listOf(sample.first, average, sample.second).map { value ->
+                val number = Bidi.strip(formatValue(metric, value))
+                texts.last { Bidi.strip(it.first).startsWith(number) }.second
+                    .layoutInput.style.fontSize
+            }
+            assertEquals("$language $metric: $sizes", 1, sizes.toSet().size)
+            assertTrue("$language $metric: ${sizes.first()}", sizes.first().value >= 14f)
         }
     }
 

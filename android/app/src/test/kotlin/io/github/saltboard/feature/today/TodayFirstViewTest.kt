@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.testing.ShippedLanguageRule
 import io.github.saltboard.testing.WindowSize
 import io.github.saltboard.testing.showInWindows
@@ -62,7 +63,7 @@ class TodayFirstViewTest {
             val intensity = IntensityModel(123, 150, isWeekly = true)
             EnergyAndIntensityRow(battery, intensity, now, MissingReason.NotSynced, onOpen = {})
         },
-        Triple("calories", 68) { CaloriesCard(CaloriesModel(1_337, 211, 1_126), onOpen = {}) },
+        Triple("calories", 68) { CaloriesCard(DayCalories(1_337, 211, 1_126), onOpen = {}) },
         Triple("sleep", 183) {
             SleepCard(night, onOpen = {}, insight = Insight(InsightRule.R4, shortNights = 3))
         },

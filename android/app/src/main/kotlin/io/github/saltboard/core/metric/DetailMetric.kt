@@ -88,7 +88,7 @@ enum class DetailMetric(
         percentChange = true,
         weeklyTotal = true,
     ),
-    ActiveKcal(
+    Calories(
         HistorySource.DailySummaries,
         HistoryChart.Bars,
         Polarity.Neutral,

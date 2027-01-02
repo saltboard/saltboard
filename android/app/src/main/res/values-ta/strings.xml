@@ -52,7 +52,6 @@
     <string name="metric_steps">காலடிகள்</string>
     <string name="metric_distance">தூரம்</string>
     <string name="metric_intensity_minutes">தீவிர நிமிடங்கள்</string>
-    <string name="metric_active_kcal">செயல் கலோரிகள்</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">ஸ்ட்ரெஸ்</string>
     <string name="metric_sleep_score">தூக்க மதிப்பெண்</string>

@@ -55,7 +55,6 @@
     <string name="metric_steps">الخطوات</string>
     <string name="metric_distance">المسافة</string>
     <string name="metric_intensity_minutes">دقائق الشدة</string>
-    <string name="metric_active_kcal">السعرات النشطة</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">التوتر</string>
     <string name="metric_sleep_score">نتيجة النوم</string>

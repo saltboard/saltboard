@@ -34,17 +34,20 @@ import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.theme.SaltboardSizes
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
+import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.tabularNumbers
 import io.github.saltboard.core.ui.titleRes
 import io.github.saltboard.core.ui.unitOf
 
 /**
- * Data color of [metric]: the fixed series tokens, never dynamic secondary/tertiary, matching the
- * Today rings (intensity amber, Body Battery blue, everything else the brand teal).
+ * Data color of [metric]: the fixed series tokens, never dynamic secondary/tertiary (Body Battery
+ * blue, everything else the brand teal). A metric of two parts has the colours of Today's cards:
+ * the active calories, also alone, and the moderate minutes, which stand at the bottom of a bar.
  */
 @Composable
 internal fun seriesColor(metric: DetailMetric): Color = when (metric) {
-    DetailMetric.Intensity -> SaltboardTheme.colors.seriesIntensity
+    DetailMetric.Calories -> SaltboardTheme.topics.of(Topic.Activity).accent
+    DetailMetric.Intensity -> SaltboardTheme.topics.data.intensityModerate
     DetailMetric.BodyBattery -> SaltboardTheme.colors.seriesBattery
     else -> SaltboardTheme.colors.seriesSteps
 }

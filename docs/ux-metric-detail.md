@@ -1,6 +1,6 @@
 # Metric detail screen
 
-One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the current tab's stack, the nav bar is hidden, and predictive back works.
+One reusable `MetricDetailRoute(metric, date, range)`; the calories also take what they open with ([Two parts](#two-parts)). It is pushed on the current tab's stack, the nav bar is hidden, and predictive back works.
 
 ## Structure
 
@@ -22,7 +22,7 @@ One reusable `MetricDetailRoute(metric, date, range)`. It is pushed on the curre
 - **Hero status:** Garmin's qualifier where one exists (HRV status, sleep qualifier, stress band). Otherwise it is the Δ against the 28-day usual, following health.md §2.
   A qualifier without its value is neither shown nor read: the reason for the missing value stands alone.
 - **Range:** connected `ToggleButton`s inside the History card, right under its title (it belongs to that chart; the card stays
-  with a placeholder or the empty text while a range loads or has no data), default 30D. 1Y plots weekly means. The selected date is full `primary`, and other bars are `primary` at 40%.
+  with a placeholder or the empty text while a range loads or has no data), default 30D. 1Y plots weekly means. The selected date is full `primary`, and other bars are `primary` at 40%; bars in two parts do not fade.
 - **Range selector placement** (see below): one History card holds everything the range
   controls.
 - **Usual band:** the History chart draws the person's usual range as the baseline band (`android/docs/design.md`
@@ -87,7 +87,8 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
   Only the ranges valid for the metric are shown (VO2max and fitness age: 30D/90D/1Y/All, `ux-fitness-metrics.md`).
 - **Stats tiles move into the card** (`surfaceContainer` on the neutral card) because they are per range.
   Three share the row; where a third is too narrow for a value with its unit or for a word of a label (200 % font on a
-  small phone), they stand below each other at the full width.
+  small phone), they stand below each other at the full width. All three values have one size, the largest at which every one
+  fits: a long number never makes one of them smaller than its neighbours.
 - **While a range loads:** the card keeps its size; the chart area shows the skeleton, and the date label already shows the
   new range. Empty: grid lines, date labels and the "No ‹HRV› readings in these ‹30› days" chip in the chart area,
   buttons still active (§ States).
@@ -108,11 +109,12 @@ and Apple asks for continuity between a chart and its summary ([HIG, Charting da
 | SpO2 | 24 hourly bars | avg line, lowest dotted | — (never red) |
 | Sleep | stage bar (primary tones, awake `tertiary`) + bedtime–wake; below it the Garmin Sleep Coach card (`ux-sleep-coach.md`) | 7D/30D: duration bars; 90D/1Y: a line (1Y: weekly means) over the usual band; score line below ([Sleep chart](#sleep-chart)) | dashed "7 h" on every range; dotted "Garmin sleep need" (Garmin's `sleepNeed` of the selected night) on 7D/30D; usual band on 90D/1Y; no label on the chart, a legend under it |
 | Steps | — | bars | dashed goal up to 90D: Garmin's goal of the day, else the last one before it; none without a goal |
-| Intensity min | — | bars (1Y: weekly) | "150 / week" in 1Y |
-| Active kcal, distance | — | bars | — |
+| Intensity min | — | bars in two parts (1Y: weekly sums) | "150 / week" in 1Y |
+| Calories | — | bars in two parts, or the active calories alone (1Y: weekly means) | — |
+| Distance | — | bars | — |
 | Weight | — | weigh-in dots + solid 14-day average line | — |
 
-Units per health.md §2; colors `primary` only. Fetch newest chunks first within endpoint limits (28 d / 31 d / 1 y) and draw them as they arrive.
+Units per health.md §2; colors `primary` only, but for the metrics in [two parts](#two-parts). Fetch newest chunks first within endpoint limits (28 d / 31 d / 1 y) and draw them as they arrive.
 
 ## Interaction
 
@@ -154,6 +156,37 @@ instead of a sliver behind bars; the dashed 7 h line stays. The sleep need is no
 mark with a swatch drawn like it (dashed, dotted, band), so labels never cover a bar, and the marks differ by shape,
 not colour alone. TalkBack reads the chart's summary, the usual range when the band shows, and "Dashed line at 7 h.
 Dotted line: Garmin sleep need, 7h 15m." when the need line shows.
+
+### Two parts
+
+The calories and the intensity minutes of a day are the sum of two parts, and one chart shows both (#505, #506): active and
+resting calories, moderate and vigorous minutes. The rules are in `TwoParts.kt`, the words and the legend in
+`TwoPartsText.kt`. The daily summaries hold both parts for every range, so they cost no request.
+
+- **At the top** the total of the day and under it its parts: "211 active · 1,126 resting", "20 moderate · 4 vigorous ×2".
+- **Bars**: the first part (active, moderate) stands on the baseline, the other on top of it, the vigorous minutes with the
+  height they count for. The top of a bar is exactly its total. The drawing is in `android/docs/design.md` §5.
+- **Legend** under the chart, with the numbers of the range and a word that says what they are: the calories as a "Daily
+  average" ("Active 430 kcal", "Resting 1,690 kcal"), the minutes "In total" ("Moderate 200 min", "Vigorous 4 min ×2"). The
+  vigorous minutes are those that passed; "Vigorous minutes count double" stands once under them.
+- **What is not known is never 0.** A total without its parts is one plain grey bar, "Total only" in the legend, and its day
+  has no second line at the top. Moderate minutes without an answer about the vigorous ones are such a total. Active calories
+  without a total have no bar, and the page says why instead of 0 kcal. A part that is 0 is left out of the bar.
+- **1Y** shows weeks. A week has parts only when every day that counts in it has both.
+- **The same numbers everywhere**: `DayCalories` rounds for Today and for this page, and the resting part is the rounded total
+  less the rounded active one, so the parts add up to what is shown.
+- **TalkBack** reads the total and both parts, at the top, in each bar and in the legend: "Tuesday 2 December, 2,120
+  kilocalories: 430 active, 1,690 resting", "208 intensity minutes: 200 moderate, 4 vigorous, counted double".
+
+**Calories: All · Active.** The choice stands above the number at the top, because it changes that number too, and with it the
+usual, the lowest, average and highest value, the facts of the range and the chart. Neither is better: more or less has no colour.
+
+- All is the default, from Today and from the list of all metrics. The tile of Trends shows the active calories, so it opens
+  Active. The choice holds on every day while the page is open and is not stored.
+- The day that is still running says "today so far" in All. Its resting part grows until midnight, so it is in no
+  minimum, average or maximum, in no week of 1Y that has another day, and is not compared with the usual. In Active it counts.
+
+The intensity minutes have no such choice. Their weekly goal is not at the top, where it would be read as the goal of a day.
 
 ### Body Battery
 

@@ -52,7 +52,6 @@
     <string name="metric_steps">Stappen</string>
     <string name="metric_distance">Afstand</string>
     <string name="metric_intensity_minutes">Intensiteitsminuten</string>
-    <string name="metric_active_kcal">Actieve calorieën</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stress</string>
     <string name="metric_sleep_score">Slaapscore</string>

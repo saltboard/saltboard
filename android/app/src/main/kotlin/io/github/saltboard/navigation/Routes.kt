@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.ui.art.MeFilledIcon
 import io.github.saltboard.core.ui.art.MeOutlinedIcon
 import io.github.saltboard.core.ui.art.SurferFilledIcon
@@ -66,11 +67,17 @@ data class DayRoute(val date: String)
 
 /**
  * Metric detail (docs/ux-metric-detail.md): [metric] is a `DetailMetric` name, [date] ISO
- * `YYYY-MM-DD`, [range] a `DetailRange` name. Pushed on the current tab's stack; the nav bar is
+ * `YYYY-MM-DD`, [range] a `DetailRange` name and [caloriesView] the `CaloriesView` name that the
+ * calories open with. Pushed on the current tab's stack; the nav bar is
  * hidden.
  */
 @Serializable
-data class MetricDetailRoute(val metric: String, val date: String, val range: String)
+data class MetricDetailRoute(
+    val metric: String,
+    val date: String,
+    val range: String,
+    val caloriesView: String = CaloriesView.All.name,
+)
 
 /**
  * Activities list filtered to a type group ([group] = `ActivityGroup` name) and a date range (ISO

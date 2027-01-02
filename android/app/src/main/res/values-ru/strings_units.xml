@@ -183,6 +183,12 @@
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минуты</item>
     </plurals>
+    <plurals name="unit_spoken_intensity_minutes">
+        <item quantity="one">%1$s минута интенсивности</item>
+        <item quantity="few">%1$s минуты интенсивности</item>
+        <item quantity="many">%1$s минут интенсивности</item>
+        <item quantity="other">%1$s минуты интенсивности</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d секунда</item>
         <item quantity="few">%d секунды</item>

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import io.github.saltboard.core.metric.ActivityGroup
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.Vo2Sport
 import io.github.saltboard.core.ui.components.SaltboardHintCard
@@ -159,11 +160,11 @@ class TodayCardsTalkBackTest {
 
     @Test
     fun theCaloriesReadBothPartsOnce() {
-        val calories = CaloriesModel(total = 2_087, active = 487, resting = 1_600)
+        val calories = DayCalories(total = 2_087, active = 487, resting = 1_600)
         val card = show { CaloriesCard(calories, onOpen = { opened += it }) }.single()
         card.assertReadsOnly("Calories so far, 2,087 kilocalories: 487 active, 1,600 resting")
         card.click()
-        assertEquals(listOf(DetailMetric.ActiveKcal), opened)
+        assertEquals(listOf(DetailMetric.Calories), opened)
     }
 
     @Test

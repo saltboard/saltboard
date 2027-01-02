@@ -45,7 +45,6 @@
     <string name="metric_steps">Langkah</string>
     <string name="metric_distance">Jarak</string>
     <string name="metric_intensity_minutes">Menit intensitas</string>
-    <string name="metric_active_kcal">Kalori aktif</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stres</string>
     <string name="metric_sleep_score">Skor tidur</string>

@@ -68,7 +68,6 @@
     <string name="metric_steps">Steps</string>
     <string name="metric_distance">Distance</string>
     <string name="metric_intensity_minutes">Intensity minutes</string>
-    <string name="metric_active_kcal">Active calories</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stress</string>
     <string name="metric_sleep_score">Sleep score</string>

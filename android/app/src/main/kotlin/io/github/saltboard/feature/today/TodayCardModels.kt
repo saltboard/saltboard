@@ -12,14 +12,6 @@ import io.github.saltboard.core.ui.chart.DayPoint
 import java.time.LocalTime
 
 /**
- * Calories of the day (docs/ux-home.md section 5.4). [total] is what the card shows;
- * [active] + [resting] add up to it exactly when both are present (the bar is drawn only then).
- */
-data class CaloriesModel(val total: Int, val active: Int?, val resting: Int?) {
-    val hasBar: Boolean get() = active != null && resting != null
-}
-
-/**
  * The steps card (docs/ux-home.md section 5.1). [count] and [distanceMeters] are counters: 0 when
  * the day loaded without data, null only when it did not load, so the card shows "—" with a reason
  * (docs/ux-empty-states.md section 2).

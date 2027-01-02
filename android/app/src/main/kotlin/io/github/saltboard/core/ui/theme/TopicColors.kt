@@ -16,7 +16,7 @@ enum class Topic { Activity, Sleep, Heart, Energy, Fitness, Body, Water }
 /** What the metric is about: its colours and badge shape. */
 val DetailMetric.topic: Topic
     get() = when (this) {
-        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.ActiveKcal -> Topic.Activity
+        DetailMetric.Steps, DetailMetric.Distance, DetailMetric.Calories -> Topic.Activity
         DetailMetric.Intensity, DetailMetric.Vo2Max, DetailMetric.FitnessAge -> Topic.Fitness
         DetailMetric.HeartRate, DetailMetric.Hrv, DetailMetric.Spo2 -> Topic.Heart
         DetailMetric.Sleep -> Topic.Sleep
@@ -71,6 +71,8 @@ data class DataTones(
     val sleepAwake: Color,
     val stressRest: Color,
     val caloriesResting: Color,
+    /** The moderate minutes, a quieter green beside the vigorous ones in the accent of fitness. */
+    val intensityModerate: Color,
     /** The days on the hero of Trends, and the text on them. */
     val heroBar: Color,
     val onHeroBar: Color,
@@ -158,6 +160,7 @@ val SaltboardLightTopicColors = SaltboardTopicColors(
         sleepAwake = Color(0xFFA85800),
         stressRest = Color(0xFF5C94D0),
         caloriesResting = Color(0xFFC08747),
+        intensityModerate = Color(0xFF5EA050),
         heroBar = Color(0xFFA05000),
         onHeroBar = Color(0xFFFFFFFF),
         heroDay = Color(0xFF402800),
@@ -218,6 +221,7 @@ val SaltboardDarkTopicColors = SaltboardTopicColors(
         sleepAwake = Color(0xFFFFB040),
         stressRest = Color(0xFF5E8CC4),
         caloriesResting = Color(0xFF987239),
+        intensityModerate = Color(0xFF478C40),
         heroBar = Color(0xFF7A3E00),
         onHeroBar = Color(0xFFFFFFFF),
         heroDay = Color(0xFF301C00),

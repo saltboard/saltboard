@@ -95,7 +95,7 @@
     <string name="metric_about_sleep">Łączny czas snu każdej nocy, bez czasu czuwania. Większości dorosłych najlepiej służy %1$s lub więcej godzin.</string>
     <string name="metric_about_steps">Kroki policzone przez zegarek każdego dnia.</string>
     <string name="metric_about_intensity">Minuty umiarkowanej aktywności plus podwójne minuty intensywnej. WHO zaleca co najmniej %1$s tygodniowo.</string>
-    <string name="metric_about_active_kcal">Energia spalona w ruchu, ponad spalanie spoczynkowe.</string>
+    <string name="metric_about_calories">Suma to energia, którą ciało zużywa w ciągu dnia, w dwóch częściach: kalorie aktywne spala ruch, a spoczynkowe to tyle, ile ciało potrzebuje w spoczynku.</string>
     <string name="metric_about_distance">Dystans pokonany pieszo każdego dnia, łącznie z aktywnościami.</string>
     <string name="metric_about_sleep_need">Potrzeba snu wg Garmina: Garmin szacuje, ile snu potrzebujesz, na podstawie wieku, aktywności, ostatniego snu, drzemek i HRV. Saltboard pokazuje liczbę Garmina; to nie jest porada medyczna.</string>
     <string name="metric_sleep_need_lower_good_sleep">Niższa po ostatnim dobrym śnie</string>
@@ -131,4 +131,17 @@
     <string name="metric_bb_view_range">Zakres dnia</string>
     <string name="metric_bb_view_charge">Ładowanie nocą</string>
     <string name="metric_bb_charge_series">Ładowanie Body Battery nocą</string>
+    <string name="metric_parts_calories">aktywne %1$s · spoczynkowe %2$s</string>
+    <string name="metric_parts_intensity">umiarkowane %1$s · intensywne %2$s %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: umiarkowane %3$s, intensywne %4$s, liczone podwójnie</string>
+    <string name="metric_part_active">Aktywne %1$s</string>
+    <string name="metric_part_resting">Spoczynkowe %1$s</string>
+    <string name="metric_part_moderate">Umiarkowane %1$s</string>
+    <string name="metric_part_vigorous">Intensywne %1$s %2$s</string>
+    <string name="metric_part_total_only">Tylko suma</string>
+    <string name="metric_parts_daily_average">Średnio dziennie</string>
+    <string name="metric_parts_sum">Łącznie</string>
+    <string name="metric_parts_vigorous_double">Intensywne minuty liczą się podwójnie</string>
+    <string name="metric_calories_view_all">Wszystkie</string>
+    <string name="metric_calories_view_active">Aktywne</string>
 </resources>

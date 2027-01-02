@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.CaloriesView
 import io.github.saltboard.core.metric.CompositionMetric
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.metric.DetailRange
@@ -82,6 +83,8 @@ import java.time.temporal.ChronoUnit
  * range and an explanation. Pushed on the current tab's stack. The days page through the shared
  * period pager ([SaltboardPeriodPager], as Today): a swipe, the arrows and the picker change the
  * day; the neighbouring days are drawn from memory and the cache.
+ *
+ * @param caloriesView what the calories open with; the choice then holds while the screen is open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +93,7 @@ fun MetricDetailScreen(
     date: LocalDate,
     range: DetailRange,
     onBack: () -> Unit,
+    caloriesView: CaloriesView = CaloriesView.All,
 ) {
     val viewModel = saltboardViewModel(key = "metric-${metric.name}-$date-${range.name}") {
         MetricDetailViewModel(
@@ -105,7 +109,8 @@ fun MetricDetailScreen(
     val loaded by viewModel.state.collectAsStateWithLifecycle()
     // Distance and weight in the user's units (docs/ux-units.md 4); everything below reads [state].
     val units = LocalUnitSystem.current
-    val state = remember(loaded, units) { loaded.inUnits(units) }
+    var calories by rememberSaveable { mutableStateOf(caloriesView) }
+    val state = remember(loaded, units, calories) { loaded.inUnits(units).inView(calories) }
     val showWeight = LocalShowWeight.current
     // Back on screen: refetch only what the cache policy calls stale (today's, yesterday's data).
     AutoRefreshEffect(onRefreshIfStale = viewModel::refreshIfStale)
@@ -122,6 +127,8 @@ fun MetricDetailScreen(
         onComposition = { composition = it },
         bodyBattery = batteryView,
         onBodyBattery = { batteryView = it },
+        calories = calories,
+        onCalories = { calories = it },
     )
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val heading = rememberPagerHeading()
@@ -264,6 +271,9 @@ private fun LazyListScope.detailContent(
         val status = rememberSourceStatus(null, state.offline, refreshing = false)
         DataSourceLine(status, viewModel::refresh)
     }
+    if (metric == DetailMetric.Calories) {
+        item(key = "calories-view") { CaloriesViewRow(choices.calories, choices.onCalories) }
+    }
     item(key = "hero") { HeroRow(state, viewModel::retryWeighInSearch) }
     addWeighInHint(state)
     cardSection(
@@ -372,7 +382,13 @@ private fun LazyListScope.historyItems(
             )
         }
     } else {
-        val points = MetricDetailMath.series(metric, state.history, state.date, state.range)
+        val points = MetricDetailMath.series(
+            metric,
+            state.history,
+            state.date,
+            state.range,
+            state.uncountedDay,
+        )
         val hasValues = points.any { it.value != null }
         item(key = "history") {
             HistoryCard(state, points, hasValues, viewModel::setRange, viewModel::showDate)

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Constraints
 import io.github.saltboard.R
+import io.github.saltboard.core.metric.DayCalories
 import io.github.saltboard.core.metric.DetailMetric
 import io.github.saltboard.core.ui.Format
 import io.github.saltboard.core.ui.art.MetricGlyph
@@ -63,7 +64,7 @@ import io.github.saltboard.core.ui.withSentence
  */
 @Composable
 internal fun CaloriesCard(
-    calories: CaloriesModel?,
+    calories: DayCalories?,
     onOpen: ((DetailMetric) -> Unit)?,
     modifier: Modifier = Modifier,
     isToday: Boolean = true,
@@ -78,12 +79,12 @@ internal fun CaloriesCard(
     val spoken = spokenCalories(calories, isToday, missing)
         .withSentence(captionText)
     val reason = reasonText(missing)
-    val parts = calories?.takeIf { it.hasBar }
+    val parts = calories?.takeIf { it.hasParts }
     SaltboardCard(
         modifier
             .viewTrendClickable(
                 MaterialTheme.shapes.large,
-                onOpen?.let { open -> { open(DetailMetric.ActiveKcal) } },
+                onOpen?.let { open -> { open(DetailMetric.Calories) } },
             )
             // After the click, which it would clear: the card is read once, in words.
             .clearAndSetSemantics { contentDescription = spoken },
@@ -117,7 +118,7 @@ internal fun CaloriesCard(
 /** "Calories so far, 1,337 kilocalories: 211 active, 1,126 resting". */
 @Composable
 private fun spokenCalories(
-    calories: CaloriesModel?,
+    calories: DayCalories?,
     isToday: Boolean,
     missing: MissingReason,
 ): String {
@@ -125,7 +126,7 @@ private fun spokenCalories(
         stringResource(if (isToday) R.string.today_calories_so_far else R.string.today_calories)
     if (calories == null) return spokenParts(label, spokenReasonText(missing))
     val total = spokenWhole(R.plurals.unit_spoken_kcal, Format.integer(calories.total))
-    if (!calories.hasBar) return spokenParts(label, total)
+    if (!calories.hasParts) return spokenParts(label, total)
     return stringResource(
         R.string.calories_a11y,
         label,
@@ -174,7 +175,7 @@ private fun CaloriesTotal(total: Int?) {
 
 /** The bar of both parts of [calories] and their legend; active first, in the topic's accent. */
 @Composable
-private fun CaloriesParts(calories: CaloriesModel) {
+private fun CaloriesParts(calories: DayCalories) {
     val active = calories.active ?: return
     val resting = calories.resting ?: return
     val activeColor = SaltboardTheme.topics.of(Topic.Activity).accent
@@ -266,7 +267,7 @@ internal fun CaloriesSkeleton(modifier: Modifier = Modifier) {
         modifier = modifier,
         lines = 0,
     ) {
-        CaloriesCard(CaloriesModel(total = 2_000, active = 500, resting = 1_500), onOpen = null)
+        CaloriesCard(DayCalories(total = 2_000, active = 500, resting = 1_500), onOpen = null)
     }
 }
 

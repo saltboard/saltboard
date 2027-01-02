@@ -184,7 +184,7 @@ The glyph on the accent is `#FFFFFF` in light and `#101818` in dark. Lowest cont
 outline that does. The badge of a hero is drawn in its text colour, and so is the chart on the hero of Me (`ChartInk`);
 its dots, which can be hundreds, have the quieter text colour, at 80 % when they crowd.
 `topics.data` holds the shades of parts of one whole, which no topic has: the sleep stages on the sleep block and the resting
-share of stress and of calories on the neutral card; and what is drawn on the hero:
+share of stress and of calories and the moderate intensity minutes on the neutral card; and what is drawn on the hero:
 
 | Token on the hero | For | Calm: light, dark | Vivid: light, dark |
 |---|---|---|---|
@@ -200,6 +200,7 @@ share of stress and of calories on the neutral card; and what is drawn on the he
 | Sleep: awake | `#A05D24`, `#E5AD66` | `#A85800`, `#FFB040` |
 | Stress at rest | `#638EBC`, `#6383AA` | `#5C94D0`, `#5E8CC4` |
 | Calories at rest | `#AD8250`, `#9C7843` | `#C08747`, `#987239` |
+| Moderate minutes | `#6B9C65`, `#4F8A55` | `#5EA050`, `#478C40` |
 
 `topics.inner` is the tone of a tile inside a neutral card (Calm `#EDF0F2`, dark `#263541`; Vivid `#EEF1F4`, dark `#263541`),
 so it never mixes the greenish surface steps with the blue-grey card. Shades that lie beside each other also differ by height, stripes or
@@ -217,22 +218,20 @@ The badges of Calm are no quieter than this, because less saturated ones look al
 lose their shape on tiles and rows.
 The test lists every such pair per style; heart and energy, side by side in the vitals row, stay at least 52 apart (Vivid 61).
 
-**Data-series colors.** `SaltboardColors.seriesSteps` / `seriesIntensity` / `seriesBattery` are fixed identity colors for data, like
+**Data-series colors.** `SaltboardColors.seriesSteps` / `seriesBattery` are fixed identity colors for data, like
 the activity colors: they **never** follow dynamic color and never come from `secondary`/`tertiary`, so charts never turn grey
-in dark mode and with a low-chroma wallpaper. The metric details use one each for steps,
-intensity minutes and Body Battery. `seriesSteps` is the brand teal and is also the default chart series color and the
+in dark mode and with a low-chroma wallpaper. The metric details use one each for steps
+and Body Battery; calories and intensity minutes have the accent of their topic and a shade of `topics.data`. `seriesSteps` is the brand teal and is also the default chart series color and the
 "today / selected bar" accent. Charts always carry labels, so color is never alone.
 
 | Token in Calm | Light | Dark | Contrast on the neutral card, light / dark |
 |---|---|---|---|
 | `seriesSteps` | `#297E6E` | `#67CFBA` | 4.8 / 8.2 |
-| `seriesIntensity` | `#A16827` | `#E5AF66` | 4.5 / 7.8 |
 | `seriesBattery` | `#3271C3` | `#7F9FDE` | 4.8 / 5.8 |
 
 | Token in Vivid | Light | Dark | Light contrast (`surface` / `surfaceContainerHighest`) | Dark contrast (`surfaceContainer` / `surfaceContainerHighest`) |
 |---|---|---|---|---|
 | `seriesSteps` | `#00806E` | `#2DE0C4` | 4.6 / 3.8 | 8.7 / 6.5 |
-| `seriesIntensity` | `#A86400` | `#FFB23E` | 4.5 / 3.6 | 8.1 / 6.1 |
 | `seriesBattery` | `#1F6FD1` | `#7AA7FF` | 4.7 / 3.8 | 6.1 / 4.6 |
 
 All ≥ 3:1 (graphics). WCAG 2.x formula. Color-vision check of Vivid (Machado 2009 simulation at full severity, CIELAB ΔE76, smallest pair):
@@ -697,6 +696,13 @@ the main screens' top bar and the attribution line, in every language at 320, 36
   years, `Vo2YearList`), or 8 dp clear of the words in the corners, which give way to it (`SaltboardDivergingBarChart`).
 - **Line:** 2 dp stroke, round joins, no points, area fill gradient from 20% to 0% only for HR.
 - **Bars:** 60% of slot width with 4 dp top corner radius.
+- **Bars in two parts** (`ColumnParts`: calories, intensity minutes): the first part on the baseline, the second on top,
+  only the top of the bar rounded and always at the value. The gap between them is a quarter of the bar's width, at most 2 dp,
+  and none under 0.75 dp (90 bars of about 2 dp). A part that is not 0 is at least 2 dp high, which the other one gives. They
+  have their full colours also beside the selected bar, because at 40% the parts look alike: the dot and the marker show it.
+  A bar whose parts are not known is plain, in the quiet text colour. Calories: the accent of Activity and the shade of
+  Today's card for the rest. Intensity minutes: the vigorous in the accent of Fitness, the moderate in a green nearer to the
+  card, at least 3:1 on it. The legend names both with their numbers (`LegendMark.Bar`).
 - **Interaction:** tap or drag shows a **marker**: a 1 dp vertical guide and an `extraSmall` tooltip (`inverseSurface`) with the value
   and unit. A haptic `SegmentTick` marks each new value, by tap or drag. The tooltip hides on release after 2 s. Charts do not zoom.
 - **Height:** 160 dp in cards, 200 dp on detail.

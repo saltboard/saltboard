@@ -92,7 +92,7 @@
     <string name="metric_about_sleep">Temps de sommeil total par nuit, hors temps d’éveil. La plupart des adultes se portent mieux avec %1$s heures ou plus.</string>
     <string name="metric_about_steps">Pas comptés par votre montre chaque jour.</string>
     <string name="metric_about_intensity">Minutes d’activité modérée plus le double des minutes d’activité intense. L’OMS recommande au moins %1$s par semaine.</string>
-    <string name="metric_about_active_kcal">Énergie dépensée par le mouvement, en plus de la dépense au repos.</string>
+    <string name="metric_about_calories">Le total est l’énergie que le corps dépense en une journée, en deux parties : les calories actives sont dépensées par le mouvement, les calories au repos sont celles dont le corps a besoin au repos.</string>
     <string name="metric_about_distance">Distance parcourue à pied chaque jour, activités comprises.</string>
     <string name="metric_about_sleep_need">Besoin de sommeil Garmin : Garmin estime le sommeil dont vous avez besoin selon votre âge, votre activité, votre sommeil récent, vos siestes et votre VFC. Saltboard affiche le chiffre de Garmin ; ce n’est pas un avis médical.</string>
     <string name="metric_sleep_need_lower_good_sleep">Moins élevé après un bon sommeil récent</string>
@@ -127,4 +127,17 @@
     <string name="metric_bb_view_range">Plage du jour</string>
     <string name="metric_bb_view_charge">Recharge nocturne</string>
     <string name="metric_bb_charge_series">Recharge nocturne de Body Battery</string>
+    <string name="metric_parts_calories">%1$s actives · %2$s au repos</string>
+    <string name="metric_parts_intensity">%1$s modérées · %2$s intenses %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s : %3$s modérées, %4$s intenses, comptées double</string>
+    <string name="metric_part_active">Actives %1$s</string>
+    <string name="metric_part_resting">Au repos %1$s</string>
+    <string name="metric_part_moderate">Modérées %1$s</string>
+    <string name="metric_part_vigorous">Intenses %1$s %2$s</string>
+    <string name="metric_part_total_only">Total seul</string>
+    <string name="metric_parts_daily_average">Moyenne par jour</string>
+    <string name="metric_parts_sum">Au total</string>
+    <string name="metric_parts_vigorous_double">Les minutes intenses comptent double</string>
+    <string name="metric_calories_view_all">Toutes</string>
+    <string name="metric_calories_view_active">Actives</string>
 </resources>

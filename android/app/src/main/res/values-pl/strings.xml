@@ -54,7 +54,6 @@
     <string name="metric_steps">Kroki</string>
     <string name="metric_distance">Dystans</string>
     <string name="metric_intensity_minutes">Minuty intensywności</string>
-    <string name="metric_active_kcal">Aktywne kalorie</string>
     <string name="metric_body_battery">Body Battery</string>
     <string name="metric_stress">Stres</string>
     <string name="metric_sleep_score">Ocena snu</string>

@@ -90,7 +90,7 @@
     <string name="metric_about_sleep">Totale slaaptijd per nacht, zonder de tijd dat je wakker was. De meeste volwassenen hebben het meest aan %1$s uur of meer.</string>
     <string name="metric_about_steps">Stappen die je horloge elke dag telt.</string>
     <string name="metric_about_intensity">Minuten matige activiteit plus het dubbele van de intensieve minuten. De WHO adviseert minstens %1$s per week.</string>
-    <string name="metric_about_active_kcal">Energie die je met beweging verbruikt, boven op je verbruik in rust.</string>
+    <string name="metric_about_calories">Het totaal is de energie die je lichaam op een dag verbruikt, in twee delen: actieve calorieën verbruik je met beweging, calorieën in rust heeft je lichaam in rust nodig.</string>
     <string name="metric_about_distance">Afstand die je elke dag te voet aflegt, inclusief activiteiten.</string>
     <string name="metric_about_sleep_need">Garmin-slaapbehoefte: Garmin schat hoeveel slaap je nodig hebt op basis van je leeftijd, activiteit, recente slaap, dutjes en HRV. Saltboard toont het getal van Garmin; het is geen medisch advies.</string>
     <string name="metric_sleep_need_lower_good_sleep">Lager omdat je de laatste tijd goed sliep</string>
@@ -125,4 +125,17 @@
     <string name="metric_bb_view_range">Dagbereik</string>
     <string name="metric_bb_view_charge">Nachtlading</string>
     <string name="metric_bb_charge_series">Body Battery, nachtlading</string>
+    <string name="metric_parts_calories">%1$s actief · %2$s in rust</string>
+    <string name="metric_parts_intensity">%1$s matig · %2$s intensief %3$s</string>
+    <string name="metric_parts_intensity_spoken">%1$s, %2$s: %3$s matig, %4$s intensief, dubbel geteld</string>
+    <string name="metric_part_active">Actief %1$s</string>
+    <string name="metric_part_resting">In rust %1$s</string>
+    <string name="metric_part_moderate">Matig %1$s</string>
+    <string name="metric_part_vigorous">Intensief %1$s %2$s</string>
+    <string name="metric_part_total_only">Alleen totaal</string>
+    <string name="metric_parts_daily_average">Gemiddeld per dag</string>
+    <string name="metric_parts_sum">In totaal</string>
+    <string name="metric_parts_vigorous_double">Intensieve minuten tellen dubbel</string>
+    <string name="metric_calories_view_all">Alle</string>
+    <string name="metric_calories_view_active">Actieve</string>
 </resources>
