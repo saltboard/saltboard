@@ -129,7 +129,7 @@ class ProbeTest {
                 info.liveRegion.takeIf { it != 0 }?.let { "live=$it" },
                 info.collectionInfo?.let { "coll=${it.rowCount}x${it.columnCount}" },
                 info.collectionItemInfo?.let { "item=${it.rowIndex},${it.columnIndex}" },
-                before(info)?.let { "before=$it" },
+                "before=" + before(info),
                 "actions=" + info.actionList.map { "${it.id}:${it.label}" },
             ).joinToString(" "),
         ).append("\n")
