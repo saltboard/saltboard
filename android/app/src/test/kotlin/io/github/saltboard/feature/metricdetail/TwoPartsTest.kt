@@ -183,6 +183,21 @@ class TwoPartsTest {
         assertTrue(year.rangeParts(points).hasTotalOnly)
     }
 
+    /** The legend names no part that no bar shows, on the screen or to TalkBack. */
+    @Test
+    fun aYearOfIncompleteWeeksHasNoPartsInItsLegend() {
+        val monday = LocalDate.parse("2026-11-23")
+        val history = calories(
+            monday to CaloriesV2(400.0, 2_000.0),
+            monday.plusDays(1) to CaloriesV2(null, 2_200.0),
+        )
+        val year = state(DetailMetric.Calories, history, DetailRange.Y1)
+        assertEquals(RangeParts(parts = null, hasTotalOnly = true), year.rangeParts(year.points()))
+        val month = state(DetailMetric.Calories, history, DetailRange.D30)
+        val parts = month.rangeParts(month.points()).parts
+        assertEquals(PartNumbers(2_000, 400, 1_600), parts)
+    }
+
     @Test
     fun theRunningDayIsInItsWeekOnlyWhenItIsAlone() {
         val monday = LocalDate.parse("2026-11-30")

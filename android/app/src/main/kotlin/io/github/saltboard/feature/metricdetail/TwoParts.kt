@@ -109,7 +109,8 @@ internal fun HistoryPoint.parts(metric: DetailMetric): PartNumbers? {
  * What the legend says about the shown range.
  *
  * @property parts the daily averages of the calories or the sums of the intensity minutes, over
- *   the days whose parts are known; null without such a day.
+ *   the days whose parts are known; null without such a day, and where no bar has parts (1Y with an
+ *   incomplete day in every week).
  * @property hasTotalOnly a bar stands for a total without its parts.
  */
 internal data class RangeParts(val parts: PartNumbers?, val hasTotalOnly: Boolean)
@@ -123,8 +124,13 @@ internal fun MetricDetailUiState.rangeParts(points: List<HistoryPoint>): RangePa
     val average = metric == DetailMetric.Calories
     val total = if (average) TrendMath.mean(totals) else TrendMath.sum(totals)
     val first = if (average) TrendMath.mean(firsts) else TrendMath.sum(firsts)
+    val drawn = points.any { it.firstPart != null }
     return RangeParts(
-        parts = if (total != null && first != null) PartNumbers.of(metric, total, first) else null,
+        parts = if (drawn && total != null && first != null) {
+            PartNumbers.of(metric, total, first)
+        } else {
+            null
+        },
         hasTotalOnly = points.any { (it.value ?: 0.0) > 0.0 && it.firstPart == null },
     )
 }

@@ -166,16 +166,15 @@ private fun spokenTotal(metric: DetailMetric, value: Double): String =
 
 /** The parts of the bars of [points]; null for a metric whose bars have none. */
 @Composable
-internal fun MetricDetailUiState.columnParts(points: List<HistoryPoint>): ColumnParts? =
-    if (hasTwoParts) {
-        ColumnParts(
-            first = points.map { it.firstPart },
-            secondColor = secondPartColor(metric),
-            unknownColor = unknownPartsColor(),
-        )
-    } else {
-        null
+internal fun MetricDetailUiState.columnParts(points: List<HistoryPoint>): ColumnParts? {
+    if (!hasTwoParts) return null
+    val second = secondPartColor(metric)
+    val unknown = unknownPartsColor()
+    // Kept while a drag over the bars draws the card again for each of them.
+    return remember(points, second, unknown) {
+        ColumnParts(points.map { it.firstPart }, second, unknown)
     }
+}
 
 /** The part on top of a bar; the one under it has the [seriesColor] of the metric. */
 @Composable
@@ -198,6 +197,9 @@ internal fun PartsLegend(state: MetricDetailUiState, points: List<HistoryPoint>)
     val metric = state.metric
     val range = remember(state, points) { state.rangeParts(points) }
     val parts = range.parts
+    val hasParts = points.any { it.firstPart != null }
+    // Only days of 0 without an answer about a part: no bar, so nothing to explain.
+    if (!hasParts && !range.hasTotalOnly) return
     val intensity = metric == DetailMetric.Intensity
     val what = stringResource(
         if (intensity) R.string.metric_parts_sum else R.string.metric_parts_daily_average,
@@ -217,7 +219,7 @@ internal fun PartsLegend(state: MetricDetailUiState, points: List<HistoryPoint>)
         if (parts != null) LegendText(what)
         ChartLegend(
             buildList {
-                if (points.any { it.firstPart != null }) addAll(partItems(metric, parts))
+                if (hasParts) addAll(partItems(metric, parts))
                 totalOnly?.let { add(ChartLegendItem(LegendMark.Bar, it, unknownPartsColor())) }
             },
         )
