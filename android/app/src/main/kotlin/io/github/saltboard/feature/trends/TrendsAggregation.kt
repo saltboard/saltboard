@@ -244,7 +244,18 @@ object TrendsAggregator {
             perWeek,
             weeklyGoal = records.toSortedMap().values.mapNotNull { it.intensityMinutes?.goal }
                 .lastOrNull { it > 0 } ?: TrendMath.WHO_WEEKLY_INTENSITY_MINUTES,
+            vigorous = if (period == TrendsPeriod.Week) vigorousMinutes(days, perDay) else null,
         )
+    }
+
+    /**
+     * The vigorous minutes of the days that have a total in [totals]; null when one of them does
+     * not say how many it had, as a part of the sum would pass for all of it.
+     */
+    private fun vigorousMinutes(days: PeriodDays, totals: List<Double?>): Int? {
+        val counted = days.perDay { it.intensityMinutes?.vigorous?.toDouble() }
+            .filterIndexed { i, _ -> totals[i] != null }
+        return if (null in counted) null else TrendMath.sum(counted)?.toInt()
     }
 
     /** A daily measurement against the person's usual, by the threshold of [metric]. */

@@ -122,6 +122,9 @@
     <plurals name="unit_spoken_intensity_minutes">
         <item quantity="other">%1$s 强度分钟</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="other">高强度 %1$s 分钟，按两倍计算</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>

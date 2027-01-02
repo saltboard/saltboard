@@ -215,6 +215,55 @@ class TrendsAggregationTest {
         assertNull(s.intensity.perWeek)
     }
 
+    /** The days of the total and no others: today is in both, a day without minutes in neither. */
+    @Test
+    fun vigorousMinutesAreThoseOfTheDaysInTheTotal() {
+        val days = listOf(
+            day("2026-11-23", moderate = 30, vigorous = 20),
+            day("2026-11-24", steps = 5_000.0),
+            day("2026-11-25", moderate = 40, vigorous = 0),
+            day("2026-11-26", vigorous = 14),
+        )
+        val current = snapshot(week, days = days)
+        for (today in listOf(d("2026-11-26"), afterWeek)) {
+            val s = summarize(TrendsPeriod.Week, current, null, null, today)
+            assertEquals(138.0, s.intensity.total!!, eps)
+            assertEquals(34, s.intensity.vigorous)
+        }
+    }
+
+    @Test
+    fun aWeekWithoutVigorousMinutesHasAKnownZero() {
+        val current = snapshot(week, days = listOf(day("2026-11-23", moderate = 30, vigorous = 0)))
+        val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek)
+        assertEquals(0, s.intensity.vigorous)
+    }
+
+    /** One day that does not say how many it had: the sum of the others would be too low. */
+    @Test
+    fun vigorousMinutesMissingOnACountedDayAreUnknown() {
+        val current = snapshot(
+            week,
+            days = listOf(
+                day("2026-11-23", moderate = 30, vigorous = 20),
+                day("2026-11-24", moderate = 10),
+            ),
+        )
+        val s = summarize(TrendsPeriod.Week, current, null, null, afterWeek)
+        assertEquals(80.0, s.intensity.total!!, eps)
+        assertNull(s.intensity.vigorous)
+        val none = summarize(TrendsPeriod.Week, snapshot(week), null, null, afterWeek)
+        assertNull(none.intensity.vigorous)
+    }
+
+    @Test
+    fun aMonthHasNoVigorousMinutes() {
+        val month = DateRange.month(d("2026-11-01"))
+        val days = month.days().map { day(it.toString(), moderate = 30, vigorous = 5) }
+        val s = summarize(TrendsPeriod.Month, snapshot(month, days), null, null, afterWeek)
+        assertNull(s.intensity.vigorous)
+    }
+
     @Test
     fun emptyPeriodAndFailedParts() {
         val offline = GarminException.Network(java.io.IOException("offline"))

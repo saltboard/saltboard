@@ -196,6 +196,60 @@ class TrendsCardsTextRenderTest {
         assertSpoken("每周 280")
     }
 
+    private fun withVigorous(minutes: Int?): TrendsSummary =
+        summary().let { it.copy(intensity = it.intensity.copy(vigorous = minutes)) }
+
+    /** 10 minutes on each of the four days up to today; the tile is one stop with the line. */
+    @Test
+    fun theWeekSaysHowManyMinutesWereVigorous() {
+        show(TrendsCard.Effort, summary())
+        assertShown("Vigorous 40 min ×2")
+        assertSpoken("Intensity, 160 of 150, Goal met, 40 vigorous minutes, counted double")
+        assertSpoken("×2", times = 0)
+    }
+
+    @Test
+    fun aSingleVigorousMinuteIsReadAsOne() {
+        show(TrendsCard.Effort, withVigorous(1))
+        assertSpoken("1 vigorous minute, counted double")
+    }
+
+    /** Nothing counts twice, so neither the line nor TalkBack says so. */
+    @Test
+    fun aWeekWithoutVigorousMinutesSaysZero() {
+        show(TrendsCard.Effort, withVigorous(0))
+        assertShown("Vigorous 0 min")
+        assertShown("×2", times = 0)
+        assertSpoken("Vigorous 0 minutes")
+        assertSpoken("counted double", times = 0)
+    }
+
+    @Test
+    fun unknownVigorousMinutesLeaveTheLineOut() {
+        show(TrendsCard.Effort, withVigorous(null))
+        assertShown("Goal met")
+        assertShown("Vigorous", times = 0)
+        assertSpoken("igorous", times = 0)
+    }
+
+    @Test
+    fun theMonthDoesNotSplitItsMinutes() {
+        show(TrendsCard.Effort, summary(TrendsPeriod.Month, LocalDate.parse("2026-12-20")))
+        assertShown("Vigorous", times = 0)
+        assertSpoken("igorous", times = 0)
+    }
+
+    /** The line makes its tile higher, and the one beside it with it. */
+    @Test
+    fun bothTilesOfTheRowHaveOneHeight() {
+        show(TrendsCard.Effort, summary())
+        val (intensity, time) = listOf("Intensity", "Activity time").map {
+            compose.onNodeWithContentDescription(it, substring = true).fetchSemanticsNode()
+        }
+        assertEquals(intensity.positionInRoot.y, time.positionInRoot.y)
+        assertEquals(intensity.size.height, time.size.height)
+    }
+
     @Test
     fun theActivityTimeOpensAllActivitiesOfThePeriod() {
         show(TrendsCard.Effort, summary())

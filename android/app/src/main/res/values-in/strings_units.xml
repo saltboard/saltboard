@@ -128,6 +128,9 @@
     <plurals name="unit_spoken_intensity_minutes">
         <item quantity="other">%1$s menit intensitas</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="other">%1$s menit intensitas tinggi, dihitung dua kali</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d detik</item>
     </plurals>

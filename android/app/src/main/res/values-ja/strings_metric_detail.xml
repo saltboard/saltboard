@@ -123,6 +123,7 @@
     <string name="metric_part_resting">安静時 %1$s</string>
     <string name="metric_part_moderate">中強度 %1$s</string>
     <string name="metric_part_vigorous">高強度 %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">高強度 %1$s</string>
     <string name="metric_part_total_only">合計のみ</string>
     <string name="metric_parts_daily_average">一日の平均</string>
     <string name="metric_parts_sum">合計</string>

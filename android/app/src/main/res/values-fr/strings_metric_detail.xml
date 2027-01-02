@@ -134,6 +134,7 @@
     <string name="metric_part_resting">Au repos %1$s</string>
     <string name="metric_part_moderate">Modérées %1$s</string>
     <string name="metric_part_vigorous">Intenses %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Intenses %1$s</string>
     <string name="metric_part_total_only">Total seul</string>
     <string name="metric_parts_daily_average">Moyenne par jour</string>
     <string name="metric_parts_sum">Au total</string>

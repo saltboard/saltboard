@@ -132,6 +132,7 @@
     <string name="metric_part_resting">In rust %1$s</string>
     <string name="metric_part_moderate">Matig %1$s</string>
     <string name="metric_part_vigorous">Intensief %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Intensief %1$s</string>
     <string name="metric_part_total_only">Alleen totaal</string>
     <string name="metric_parts_daily_average">Gemiddeld per dag</string>
     <string name="metric_parts_sum">In totaal</string>

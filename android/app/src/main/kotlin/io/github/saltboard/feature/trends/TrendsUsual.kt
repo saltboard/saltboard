@@ -21,6 +21,7 @@ internal object TrendsUsual {
     private const val SLEEP_SECONDS = 7.2 * 3_600
     private const val SCORE = 80.0
     private const val WEEK_MINUTES = 150.0
+    private const val WEEK_VIGOROUS = 30
 
     /** One [value] on each day of [this] period up to today. */
     private fun TrendsSummary.daily(value: Double): List<Double?> =
@@ -59,6 +60,7 @@ internal object TrendsUsual {
             WEEK_MINUTES - 1,
             Headline(WEEK_MINUTES - 1, days = 1, soFar = false),
             WEEK_MINUTES.toInt(),
+            WEEK_VIGOROUS,
         ),
         activities = ActivityStats(
             count = 3,

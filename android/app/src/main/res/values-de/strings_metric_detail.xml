@@ -132,6 +132,7 @@
     <string name="metric_part_resting">In Ruhe %1$s</string>
     <string name="metric_part_moderate">Moderat %1$s</string>
     <string name="metric_part_vigorous">Intensiv %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Intensiv %1$s</string>
     <string name="metric_part_total_only">Nur Gesamtwert</string>
     <string name="metric_parts_daily_average">Tagesdurchschnitt</string>
     <string name="metric_parts_sum">Insgesamt</string>

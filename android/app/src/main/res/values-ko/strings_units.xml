@@ -121,6 +121,9 @@
     <plurals name="unit_spoken_intensity_minutes">
         <item quantity="other">강도 운동 %1$s분</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="other">고강도 %1$s분, 두 배로 계산</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="other">%d초</item>
     </plurals>

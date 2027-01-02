@@ -123,6 +123,7 @@
     <string name="metric_part_resting">静息 %1$s</string>
     <string name="metric_part_moderate">中等强度 %1$s</string>
     <string name="metric_part_vigorous">高强度 %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">高强度 %1$s</string>
     <string name="metric_part_total_only">仅总量</string>
     <string name="metric_parts_daily_average">每日平均</string>
     <string name="metric_parts_sum">合计</string>

@@ -162,6 +162,8 @@
     <string name="metric_part_resting">Resting %1$s</string>
     <string name="metric_part_moderate">Moderate %1$s</string>
     <string name="metric_part_vigorous">Vigorous %1$s %2$s</string>
+    <!-- No vigorous minutes: %1$s = "0 min", for TalkBack "0 minutes" -->
+    <string name="metric_part_vigorous_none">Vigorous %1$s</string>
     <!-- The bar of a day whose parts are unknown -->
     <string name="metric_part_total_only">Total only</string>
     <!-- Over the legend: what its numbers are, averages a day or the sum of the range -->

@@ -189,6 +189,12 @@
         <item quantity="many">%1$s минут интенсивности</item>
         <item quantity="other">%1$s минуты интенсивности</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s интенсивная минута, считается вдвойне</item>
+        <item quantity="few">%1$s интенсивные минуты, считаются вдвойне</item>
+        <item quantity="many">%1$s интенсивных минут, считаются вдвойне</item>
+        <item quantity="other">%1$s интенсивной минуты, считаются вдвойне</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d секунда</item>
         <item quantity="few">%d секунды</item>

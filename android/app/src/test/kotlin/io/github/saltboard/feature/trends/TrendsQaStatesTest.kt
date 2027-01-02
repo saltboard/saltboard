@@ -6,6 +6,7 @@ package io.github.saltboard.feature.trends
 import io.github.saltboard.data.error.GarminException
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaState
+import io.github.saltboard.qa.QaValues
 import io.github.saltboard.qa.SyntheticAccount
 import io.github.saltboard.qa.SyntheticGarminRepository
 import io.github.saltboard.testing.FakeClock
@@ -37,14 +38,46 @@ class TrendsQaStatesTest {
     val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private val now = LocalDateTime.parse("2026-12-03T12:00:00")
-    private val today = now.toLocalDate()
 
-    private fun viewModel(period: TrendsPeriod, state: QaState, set: QaDataSet) = TrendsViewModel(
+    private fun viewModel(
+        period: TrendsPeriod,
+        state: QaState,
+        set: QaDataSet,
+        now: LocalDateTime = this.now,
+        values: QaValues = QaValues.NONE,
+    ) = TrendsViewModel(
         period,
-        SyntheticGarminRepository(SyntheticAccount(set, now, ZoneId.of("UTC")), state),
-        clock = FakeClock({ today }),
+        SyntheticGarminRepository(
+            SyntheticAccount(set, now, ZoneId.of("UTC"), values = values),
+            state,
+        ),
+        clock = FakeClock({ now.toLocalDate() }),
         compute = dispatcher,
     )
+
+    /** The three weeks that docs/qa-screenshots.md names for the Intensity tile. */
+    @Test
+    fun theWeekCanHaveVigorousMinutesNoneAndUnknownOnes() = runTest(dispatcher) {
+        suspend fun vigorous(set: QaDataSet, now: LocalDateTime, values: String = ""): Int? {
+            val vm = viewModel(
+                TrendsPeriod.Week,
+                QaState.Loaded,
+                set,
+                now,
+                QaValues.parse(values),
+            )
+            advanceUntilIdle()
+            val intensity = vm.state.value.content.data!!.intensity
+            assertNotNull(intensity.total)
+            return intensity.vigorous
+        }
+        val saturday = LocalDateTime.parse("2026-12-26T15:42:00")
+        assertTrue(vigorous(QaDataSet.TypicalDay, saturday)!! > 0)
+        assertEquals(0, vigorous(QaDataSet.TypicalDay, saturday, "intensity_vigorous=0"))
+        assertNull(vigorous(QaDataSet.UnknownParts, saturday))
+        // The day without its parts is the Friday: until it is over, the week knows them all.
+        assertNotNull(vigorous(QaDataSet.UnknownParts, saturday.minusDays(1)))
+    }
 
     @Test
     fun partlyLoadedPeriodKeepsOnlySleepAndHrvLoading() = runTest(dispatcher) {

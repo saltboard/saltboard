@@ -36,12 +36,14 @@ import io.github.saltboard.core.ui.spokenActivityDuration
 import io.github.saltboard.core.ui.spokenList
 import io.github.saltboard.core.ui.spokenMeasure
 import io.github.saltboard.core.ui.spokenParts
+import io.github.saltboard.core.ui.spokenVigorousMinutes
 import io.github.saltboard.core.ui.theme.CardTone
 import io.github.saltboard.core.ui.theme.SaltboardSpacing
 import io.github.saltboard.core.ui.theme.SaltboardTheme
 import io.github.saltboard.core.ui.theme.Topic
 import io.github.saltboard.core.ui.theme.metricNumber
 import io.github.saltboard.core.ui.unbroken
+import io.github.saltboard.core.ui.vigorousMinutesText
 
 /*
  * The four tiles under the steps (docs/ux-trends.md section 3): on foot, active calories, intensity
@@ -155,13 +157,17 @@ private fun TileRowScope.NoValueTile(tile: SumTile, reason: String, clickable: B
     ) { StatusLine(reason) }
 }
 
-/** The values of a tile: what it shows ([value] with [unit], [lines]) and what TalkBack reads. */
+/**
+ * The values of a tile: what it shows ([value] with [unit], [lines]) and what TalkBack reads, with
+ * [spokenLines] where the lines have other words for it.
+ */
 private class TileText(
     val value: String,
     val unit: String?,
     val lines: List<String>,
     val spokenValue: String,
     val spokenHighLow: String?,
+    val spokenLines: List<String> = lines,
 )
 
 @Composable
@@ -181,7 +187,8 @@ private fun TileRowScope.ValueTile(
         value = text.value,
         unit = text.unit.takeIf { unitBelow == null },
         spoken = spokenList(
-            listOf(label, text.spokenValue) + text.lines + listOfNotNull(text.spokenHighLow),
+            listOf(label, text.spokenValue) + text.spokenLines +
+                listOfNotNull(text.spokenHighLow),
         ),
         onClick = tile.opens(clickable),
         tone = tile.tone(),
@@ -289,7 +296,7 @@ private fun TileRowScope.IntensityTile(summary: TrendsSummary, clickable: Boolea
     ValueTile(
         SumTile.Intensity,
         if (summary.period == TrendsPeriod.Week) {
-            weekMinutes(minutes, intensity.weeklyGoal, highLow)
+            weekMinutes(minutes, intensity, highLow)
         } else {
             monthMinutes(minutes, intensity, highLow)
         },
@@ -298,22 +305,22 @@ private fun TileRowScope.IntensityTile(summary: TrendsSummary, clickable: Boolea
     )
 }
 
-/** "123 of 150", "active minutes" or "Goal met". */
+/** "123 of 150", "active minutes" or "Goal met", and "Vigorous 34 min ×2" where it is known. */
 @Composable
-private fun weekMinutes(minutes: Double, weeklyGoal: Int, highLow: String?): TileText {
+private fun weekMinutes(minutes: Double, intensity: IntensityStats, highLow: String?): TileText {
     val number = Format.integer(minutes)
-    val goal = Format.integer(weeklyGoal)
-    val met = minutes >= weeklyGoal
+    val goal = Format.integer(intensity.weeklyGoal)
+    val met = minutes >= intensity.weeklyGoal
+    val status = stringResource(
+        if (met) R.string.today_goal_met_short else R.string.trends_active_minutes,
+    )
     return TileText(
         value = number,
         unit = stringResource(R.string.today_intensity_of_goal, goal),
-        lines = listOf(
-            stringResource(
-                if (met) R.string.today_goal_met_short else R.string.trends_active_minutes,
-            ),
-        ),
+        lines = listOfNotNull(status, intensity.vigorous?.let { vigorousMinutesText(it) }),
         spokenValue = stringResource(R.string.today_a11y_of_goal, number, goal),
         spokenHighLow = highLow,
+        spokenLines = listOfNotNull(status, intensity.vigorous?.let { spokenVigorousMinutes(it) }),
     )
 }
 
