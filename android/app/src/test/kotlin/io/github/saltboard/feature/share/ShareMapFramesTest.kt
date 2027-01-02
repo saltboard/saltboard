@@ -67,6 +67,11 @@ class ShareMapFramesTest {
         ),
     )
 
+    private val log = mutableListOf<String>()
+
+    @org.junit.After
+    fun dump() = error("LOG\n" + log.joinToString("\n") { "L| $it" })
+
     private fun show() {
         compose.setContent {
             CompositionLocalProvider(LocalShareMapSource provides source) {
@@ -122,6 +127,9 @@ class ShareMapFramesTest {
                 )
             }
         }
+        log += "t=${compose.mainClock.currentTime} ${state.options.format} ${state.options.style} " +
+            "asked=${source.asked.size} land=$land " +
+            maps.map { (c, r) -> "%08X %s".format(c, r) }
         return Frame(maps, land)
     }
 
