@@ -71,12 +71,16 @@ data class SumStats(val perDay: List<Double?>, val total: Double?, val headline:
 /**
  * Intensity minutes: a week shows its [total] of [weeklyGoal]. A month shows [perWeek], its
  * completed days as an average week, from its first seven on; before that its total so far.
+ *
+ * @property vigorous the vigorous minutes of a week as they passed, over the days of [total]; null
+ *   when one of these days does not say how many it had, and in a month.
  */
 data class IntensityStats(
     val perDay: List<Double?>,
     val total: Double?,
     val perWeek: Headline?,
     val weeklyGoal: Int,
+    val vigorous: Int?,
 )
 
 /**

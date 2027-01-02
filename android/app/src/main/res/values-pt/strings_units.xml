@@ -169,6 +169,11 @@
         <item quantity="many">%1$s de minutos de intensidade</item>
         <item quantity="other">%1$s minutos de intensidade</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s minuto vigoroso, contado em dobro</item>
+        <item quantity="many">%1$s de minutos vigorosos, contados em dobro</item>
+        <item quantity="other">%1$s minutos vigorosos, contados em dobro</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d segundo</item>
         <item quantity="many">%d de segundos</item>

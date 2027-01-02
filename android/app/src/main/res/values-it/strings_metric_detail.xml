@@ -134,6 +134,7 @@
     <string name="metric_part_resting">A riposo %1$s</string>
     <string name="metric_part_moderate">Moderati %1$s</string>
     <string name="metric_part_vigorous">Intensi %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Intensi %1$s</string>
     <string name="metric_part_total_only">Solo il totale</string>
     <string name="metric_parts_daily_average">Media al giorno</string>
     <string name="metric_parts_sum">In totale</string>

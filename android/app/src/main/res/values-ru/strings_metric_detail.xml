@@ -136,6 +136,7 @@
     <string name="metric_part_resting">В покое %1$s</string>
     <string name="metric_part_moderate">Умеренные %1$s</string>
     <string name="metric_part_vigorous">Интенсивные %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Интенсивные %1$s</string>
     <string name="metric_part_total_only">Только итог</string>
     <string name="metric_parts_daily_average">В среднем за день</string>
     <string name="metric_parts_sum">Всего</string>

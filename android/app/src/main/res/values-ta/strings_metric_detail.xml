@@ -124,6 +124,7 @@
     <string name="metric_part_resting">ஓய்வு %1$s</string>
     <string name="metric_part_moderate">மிதமான %1$s</string>
     <string name="metric_part_vigorous">கடும் %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">கடும் %1$s</string>
     <string name="metric_part_total_only">மொத்தம் மட்டும்</string>
     <string name="metric_parts_daily_average">தினசரி சராசரி</string>
     <string name="metric_parts_sum">மொத்தம்</string>

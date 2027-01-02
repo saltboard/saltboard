@@ -118,7 +118,7 @@ synthetic FIT files' tracks are made up), and activity ids are small made-up num
 | `first-day-of-week` | Typical data seen on the Monday of the current week: on Trends no completed day of the week yet, so today's own numbers and no comparison |
 | `six-row-month` | Typical data seen on the last day of the latest month whose calendar has six rows |
 | `days-without-watch` | Typical data without a Tuesday and a Wednesday in every week: gaps in every chart |
-| `unknown-parts` | Typical data in which every week has, besides three usual days, one of each: totals without their parts, moderate minutes alone, vigorous minutes alone (both with calories at rest alone), and no intensity minutes with active calories but no total; for `metric-calories…` and `metric-intensity…` |
+| `unknown-parts` | Typical data in which every week has, besides three usual days, one of each: totals without their parts, moderate minutes alone, vigorous minutes alone (both with calories at rest alone), and no intensity minutes with active calories but no total; for `metric-calories…` and `metric-intensity…`, and for `week`, whose Intensity tile has no vigorous minutes once the Friday, the day of totals without parts, is over (`date=2026-12-26`; `values=intensity_vigorous=0` with `typical-day` is the known zero) |
 | `no-step-goal` | Typical data of a person without a step goal: no goal line, days at goal or legend for them |
 | `changing-step-goals` | Typical data with another step goal every day: on `week` a goal line with steps, on `week` and `month` a legend without a number |
 | `no-floors` | Typical data of a watch without a barometer: no "Floors" among the own months |

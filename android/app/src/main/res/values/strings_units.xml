@@ -170,6 +170,11 @@
         <item quantity="one">%1$s intensity minute</item>
         <item quantity="other">%1$s intensity minutes</item>
     </plurals>
+    <!-- TalkBack, vigorous minutes as they passed (%1$s, in the locale's digits) -->
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s vigorous minute, counted double</item>
+        <item quantity="other">%1$s vigorous minutes, counted double</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>

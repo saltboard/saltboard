@@ -80,10 +80,24 @@ week and month, swipe and pickers: `ux-period-navigation.md`; empty, loading and
 |---|---|---|---|
 | On foot | total distance, "today included so far", "7.1 km a day" | the same | average a day |
 | Active kcal | average a day, "Total 3,412, today included so far" | the same | average a day |
-| Intensity | "123 of 150", "active minutes" or "Goal met" | average a week, "Goal of 150 met" or "Goal 150" | sum |
+| Intensity | "123 of 150", "active minutes" or "Goal met", "Vigorous 34 min ×2" | average a week, "Goal of 150 met" or "Goal 150" | sum |
 | Activity time | recorded time, number of recorded activities | the same | sum |
 
 - "Active kcal" opens the calories with the active ones chosen, the number of the tile (`ux-metric-detail.md`, "Two parts").
+- **Vigorous minutes** stand in the week alone, in the words of the page a tap opens (`ux-metric-detail.md`, "Two parts"); the
+  split of a month is on that page. They are the minutes that passed, over the same days as the total, today included; "×2"
+  says that the total counts them twice. Without any the line says "Vigorous 0 min". When a counted day does not say how many
+  it had, the line is left out: missing is never 0. TalkBack reads "34 vigorous minutes, counted double" within the tile.
+
+  ```text
+  ╭ ◎ Intensity ───────╮ ╭ ◷ Activity time ───╮
+  │ 123 of 150         │ │ 2h 40m             │
+  │ active minutes     │ │ 3 activities       │
+  │ Vigorous 34 min ×2 │ │                    │  both tiles are as high as the higher one
+  │ ▃ ▇ _ ▅            │ │ ▅ ▇ _ ▃            │
+  ╰────────────────────╯ ╰────────────────────╯
+  ```
+
 - "On foot" is the distance of the daily summary, the word of Today; it is not the distance of the activities.
 - A bar is a day in a week and a **calendar week** in a month. Each has its own slot, also when it is empty. The first and the
   last week of a month are short, so averages, not sums, are drawn where the tile shows an average.

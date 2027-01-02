@@ -142,6 +142,10 @@
         <item quantity="one">තීව්‍ර මිනිත්තු %1$s</item>
         <item quantity="other">තීව්‍ර මිනිත්තු %1$s</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">දැඩි මිනිත්තු %1$s, දෙගුණයක් ලෙස ගණන් ගැනේ</item>
+        <item quantity="other">දැඩි මිනිත්තු %1$s, දෙගුණයක් ලෙස ගණන් ගැනේ</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">තත්පර %d</item>
         <item quantity="other">තත්පර %d</item>

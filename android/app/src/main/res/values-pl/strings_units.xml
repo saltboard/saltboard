@@ -195,6 +195,12 @@
         <item quantity="many">%1$s minut intensywności</item>
         <item quantity="other">%1$s minuty intensywności</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s intensywna minuta, liczona podwójnie</item>
+        <item quantity="few">%1$s intensywne minuty, liczone podwójnie</item>
+        <item quantity="many">%1$s intensywnych minut, liczonych podwójnie</item>
+        <item quantity="other">%1$s intensywnej minuty, liczonej podwójnie</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d sekunda</item>
         <item quantity="few">%d sekundy</item>

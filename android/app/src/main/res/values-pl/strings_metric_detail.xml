@@ -138,6 +138,7 @@
     <string name="metric_part_resting">Spoczynkowe %1$s</string>
     <string name="metric_part_moderate">Umiarkowane %1$s</string>
     <string name="metric_part_vigorous">Intensywne %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Intensywne %1$s</string>
     <string name="metric_part_total_only">Tylko suma</string>
     <string name="metric_parts_daily_average">Średnio dziennie</string>
     <string name="metric_parts_sum">Łącznie</string>

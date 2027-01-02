@@ -124,6 +124,7 @@
     <string name="metric_part_resting">විවේක %1$s</string>
     <string name="metric_part_moderate">මධ්‍යම %1$s</string>
     <string name="metric_part_vigorous">දැඩි %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">දැඩි %1$s</string>
     <string name="metric_part_total_only">එකතුව පමණයි</string>
     <string name="metric_parts_daily_average">දෛනික සාමාන්‍යය</string>
     <string name="metric_parts_sum">මුළු එකතුව</string>

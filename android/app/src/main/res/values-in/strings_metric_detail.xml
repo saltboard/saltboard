@@ -133,6 +133,7 @@
     <string name="metric_part_resting">Istirahat %1$s</string>
     <string name="metric_part_moderate">Sedang %1$s</string>
     <string name="metric_part_vigorous">Tinggi %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">Tinggi %1$s</string>
     <string name="metric_part_total_only">Hanya total</string>
     <string name="metric_parts_daily_average">Rata-rata harian</string>
     <string name="metric_parts_sum">Jumlah</string>

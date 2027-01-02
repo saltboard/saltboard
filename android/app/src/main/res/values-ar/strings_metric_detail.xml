@@ -150,6 +150,7 @@
     <string name="metric_part_resting">أثناء الراحة %1$s</string>
     <string name="metric_part_moderate">معتدلة %1$s</string>
     <string name="metric_part_vigorous">قوية %1$s %2$s</string>
+    <string name="metric_part_vigorous_none">قوية %1$s</string>
     <string name="metric_part_total_only">الإجمالي فقط</string>
     <string name="metric_parts_daily_average">المتوسط اليومي</string>
     <string name="metric_parts_sum">المجموع</string>

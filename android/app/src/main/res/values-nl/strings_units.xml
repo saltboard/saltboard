@@ -147,6 +147,10 @@
         <item quantity="one">%1$s intensiteitsminuut</item>
         <item quantity="other">%1$s intensiteitsminuten</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s intensieve minuut, dubbel geteld</item>
+        <item quantity="other">%1$s intensieve minuten, dubbel geteld</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d seconde</item>
         <item quantity="other">%d seconden</item>

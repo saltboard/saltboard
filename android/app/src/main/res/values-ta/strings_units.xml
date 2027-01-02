@@ -142,6 +142,10 @@
         <item quantity="one">%1$s தீவிர நிமிடம்</item>
         <item quantity="other">%1$s தீவிர நிமிடங்கள்</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="one">%1$s கடும் முயற்சி நிமிடம், இரு மடங்காகக் கணக்கிடப்படும்</item>
+        <item quantity="other">%1$s கடும் முயற்சி நிமிடங்கள், இரு மடங்காகக் கணக்கிடப்படும்</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="one">%d விநாடி</item>
         <item quantity="other">%d விநாடிகள்</item>

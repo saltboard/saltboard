@@ -242,6 +242,14 @@
         <item quantity="many">&#x200F;%1$s دقيقة شدة</item>
         <item quantity="other">&#x200F;%1$s دقيقة شدة</item>
     </plurals>
+    <plurals name="unit_spoken_vigorous_minutes">
+        <item quantity="zero">&#x200F;%1$s دقيقة قوية، تُحتسب مضاعفة</item>
+        <item quantity="one">دقيقة قوية واحدة، تُحتسب مضاعفة</item>
+        <item quantity="two">دقيقتان قويتان، تُحتسبان مضاعفتين</item>
+        <item quantity="few">&#x200F;%1$s دقائق قوية، تُحتسب مضاعفة</item>
+        <item quantity="many">&#x200F;%1$s دقيقة قوية، تُحتسب مضاعفة</item>
+        <item quantity="other">&#x200F;%1$s دقيقة قوية، تُحتسب مضاعفة</item>
+    </plurals>
     <plurals name="unit_spoken_seconds">
         <item quantity="zero">&#x200F;%d ثانية</item>
         <item quantity="one">ثانية واحدة</item>

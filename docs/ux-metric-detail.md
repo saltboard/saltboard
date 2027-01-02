@@ -168,7 +168,8 @@ resting calories, moderate and vigorous minutes. The rules are in `TwoParts.kt`,
   height they count for. The top of a bar is exactly its total. The drawing is in `android/docs/design.md` §5.
 - **Legend** under the chart, with the numbers of the range and a word that says what they are: the calories as a "Daily
   average" ("Active 430 kcal", "Resting 1,690 kcal"), the minutes "In total" ("Moderate 200 min", "Vigorous 4 min ×2"). The
-  vigorous minutes are those that passed; "Vigorous minutes count double" stands once under them.
+  vigorous minutes are those that passed, "Vigorous 0 min" without any; "Vigorous minutes count double" stands once under
+  them.
 - **What is not known is never 0.** A total without its parts is one plain grey bar, "Total only" in the legend, and its day
   has no second line at the top. Moderate minutes without an answer about the vigorous ones are such a total. Active calories
   without a total have no bar, and the page says why instead of 0 kcal. A part that is 0 is left out of the bar.

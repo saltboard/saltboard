@@ -51,6 +51,9 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
                     SportTotal(it, count = 12, seconds = 12 * 3_600.0 + 45 * 60)
                 },
             ),
+            intensity = summary.intensity.copy(
+                vigorous = summary.intensity.vigorous?.let { 615 },
+            ),
             sleep = summary.sleep.copy(meanDurationSeconds = 10.75 * 3_600),
         )
     }
@@ -94,6 +97,7 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
         )
         val closed = TrendsSamples.parts(TrendsPeriod.Month, TrendsSamples.closedMonth)
         val over = TrendsSamples.summary(TrendsPeriod.Month, closed)
+        val noVigorous = week.copy(intensity = week.intensity.copy(vigorous = 0))
         val failed = TrendsSamples.summary(
             TrendsPeriod.Month,
             closed.failing(TrendsInput.Days, TrendsInput.Activities),
@@ -102,6 +106,7 @@ class TrendsCardsFitTest(language: String) : TodayFitTest(language) {
             mapOf(
                 "first day" to card(TrendsCard.Steps, first),
                 "first tiles" to card(TrendsCard.Effort, first),
+                "no vigorous minutes" to card(TrendsCard.Effort, noVigorous),
                 "over" to card(TrendsCard.Steps, over),
                 "over compared" to card(TrendsCard.Compared, over),
                 "failed tiles" to card(TrendsCard.Effort, failed),
