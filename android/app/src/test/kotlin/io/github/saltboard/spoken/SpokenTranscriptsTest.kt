@@ -58,6 +58,7 @@ abstract class SpokenTranscriptsTest(private val name: String) {
             name,
             LANGUAGE,
             rules.problems(screen) + steps.flatMap(rules::problems),
+            all = true,
         )
         if (!file.exists() || file.readText() != text) {
             throw AssertionError(

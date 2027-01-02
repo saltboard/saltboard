@@ -75,7 +75,7 @@ internal class SpokenScreen(val root: ReaderNode, val windows: Int) {
      * region can be a stop, or hold several.
      */
     val live: Map<Int, String> = root.all().filter { Flag.Live in it }
-        .associate { it.id to Bidi.strip(it.texts().joinToString(", ")) }
+        .associate { it.id to plain(it.texts().joinToString(", ")) }
 
     private fun ReaderNode.texts(): List<String> = own()?.let(::listOf)
         ?: children.filterNot { Flag.Clickable in it }.flatMap { it.texts() }
@@ -97,12 +97,15 @@ internal class SpokenScreen(val root: ReaderNode, val windows: Int) {
         val parts = node.parts()
         return SpokenStop(
             node,
-            parts.mapNotNull { it.own() }.map(Bidi::strip),
+            parts.mapNotNull { it.own() }.map(::plain),
             parts.filter { it.description != null && it.written != null }
                 .filter { it.description != it.written },
             (parts - node).flatMap { it.actions.values },
         )
     }
+
+    /** [text] with usual spaces and without the marks of its direction, which no voice reads. */
+    private fun plain(text: String): String = Bidi.strip(text).replace(SPACE, " ")
 
     private fun ReaderNode.isStop() = Flag.Stop in this || Flag.Clickable in this
 
@@ -131,5 +134,8 @@ internal class SpokenScreen(val root: ReaderNode, val windows: Int) {
             chains.add(if (next == null) chains.size else chains.indexOf(next), node)
         }
         return chains
+    }
+    private companion object {
+        val SPACE = Regex("""\p{Zs}""")
     }
 }

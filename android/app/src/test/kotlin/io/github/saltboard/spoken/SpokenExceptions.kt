@@ -31,14 +31,22 @@ internal class SpokenException(
 )
 
 internal object SpokenExceptions {
-    /** What is wrong with the [problems] of the screen [name]: no exception, or one too many. */
-    fun check(name: String, language: String, problems: List<SpokenProblem>): List<String> {
+    /**
+     * What is wrong with the [problems] of the screen [name]: no exception, or, when they are
+     * [all] that the exceptions are about, one too many.
+     */
+    fun check(
+        name: String,
+        language: String,
+        problems: List<SpokenProblem>,
+        all: Boolean,
+    ): List<String> {
         val here = ALL.filter { name in it.on }
         fun SpokenException.allows(problem: SpokenProblem) = problem.rule in rules &&
             (language != this.language || text.containsMatchIn(problem.stop.spoken))
 
         val broken = problems.filter { problem -> here.none { it.allows(problem) } }.map { "$it" }
-        val solved = here.filter { it.language == language && problems.none(it::allows) }
+        val solved = here.filter { all && it.language == language && problems.none(it::allows) }
             .map { "Solved, take $name out of the exception “${it.text}”: ${it.reason}" }
         return (broken + solved).distinct()
     }
@@ -69,6 +77,7 @@ internal object SpokenExceptions {
             Sign,
             " · ",
             "today_offline",
+            "today_old",
             "week_partly-loaded-period_offline",
             "settings",
             "activity-detail_run-with-laps",
@@ -105,7 +114,7 @@ internal object SpokenExceptions {
         exception(
             FOUND,
             Unit,
-            "km a day|under 7 h",
+            "(km|mi) a day|under 7 h",
             "week",
             "week_partly-loaded-period_offline",
             "month",
