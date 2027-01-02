@@ -130,7 +130,7 @@ class ProbeTest {
                 info.collectionInfo?.let { "coll=${it.rowCount}x${it.columnCount}" },
                 info.collectionItemInfo?.let { "item=${it.rowIndex},${it.columnIndex}" },
                 before(info)?.let { "before=$it" },
-                "actions=" + info.actionList.map { "${it.id}:${it.label ?: ""}" },
+                "actions=" + info.actionList.map { "${it.id}:${it.label}" },
             ).joinToString(" "),
         ).append("\n")
         childIds(info).forEach { node(view, it, depth + 1) }
