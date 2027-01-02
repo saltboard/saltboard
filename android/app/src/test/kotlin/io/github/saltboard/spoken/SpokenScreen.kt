@@ -30,13 +30,20 @@ internal class SpokenStop(
 
     private val role = node.role ?: node.children.firstNotNullOfOrNull { it.emptyRole() }
 
+    /** "can be tapped" stands for a control without a role. */
+    private val tap = when {
+        node.tap != null -> "double tap: ${node.tap}"
+        role == null && Flag.Clickable in node -> "can be tapped"
+        else -> null
+    }
+
     /** The role, the place, the actions and whether a change is announced, one line of a file. */
     private val facts: List<String> = listOfNotNull(
         role,
         node.place,
         "heading".takeIf { Flag.Heading in node },
         "disabled".takeIf { Flag.Disabled in node },
-        node.tap?.let { "double tap: $it" },
+        tap,
         node.longPress?.let { "long press: $it" },
         node.actions.values.takeIf { it.isNotEmpty() }?.joinToString(prefix = "actions: "),
         strayActions.takeIf { it.isNotEmpty() }?.joinToString(prefix = "not in its menu: "),
@@ -56,9 +63,22 @@ internal class SpokenStop(
         role.takeIf { written == null && description == null && children.isEmpty() }
 }
 
-/** What TalkBack finds on the window of [root], in the order of a swipe from stop to stop. */
-internal class SpokenScreen(val root: ReaderNode) {
+/**
+ * What TalkBack finds on the window of [root], the top one of [windows], in the order of a swipe
+ * from stop to stop.
+ */
+internal class SpokenScreen(val root: ReaderNode, val windows: Int) {
     val stops: List<SpokenStop> = ordered(find(root, inStop = false)).map(::stop)
+
+    /**
+     * What the live regions say, by their ids: all texts in them but those of their buttons. A
+     * region can be a stop, or hold several.
+     */
+    val live: Map<Int, String> = root.all().filter { Flag.Live in it }
+        .associate { it.id to Bidi.strip(it.texts().joinToString(", ")) }
+
+    private fun ReaderNode.texts(): List<String> = own()?.let(::listOf)
+        ?: children.filterNot { Flag.Clickable in it }.flatMap { it.texts() }
 
     /** The stop that has TalkBack's focus. */
     val focused: SpokenStop? get() = stops.firstOrNull { Flag.Focused in it.node }

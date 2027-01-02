@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityRecord
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -29,7 +30,6 @@ import io.github.saltboard.qa.QaState
 import io.github.saltboard.qa.ScreenshotRenderTest
 import io.github.saltboard.qa.SyntheticApp
 import io.github.saltboard.qa.prepare
-import io.github.saltboard.qa.refreshShownPage
 import io.github.saltboard.spoken.ReaderNode.Flag
 import io.github.saltboard.testing.settle
 import io.github.saltboard.testing.settleUntil
@@ -67,6 +67,10 @@ internal class SpokenStage(
 ) {
     private lateinit var state: QaState
 
+    /** The one-off messages of the app while the screen of [show] opened. */
+    lateinit var firstMessages: List<String>
+        private set
+
     /** Shows [case] and returns what is read on it. */
     fun show(case: SpokenCase): SpokenScreen {
         val screen = QaScreen.parse(case.screen)
@@ -84,7 +88,6 @@ internal class SpokenStage(
         compose.mainClock.autoAdvance = false
         compose.setContent { QaMaps { SaltboardRoot(app.container, route) } }
         settle(LOAD_STEPS)
-        if (state.refreshes) refreshShownPage(compose)
         screen.lap?.let { QaLapSelector(compose, ::settle).select(it) }
         screen.composition?.let {
             QaCompositionChoice(compose, compose.activity, ::settle).choose(it)
@@ -96,7 +99,7 @@ internal class SpokenStage(
         QaSettingsQuestion.SCREENS[screen.kind]?.let {
             QaSettingsQuestion(compose, ::settle).open(it)
         }
-        return readWhenStill()
+        return readWhenStill().also { firstMessages = messages(events()) }
     }
 
     /**
@@ -104,7 +107,7 @@ internal class SpokenStage(
      * action, and returns what is said.
      */
     fun take(step: SpokenStep, screen: SpokenScreen): SpokenChange {
-        val stop = checkNotNull(screen.stops.firstOrNull { step.on in it.spoken }) {
+        val stop = checkNotNull(step.find(screen.stops)) {
             "no stop with “${step.on}”:\n${screen.stops.joinToString("\n")}"
         }
         val provider = window().accessibilityNodeProvider
@@ -119,9 +122,7 @@ internal class SpokenStage(
         val action = if (step.action == null) {
             AccessibilityNodeInfo.ACTION_CLICK
         } else {
-            checkNotNull(stop.node.actions.entries.firstOrNull { it.value == step.action }?.key) {
-                "no action “${step.action}” at $stop"
-            }
+            stop.node.actions.entries.first { it.value == step.action }.key
         }
         assertTrue("$step", provider.performAction(stop.node.id, action, null))
         val after = readWhenStill()
@@ -132,7 +133,7 @@ internal class SpokenStage(
             before = before,
             after = after,
             changed = events.filter { it.eventType in CHANGES }.map(::sourceId).toSet(),
-            messages = events.filter { it.eventType == MESSAGE }.map { it.text.joinToString() },
+            messages = messages(events),
         )
     }
 
@@ -164,13 +165,16 @@ internal class SpokenStage(
         error("the screen does not come to rest:\n${last.stops.joinToString("\n")}")
     }
 
-    private fun read() = SpokenScreen(ReaderTree(window().accessibilityNodeProvider).root())
+    private fun read(): SpokenScreen {
+        val view = window()
+        val tree = ReaderTree(view.accessibilityNodeProvider, view.width)
+        return SpokenScreen(tree.root(), windows().size)
+    }
 
     /** The window on top: of an open sheet, menu or dialog, TalkBack reads nothing behind it. */
-    private fun window(): View {
-        val root = compose.onAllNodes(isRoot()).fetchSemanticsNodes().last().root
-        return (root as ViewRootForTest).view
-    }
+    private fun window(): View = (windows().last().root as ViewRootForTest).view
+
+    private fun windows(): List<SemanticsNode> = compose.onAllNodes(isRoot()).fetchSemanticsNodes()
 
     private fun events(): List<AccessibilityEvent> =
         shadowOf(accessibilityManager()).sentAccessibilityEvents
@@ -194,6 +198,9 @@ internal class SpokenStage(
         /** `AccessibilityRecord.getSourceNodeId`, which apps cannot call. */
         private val SOURCE_ID = AccessibilityRecord::class.java.getMethod("getSourceNodeId")
 
+        fun messages(events: List<AccessibilityEvent>): List<String> =
+            events.filter { it.eventType == MESSAGE }.map { it.text.joinToString() }
+
         fun sourceId(event: AccessibilityEvent): Int =
             (SOURCE_ID.invoke(event) as Long shr Int.SIZE_BITS).toInt()
     }
@@ -214,8 +221,7 @@ internal class SpokenChange(
     private val changed: Set<Int>,
     private val messages: List<String>,
 ) {
-    private val sameWindow = before.root.id == after.root.id &&
-        after.stops.any { now -> before.stops.any { it.node.id == now.node.id } }
+    private val sameWindow = before.windows == after.windows
 
     private val focusedNow = after.stops.firstOrNull { it.node.id == stop.node.id }
 
@@ -229,27 +235,31 @@ internal class SpokenChange(
         focusedNow?.node?.state
             ?.takeIf { it != stop.node.state && focusedNow.isReported() }
             ?.let { "$it (the state of the focused stop)" },
-    ) + after.stops.filter { Flag.Live in it.node && it !== focusedNow && it.isNews() }
-        .map { it.spoken } + messages.map { "$it (a message)" }
+    ) + after.live.filter { (id, text) -> id != stop.node.id && before.live[id] != text }
+        .filter { (id, _) -> after.root.all().first { it.id == id }.isReported() }
+        .map { it.value } + messages.map { "$it (a message)" }
 
-    private fun SpokenStop.isReported() = node.all().any { it.id in changed }
+    private fun SpokenStop.isReported() = node.isReported()
 
-    private fun SpokenStop.isNews() = isReported() &&
-        before.stops.none { it.node.id == node.id && it.spoken == spoken }
+    private fun ReaderNode.isReported() = all().any { it.id in changed }
 
-    /** The part of a transcript about this step. */
+    /** The part of a transcript about this step; "+" marks the stops that are new or changed. */
     override fun toString(): String {
-        val old = before.stops.map { "$it" }
         val new = after.stops.map { "$it" }
-        val lines = if (sameWindow) {
-            (old - new.toSet()).map { it.marked("- ") } +
-                (new - old.toSet()).map { it.marked("+ ") }
-        } else {
-            listOf("A new window, with its stops:") + new
+        val lines = when {
+            sameWindow ->
+                (new - before.stops.map { "$it" }.toSet()).map { "+ " + it.replace("\n", "\n  ") }
+
+            after.windows < before.windows -> listOf("The window has closed.")
+
+            else -> listOf("In a new window:") + new
         }
         val focus = when {
             !sameWindow -> null
+
+            // TalkBack chooses a stop of the new window by itself.
             focusedNow == null || Flag.Focused !in focusedNow.node -> "Focus: lost"
+
             else -> "Focus: stays on “${focusedNow.spoken}”"
         }
         return (
@@ -260,6 +270,4 @@ internal class SpokenChange(
             ) + lines
             ).joinToString("\n")
     }
-
-    private fun String.marked(mark: String) = mark + replace("\n", "\n" + " ".repeat(mark.length))
 }

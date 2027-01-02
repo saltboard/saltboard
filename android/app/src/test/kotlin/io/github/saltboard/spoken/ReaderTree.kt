@@ -3,6 +3,7 @@
 
 package io.github.saltboard.spoken
 
+import android.graphics.Rect
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
@@ -15,7 +16,8 @@ import android.view.accessibility.AccessibilityNodeProvider
  *
  * @property written the text on the screen, or the hint of an empty field.
  * @property description what the app gives to be read instead.
- * @property state "Selected", "On", or a state of the app's own.
+ * @property state "Selected", "On", or a state of the app's own; a checkbox that gives none is
+ *   "Checked" or "Not checked".
  * @property role the kind of control in the words of the transcripts, null for none.
  * @property before the id of the node that is read after this one; null when nothing says so.
  * @property actions the app's own actions by their id, as TalkBack's menu lists them.
@@ -34,7 +36,7 @@ internal data class ReaderNode(
     val place: String?,
     val children: List<ReaderNode>,
 ) {
-    enum class Flag { Clickable, Stop, Heading, Disabled, Live, Focused }
+    enum class Flag { Clickable, Stop, Heading, Disabled, Live, Focused, AtSide }
 
     operator fun contains(flag: Flag): Boolean = flag in flags
 
@@ -42,8 +44,11 @@ internal data class ReaderNode(
     fun all(): Sequence<ReaderNode> = sequenceOf(this) + children.asSequence().flatMap { it.all() }
 }
 
-/** Reads the nodes of a window from its [provider], as a service asks for them one by one. */
-internal class ReaderTree(private val provider: AccessibilityNodeProvider) {
+/**
+ * Reads the nodes of a window, [width] px wide, from its [provider], as a service asks for them one
+ * by one.
+ */
+internal class ReaderTree(private val provider: AccessibilityNodeProvider, private val width: Int) {
     fun root(): ReaderNode = checkNotNull(read(View.NO_ID, null)) { "the window has no nodes" }
 
     /** The node [id] and all under it; [group] is the closest list or row of choices around. */
@@ -55,7 +60,7 @@ internal class ReaderTree(private val provider: AccessibilityNodeProvider) {
             id = id,
             written = (info.text ?: info.hintText).spoken(),
             description = info.contentDescription.spoken(),
-            state = info.stateDescription.spoken() ?: "Selected".takeIf { info.isSelected },
+            state = state(info),
             role = role(info),
             before = info.extras.getInt(BEFORE, View.NO_ID).takeIf { it != View.NO_ID },
             actions = info.actionList.filter { it.id !in TAPS && it.label != null }
@@ -70,6 +75,20 @@ internal class ReaderTree(private val provider: AccessibilityNodeProvider) {
         )
     }
 
+    private fun state(info: AccessibilityNodeInfo): String? =
+        info.stateDescription.spoken() ?: when {
+            info.isSelected -> "Selected"
+            !info.isCheckable -> null
+            info.isChecked -> "Checked"
+            else -> "Not checked"
+        }
+
+    /** Whether the window's left or right side cuts the node off, as in a row that scrolls. */
+    private fun isAtSide(info: AccessibilityNodeInfo): Boolean {
+        val bounds = Rect().also(info::getBoundsInScreen)
+        return (bounds.left <= 0) != (bounds.right >= width)
+    }
+
     private fun flags(info: AccessibilityNodeInfo): Set<ReaderNode.Flag> = listOfNotNull(
         ReaderNode.Flag.Clickable.takeIf { info.isClickable || info.isLongClickable },
         ReaderNode.Flag.Stop.takeIf { info.isScreenReaderFocusable },
@@ -77,6 +96,7 @@ internal class ReaderTree(private val provider: AccessibilityNodeProvider) {
         ReaderNode.Flag.Disabled.takeIf { !info.isEnabled },
         ReaderNode.Flag.Live.takeIf { info.liveRegion != View.ACCESSIBILITY_LIVE_REGION_NONE },
         ReaderNode.Flag.Focused.takeIf { info.isAccessibilityFocused },
+        ReaderNode.Flag.AtSide.takeIf { isAtSide(info) },
     ).toSet()
 
     /** "2 of 4" for a choice in a row or column of them. */

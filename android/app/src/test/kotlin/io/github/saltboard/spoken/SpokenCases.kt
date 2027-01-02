@@ -6,14 +6,22 @@ package io.github.saltboard.spoken
 import io.github.saltboard.qa.QaDataSet
 import io.github.saltboard.qa.QaScreen
 import io.github.saltboard.qa.QaState
+import io.github.saltboard.spoken.ReaderNode.Flag
 
 /**
- * A step on a screen: the first stop that says [on] gets the focus and a double tap, or its own
- * [action].
+ * A step on a screen: the stop that says [on], alone or else as a part, gets the focus and a double
+ * tap, or its own [action].
  */
 internal data class SpokenStep(val on: String, val action: String? = null) {
     override fun toString(): String =
         if (action == null) "Double tap on “$on”" else "“$action” on “$on”"
+
+    fun find(stops: List<SpokenStop>): SpokenStop? {
+        val able = stops.filter {
+            if (action == null) Flag.Clickable in it.node else action in it.node.actions.values
+        }
+        return able.firstOrNull { it.words == on } ?: able.firstOrNull { on in it.spoken }
+    }
 }
 
 /**
@@ -61,7 +69,11 @@ internal object SpokenCases {
         SpokenCase("today", state = QaState.Loading),
         SpokenCase("today", state = QaState.Failed),
         SpokenCase("today", state = QaState.Offline),
-        SpokenCase("today", state = QaState.RefreshFailed),
+        SpokenCase(
+            "today",
+            state = QaState.RefreshFailed,
+            steps = listOf(SpokenStep("Data from Garmin")),
+        ),
         SpokenCase("today", QaDataSet.EmptyAccount),
         SpokenCase("today", QaDataSet.TwoWakesurfSessions, joined = 2),
         SpokenCase("day"),
@@ -86,7 +98,7 @@ internal object SpokenCases {
             "activities",
             QaDataSet.EverySport,
             height = LIST_START,
-            steps = listOf(SpokenStep("Sports")),
+            steps = listOf(SpokenStep("Walk and hike"), SpokenStep("Period filter")),
         ),
         SpokenCase("activities", QaDataSet.TwoWakesurfSessions, height = LIST_START),
         SpokenCase("activities-filtered"),
@@ -120,9 +132,9 @@ internal object SpokenCases {
         SpokenCase(
             "metric-heart-rate",
             steps = listOf(
-                SpokenStep("over the day", "Previous point"),
-                SpokenStep("over the day", "Previous point"),
-                SpokenStep("over the day", "Next point"),
+                SpokenStep("Heart rate", "Previous point"),
+                SpokenStep("Heart rate", "Previous point"),
+                SpokenStep("Heart rate", "Next point"),
             ),
         ),
         SpokenCase("metric-hrv"),
@@ -133,7 +145,7 @@ internal object SpokenCases {
         SpokenCase("metric-sleep", steps = listOf(SpokenStep("90 days"))),
         SpokenCase("metric-steps"),
         SpokenCase("metric-intensity"),
-        SpokenCase("metric-calories"),
+        SpokenCase("metric-calories", steps = listOf(SpokenStep("Calories, Active"))),
         SpokenCase("metric-distance"),
         SpokenCase("metric-weight"),
         SpokenCase("metric-weight-body-fat"),

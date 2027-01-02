@@ -45,7 +45,8 @@ abstract class SpokenTranscriptsTest(private val name: String) {
         val steps = case.steps.map { step ->
             stage.take(step, screens.last()).also { screens += it.after }
         }
-        val text = (listOf(title(), screens.first().stops.joinToString("\n")) + steps)
+        val opening = stage.firstMessages.map { "Said as it opens: $it" }.distinct()
+        val text = (listOf(title()) + opening + screens.first().stops.joinToString("\n") + steps)
             .joinToString("\n\n", postfix = "\n")
 
         val file = File(FOLDER, "$name.txt")

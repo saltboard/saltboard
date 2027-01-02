@@ -70,7 +70,7 @@ internal class SpokenRules(private val language: String, private val resources: 
         }
 
     private fun SpokenStop.isNameless() =
-        Flag.Clickable in node && words.none(Char::isLetterOrDigit)
+        Flag.Clickable in node && Flag.AtSide !in node && words.none(Char::isLetterOrDigit)
 
     private fun SpokenStop.isDecoration() =
         Flag.Clickable !in node && spoken.none(Char::isLetterOrDigit)
